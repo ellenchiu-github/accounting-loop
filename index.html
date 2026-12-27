@@ -69,7 +69,7 @@
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
-      width: 225px;
+      width: 235px;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -236,25 +236,12 @@
       display: inline-block;
       max-width: 100%;
     }
-    .q-figure svg {
-      max-width: 460px;
-      width: 100%;
-      height: auto;
-      display: block;
-    }
+    .q-figure svg { max-width: 460px; width: 100%; height: auto; display: block; }
     .missing-fig {
-      margin: 8px 0 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--warn-bg);
-      border: 1px solid #fde68a;
-      color: var(--warn);
-      font-size: 13px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      margin: 8px 0 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--warn-bg); border: 1px solid #fde68a; color: var(--warn);
+      font-size: 13px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
     }
     .opt { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 9px; cursor: pointer; line-height: 1.6; }
     .opt:hover { background: #f8fafc; }
@@ -283,9 +270,37 @@
       background: rgba(15, 23, 42, .55); padding: 20px; overflow: auto;
     }
     .modal-box {
-      max-width: 920px; margin: 20px auto; background: #fff;
+      max-width: 940px; margin: 20px auto; background: #fff;
       border-radius: 18px; padding: 24px; border: 1px solid var(--border);
     }
+    .drop-zone {
+      margin-top: 12px;
+      border: 2px dashed #a5b4fc;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      background: #eef2ff;
+      border-color: var(--primary);
+    }
+    .file-tags {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center;
+    }
+    .file-tag {
+      background: #fff; border: 1px solid var(--border); border-radius: 999px;
+      padding: 3px 10px; font-size: 12px; color: #334155;
+    }
+    .status-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px;
+      background: #f8fafc; border: 1px solid var(--border); color: #334155; line-height: 1.5;
+    }
+    .status-box.ok { background: var(--ok-bg); border-color: #bbf7d0; color: var(--ok); }
+    .status-box.warn { background: var(--warn-bg); border-color: #fde68a; color: var(--warn); }
+    .status-box.err { background: var(--err-bg); border-color: #fecaca; color: var(--err); }
     .mini-stat {
       border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #f8fafc;
     }
@@ -293,6 +308,11 @@
     .step-chip {
       padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
       background: var(--primary-soft); color: var(--primary);
+    }
+    .preview-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px; border-radius: 10px; background: #eef2ff;
+      border: 1px solid #c7d2fe; margin-top: 12px; font-size: 13px;
     }
     .preview-item { padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
     .preview-item input[type="text"] { width: 100%; }
@@ -342,8 +362,8 @@
               <span id="menuAiLabel" style="font-size:11px;color:var(--muted);"></span>
             </button>
             <button class="menu-item" type="button" onclick="closeSettingsMenu();openExamModal()">
-              <span>📄 匯入考古題</span>
-              <span style="font-size:11px;color:var(--muted);">PDF/圖/Word</span>
+              <span>📄 上傳考古題（支援多檔）</span>
+              <span style="font-size:11px;color:var(--muted);">自動分科</span>
             </button>
             <button class="menu-item" type="button" onclick="closeSettingsMenu();openManageModal()">
               <span>💾 備份與同步</span>
@@ -395,7 +415,7 @@
         <button class="btn" type="button" onclick="closeAiModal()">關閉</button>
       </div>
       <p class="muted" style="margin:8px 0 12px;">
-        啟用後可直接在介面進行：<strong>考古題 PDF/截圖/Word 智慧解析與驗算</strong>、<strong>依答題表現動態調整難度出題（含附圖繪製）</strong>、以及<strong>單題驗算抓錯修正</strong>。
+        啟用後可直接在介面進行：<strong>多張考古題圖片／PDF／Word 智慧辨識與自動分科</strong>、<strong>依答題表現動態調整難度出題（含附圖繪製）</strong>、以及<strong>單題驗算抓錯修正</strong>。
       </p>
 
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -407,7 +427,7 @@
           <div>
             <label style="font-size:13px;font-weight:700;display:block;margin-bottom:5px;">模型選擇</label>
             <select id="aiModelSelect" style="width:100%;" onchange="onModelSelectChange()">
-              <option value="gemini-2.5-flash">gemini-2.5-flash（推薦・快且支援圖檔/PDF）</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash（推薦・快且支援多圖/PDF）</option>
               <option value="gemini-2.5-pro">gemini-2.5-pro（高精度・適合會計數理驗算）</option>
               <option value="custom">自訂模型名稱...</option>
             </select>
@@ -479,44 +499,63 @@
     </div>
   </div>
 
-  <!-- 三步考古題匯入精靈 -->
+  <!-- 多檔考古題上傳、自動分科與 AI 同步精靈 -->
   <div id="examModal" class="modal-backdrop" onclick="if(event.target===this)closeExamModal()">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
         <div>
-          <strong style="font-size:17px;">考古題匯入與 AI 驗算精靈</strong>
-          <div class="muted" style="margin:3px 0 0;">已設定 AI Key 時，上傳 <strong>PDF／截圖／Word</strong> 會自動交由 Gemini 原生辨識、重算核對答案並補詳解；未設 Key 則走本機離線解析。</div>
+          <strong style="font-size:17px;">多檔考古題上傳・自動分科與 AI 同步</strong>
+          <div class="muted" style="margin:3px 0 0;">可一次選取<strong>多張考卷照片／截圖（含 HEIC/PNG/JPG）、PDF 或 Word</strong>，AI 會自動辨識內容、判斷所屬科目、驗算答案，並同步作為後續 AI 出題依據。</div>
         </div>
         <button class="btn" type="button" onclick="closeExamModal()">關閉</button>
       </div>
 
-      <div class="filters" style="margin-top:14px;">
-        <span class="step-chip">Step 1 選檔或貼上</span>
-        <input id="examFileInput" type="file" accept=".json,.csv,.tsv,.txt,.md,.docx,.pdf,.png,.jpg,.jpeg,.webp" onchange="onExamFilePicked(event)">
+      <div class="filters" style="margin-top:12px;">
+        <span class="step-chip">Step 1 選擇歸屬方式與檔案</span>
         <select id="examTargetSubj"></select>
         <select id="examImportMode">
           <option value="merge">合併追加（保留舊題）</option>
-          <option value="replace">覆蓋本科題庫</option>
+          <option value="replace">覆蓋對應科目舊題</option>
         </select>
-        <input id="examDefaultCh" type="text" placeholder="章節名稱（如 115考古題）" style="width:170px;">
+        <input id="examDefaultCh" type="text" placeholder="選填：自訂章節（留空由 AI 判讀）" style="width:210px;">
       </div>
 
-      <div class="filters" style="margin-top:10px;">
-        <span class="step-chip">Step 2 解析核對</span>
-        <button class="btn ai sm" id="aiParseTextBtn" type="button" onclick="aiParseFromTextarea()">✨ 用 AI 整理並驗算下方文字</button>
-        <button class="btn sm" type="button" onclick="reparseExamText()">離線規則拆題</button>
-        <button class="btn sm" type="button" onclick="toggleAllPending(true)">全選</button>
-        <button class="btn sm" type="button" onclick="toggleAllPending(false)">全不選</button>
+      <div id="examDropZone" class="drop-zone" onclick="document.getElementById('examFileInput').click()"
+           ondragover="event.preventDefault();this.classList.add('dragover')"
+           ondragleave="this.classList.remove('dragover')"
+           ondrop="handleExamDrop(event)">
+        <div style="font-weight:700;font-size:15px;color:var(--primary);">📁 點此選擇檔案（可按住 Ctrl／Shift 一次多選）或直接拖曳到此處</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">支援：多張圖片（JPG / PNG / WEBP / HEIC）、PDF、Word（.docx）、CSV、TXT、JSON</div>
+        <input id="examFileInput" type="file" multiple accept="image/*,.heic,.heif,.pdf,.docx,.txt,.md,.csv,.tsv,.json" style="display:none" onchange="onExamFilesPicked(event)">
+        <div id="pickedFilesList" class="file-tags"></div>
       </div>
-      <div id="examStatus" style="font-size:13px;color:var(--muted);margin-top:8px;">可上傳 PDF / 截圖 / Word / CSV / JSON，或直接貼上考卷文字。</div>
 
-      <textarea id="examRawText" rows="5" style="width:100%;margin-top:8px;" placeholder="上傳檔案後文字會顯示於此；也可直接貼上考古題純文字或 JSON"></textarea>
+      <div id="examStatusBox" class="status-box">尚未上傳檔案。若要直接貼上文字或 JSON，請展開下方文字區。</div>
 
-      <div id="examPreview" style="margin-top:12px;max-height:310px;overflow:auto;border-top:1px solid var(--border);padding-top:8px;"></div>
+      <details style="margin-top:10px;">
+        <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);">或手動貼上考卷文字／JSON（進階）</summary>
+        <textarea id="examRawText" rows="5" style="width:100%;margin-top:8px;" placeholder="貼上考古題文字或 JSON 後，點下方按鈕解析"></textarea>
+        <div class="filters" style="margin-top:8px;">
+          <button class="btn ai sm" id="aiParseTextBtn" type="button" onclick="aiParseFromTextarea()">✨ 用 AI 整理分科並驗算文字</button>
+          <button class="btn sm" type="button" onclick="reparseExamText()">離線規則拆題</button>
+        </div>
+      </details>
+
+      <div id="examPreviewHeader" style="display:none;" class="preview-bar">
+        <div id="examPreviewSummary" style="font-weight:700;color:#312e81;"></div>
+        <div class="filters">
+          <button class="btn sm" type="button" onclick="toggleAllPending(true)">全選</button>
+          <button class="btn sm" type="button" onclick="toggleAllPending(false)">全不選</button>
+          <button class="btn sm" type="button" onclick="clearPendingExam()">清空清單</button>
+          <button class="btn primary sm" type="button" onclick="applyImportedExam()">✅ 套用至各科題庫並同步 AI</button>
+        </div>
+      </div>
+
+      <div id="examPreview" style="margin-top:10px;max-height:340px;overflow:auto;border-top:1px solid var(--border);padding-top:8px;"></div>
 
       <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px;">
-        <span class="step-chip">Step 3 寫入系統</span>
-        <button class="btn primary" type="button" onclick="applyImportedExam()">確認套用勾選題目</button>
+        <span class="step-chip">Step 3 寫入並同步</span>
+        <button class="btn primary" id="applyExamBottomBtn" type="button" onclick="applyImportedExam()">確認套用勾選題目並同步 AI</button>
       </div>
     </div>
   </div>
@@ -596,6 +635,7 @@
           ['折舊調整', '折舊費用', '90,000', '', false], ['', '累計折舊－機器設備', '', '90,000', true],
           ['減損調整', '預期信用減損損失', '7,000', '', false], ['', '備抵損失－應收帳款', '', '7,000', true]
         ],
+        aiExamContext: [],
         questions: [
           { id: 'a1', ch: 'L6 後面・錯誤更正', diff: 'basic', source: '系統內建', q: '試算表借貸差額為 $450（可被 9 整除），最常見的原因是？', opts: ['整筆漏記', '數字倒置或位數移動', '科目用錯但金額正確', '借貸同時多記 $450'], ans: 1, exp: '差額可被 9 整除，常見於數字倒置（如 73→37）或位數移動。' },
           { id: 'a2', ch: 'L6 後面・錯誤更正', diff: 'basic', source: '系統內建', q: '現付水電費 $3,000 誤記為借：薪資支出 $3,000／貸：現金 $3,000，對試算表平衡的影響是？', opts: ['借方多 $3,000', '貸方多 $3,000', '不影響試算表平衡', '借貸各差 $6,000'], ans: 2, exp: '科目用錯但借貸金額與方向正確，試算表仍平衡。' },
@@ -615,7 +655,7 @@
           { num: '審題圈詞', label: '生成 vs 剩餘', desc: '區分問的是「生成物」還是「過量剩餘」。', tone: 'tip-green' }
         ],
         balanceErrors: ['未先平衡化學反應式就列比例', '質量比直接當莫耳比計算', '未確認限量試劑', '4-1、4-3、4-4 條件與例外混淆'],
-        journals: [],
+        journals: [], aiExamContext: [],
         questions: [
           { id: 'c1', ch: '4-1 化學計量', diff: 'basic', source: '系統內建', q: '在反應 $2\\text{H}_2 + \\text{O}_2 \\to 2\\text{H}_2\\text{O}$ 中，若 4 莫耳 $\\text{H}_2$ 與 3 莫耳 $\\text{O}_2$ 完全反應，限量試劑為何？', opts: ['$\\text{H}_2$', '$\\text{O}_2$', '$\\text{H}_2\\text{O}$', '兩者同時用完'], ans: 0, exp: '4 莫耳 $\\text{H}_2$ 僅需 2 莫耳 $\\text{O}_2$，因此 $\\text{H}_2$ 先用完為限量試劑，$\\text{O}_2$ 剩餘 1 莫耳。' },
           { id: 'c2', ch: '4-1 化學計量', diff: 'exam', source: '系統內建', q: '承上題，此反應最多可生成幾克水？（分子量 $\\text{H}_2\\text{O} = 18$）', opts: ['36 克', '54 克', '72 克', '108 克'], ans: 2, exp: '由限量試劑決定生成 4 莫耳水，質量 $= 4 \\times 18 = 72$ 克。' },
@@ -630,7 +670,7 @@
           { num: 'Ch 10', label: '綜合應用', desc: '釐清專有名詞定義與適用情境。', tone: 'tip-green' }
         ],
         balanceErrors: ['進位／編碼規則記混', '忽略題目指定位元數或正負號表示法', '跳過條件判斷直接看結尾'],
-        journals: [],
+        journals: [], aiExamContext: [],
         questions: [
           { id: 'cs1', ch: '旗立 3', diff: 'basic', source: '系統內建', q: '十進位數 $25$ 轉換為二進位數為何？', opts: ['11001', '10101', '11011', '10011'], ans: 0, exp: '$25 = 16 + 8 + 1 = (11001)_2$。' },
           { id: 'cs2', ch: '旗立 3', diff: 'exam', source: '系統內建', q: '以 8 位元二補數表示法儲存有號整數，可表示的範圍為？', opts: ['$-127 \\sim +127$', '$-128 \\sim +127$', '$0 \\sim 255$', '$-256 \\sim +255$'], ans: 1, exp: '$n$ 位元二補數範圍為 $-2^{n-1} \\sim 2^{n-1}-1$，8 位元即 $-128 \\sim +127$。' }
@@ -644,7 +684,7 @@
           { num: '圖表判讀', label: '單位與圖例', desc: '先看座標、圖例與極值再下結論。', tone: 'tip-amber' }
         ],
         balanceErrors: ['漏看地圖圖例、單位或座標方向', '把相關性當成單一因果', '忽略區域尺度差異'],
-        journals: [],
+        journals: [], aiExamContext: [],
         questions: [
           { id: 'g1', ch: '龍騰 L1～L2', diff: 'basic', source: '系統內建', q: '在相同圖幅下，比例尺 1:25,000 與 1:250,000 的地圖相比，前者具有何種特性？', opts: ['涵蓋範圍較大、內容較簡略', '涵蓋範圍較小、內容較詳盡', '比例尺較小', '兩者精度完全相同'], ans: 1, exp: '1:25,000 為較大比例尺，涵蓋範圍較小但細節更詳盡。' },
           { id: 'g2', ch: '龍騰 L1～L4', diff: 'exam', source: '系統內建', q: '等高線地形圖上，等高線由低處往高處凸出（V 字尖端指向高處）通常代表何種地形？', opts: ['山脊', '山谷', '鞍部', '陡崖'], ans: 1, exp: '等高線向高處凸出代表地勢較兩側低，為山谷（常見溪流）。' }
@@ -658,7 +698,7 @@
           { num: '語境檢核', label: '字義與代詞', desc: '回文脈確認指涉對象，避免望文生義。', tone: 'tip-green' }
         ],
         balanceErrors: ['望文生義、忽略上下文語境', '選項過度推論或偷換條件', '忽略轉折詞前後的態度變化'],
-        journals: [],
+        journals: [], aiExamContext: [],
         questions: [
           { id: 'ch1', ch: '東大 L3、L6', diff: 'basic', source: '系統內建', q: '判讀文言文「然／而／雖／顧」等詞彙時，其最常扮演的功能是？', opts: ['標示語意轉折或立場轉換', '專用於地名修飾', '單純補齊字數', '僅用於句尾感嘆'], ans: 0, exp: '轉折詞常引出作者真正強調的核心論點。' }
         ]
@@ -671,7 +711,7 @@
           { num: '逆代驗算', label: '邊界與量級', desc: '算完用特例或反向代入檢查正負號。', tone: 'tip-green' }
         ],
         balanceErrors: ['忘記討論限制條件或定義域', '移項、去括號或正負號計算失誤', '看錯題幹問的是「解的個數」還是「總和」'],
-        journals: [],
+        journals: [], aiExamContext: [],
         questions: [
           { id: 'm1', ch: '龍騰 L3', diff: 'basic', source: '系統內建', q: '解不等式 $-2x + 6 > 0$ 時，$x$ 的解範圍為何？', opts: ['$x > 3$', '$x < 3$', '$x > -3$', '$x < -3$'], ans: 1, exp: '$-2x > -6$，兩邊同除以 $-2$ 須變號得 $x < 3$。' }
         ]
@@ -684,7 +724,7 @@
           { num: 'Live 12月', label: '雜誌時事', desc: '回顧文章主題句與高頻片語。', tone: 'tip-green' }
         ],
         balanceErrors: ['只背中文意思忽略詞性與搭配', '克漏字未看前後句時態一致', '關係代名詞與連接詞混用'],
-        journals: [],
+        journals: [], aiExamContext: [],
         questions: [
           { id: 'e1', ch: '龍騰 L5 / L6', diff: 'basic', source: '系統內建', q: '_____ it was raining heavily, they still decided to go hiking.', opts: ['Because', 'Although', 'However', 'Despite'], ans: 1, exp: '空格後接完整子句且語意轉折，應選連接詞 Although（Despite 後接名詞，However 為副詞）。' }
         ]
@@ -697,7 +737,7 @@
           { num: '題幹檢核', label: '排除干擾', desc: '注意「何者正確／何者錯誤」與條件限制字眼。', tone: 'tip-green' }
         ],
         balanceErrors: ['將 4-3 與 5-1、5-2 的相近專有名詞混淆', '把 A 制度的優缺點張冠李戴到 B 制度', '忽略題幹中的限制條件或例外情境'],
-        journals: [],
+        journals: [], aiExamContext: [],
         questions: [
           { id: 'b1', ch: '旗立 4-3～5-2', diff: 'basic', source: '系統內建', q: '傳統行銷組合 4P 中，下列何者屬於 4P 之一？', opts: ['Product（產品）', 'Profit（利潤）', 'Patent（專利）', 'Policy（政策）'], ans: 0, exp: '傳統行銷 4P 為 Product、Price、Place、Promotion。' }
         ]
@@ -708,6 +748,84 @@
       return String(s == null ? '' : s)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function fixBrokenLatexControls(raw) {
+      return String(raw == null ? '' : raw)
+        .replace(/\x0crac(?=\{)/g, '\\frac')
+        .replace(/\x09(an|heta|imes|ext|o\b|riangle|frac)/g, '\\t$1')
+        .replace(/\x08(eta|inom)/g, '\\b$1')
+        .replace(/\x0d(ight|ightarrow|ho)/g, '\\r$1');
+    }
+
+    // ===== 強化版 AI JSON 解析器（自動修復未雙重跳脫的 LaTeX 反斜線） =====
+    function repairJsonBackslashes(str) {
+      let out = '', inStr = false;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (!inStr) {
+          if (ch === '"') inStr = true;
+          out += ch;
+        } else {
+          if (ch === '"') {
+            inStr = false;
+            out += ch;
+          } else if (ch === '\\') {
+            const next = str[i + 1];
+            if (next === undefined) { out += '\\\\'; continue; }
+            if (next === '"' || next === '\\' || next === '/' || next === 'b' || next === 'f' || next === 'n' || next === 'r' || next === 't') {
+              // 檢查是否其實是 LaTeX 指令（如 \frac, \theta, \tan, \times, \text, \to, \beta, \right, \neq）
+              const rest = str.slice(i + 1, i + 12);
+              if (/^(?:frac\{|theta\b|tan\b|times\b|text\{|to\b|triangle\b|tfrac\{|beta\b|binom\{|right\b|rightarrow\b|neq\b)/.test(rest)) {
+                out += '\\\\';
+              } else {
+                out += '\\' + next;
+                i++;
+              }
+            } else if (next === 'u' && /^[0-9a-fA-F]{4}$/.test(str.slice(i + 2, i + 6))) {
+              out += str.slice(i, i + 6);
+              i += 5;
+            } else {
+              // 非合法 JSON 跳脫字元（如 \log, \sin, \cos, \vec, \sqrt, \pi）→ 補成 \\
+              out += '\\\\';
+            }
+          } else if (ch === '\n') {
+            out += '\\n';
+          } else if (ch === '\r') {
+            out += '\\r';
+          } else {
+            out += ch;
+          }
+        }
+      }
+      return out;
+    }
+
+    function safeParseAiJson(rawText) {
+      let cleaned = String(rawText || '').trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      const firstObj = cleaned.indexOf('{');
+      const firstArr = cleaned.indexOf('[');
+      let start = -1;
+      if (firstObj >= 0 && firstArr >= 0) start = Math.min(firstObj, firstArr);
+      else start = Math.max(firstObj, firstArr);
+      if (start > 0) cleaned = cleaned.slice(start);
+      const lastBrace = cleaned.lastIndexOf('}');
+      const lastBracket = cleaned.lastIndexOf(']');
+      const end = Math.max(lastBrace, lastBracket);
+      if (end > 0) cleaned = cleaned.slice(0, end + 1);
+
+      try {
+        return JSON.parse(cleaned);
+      } catch (err1) {
+        try {
+          return JSON.parse(repairJsonBackslashes(cleaned));
+        } catch (err2) {
+          throw new Error(`AI 回傳 JSON 解析失敗（${err2.message}），請再試一次或減少單次上傳張數。`);
+        }
+      }
     }
 
     // ===== 智慧數學公式渲染（KaTeX + 會計金額保護 + 裸 LaTeX 支援） =====
@@ -725,11 +843,7 @@
     function renderTextWithBareLatex(seg) {
       if (!seg) return '';
       if (window.katex && LATEX_CMD_RE.test(seg)) {
-        // 整段無中文字且含 LaTeX 指令（如選項 "-\frac{31}{15}"、"\frac{25}{9}"）
-        if (!/[\u4e00-\u9fff]/.test(seg)) {
-          return katexSafe(seg.trim(), false);
-        }
-        // 中英混排卻漏寫 $ 時，抽取含指令的算式片段
+        if (!/[\u4e00-\u9fff]/.test(seg)) return katexSafe(seg.trim(), false);
         const runRe = /[+\-0-9a-zA-Z()\[\]{}^_=.,<>|/ ]*\\[a-zA-Z]+(?:[^{}\s]*\{[^{}]*\})*[+\-0-9a-zA-Z()\[\]{}^_=.,<>|/\\ ]*/g;
         let out = '', last = 0, m;
         while ((m = runRe.exec(seg)) !== null) {
@@ -739,9 +853,7 @@
             const lead = (chunk.match(/^\s*/) || [''])[0];
             const trail = (chunk.match(/\s*$/) || [''])[0];
             out += esc(lead) + katexSafe(chunk.trim(), false) + esc(trail);
-          } else {
-            out += esc(chunk);
-          }
+          } else out += esc(chunk);
           last = m.index + chunk.length;
         }
         out += esc(seg.slice(last));
@@ -759,8 +871,7 @@
 
     function renderRichText(raw) {
       if (raw == null) return '';
-      // 修補偶發未雙重跳脫的 \frac（\f）
-      const str = String(raw).replace(/\x0crac(?=\{)/g, '\\frac');
+      const str = fixBrokenLatexControls(raw);
       if (!window.katex) return esc(str).replace(/\n/g, '<br>');
 
       let out = '', buf = '', i = 0;
@@ -770,45 +881,22 @@
         if (str[i] === '\\' && str[i + 1] === '$') { buf += '$'; i += 2; continue; }
         if (str.startsWith('$$', i)) {
           const end = str.indexOf('$$', i + 2);
-          if (end > i + 2) {
-            flushBuf();
-            out += katexSafe(str.slice(i + 2, end).trim(), true);
-            i = end + 2;
-            continue;
-          }
+          if (end > i + 2) { flushBuf(); out += katexSafe(str.slice(i + 2, end).trim(), true); i = end + 2; continue; }
         }
         if (str.startsWith('\\[', i)) {
           const end = str.indexOf('\\]', i + 2);
-          if (end > i + 2) {
-            flushBuf();
-            out += katexSafe(str.slice(i + 2, end).trim(), true);
-            i = end + 2;
-            continue;
-          }
+          if (end > i + 2) { flushBuf(); out += katexSafe(str.slice(i + 2, end).trim(), true); i = end + 2; continue; }
         }
         if (str.startsWith('\\(', i)) {
           const end = str.indexOf('\\)', i + 2);
-          if (end > i + 2) {
-            flushBuf();
-            out += katexSafe(str.slice(i + 2, end).trim(), false);
-            i = end + 2;
-            continue;
-          }
+          if (end > i + 2) { flushBuf(); out += katexSafe(str.slice(i + 2, end).trim(), false); i = end + 2; continue; }
         }
         if (str[i] === '$') {
           let end = i + 1;
-          while (end < str.length) {
-            if (str[end] === '$' && str[end - 1] !== '\\') break;
-            end++;
-          }
+          while (end < str.length) { if (str[end] === '$' && str[end - 1] !== '\\') break; end++; }
           if (end < str.length) {
             const inner = str.slice(i + 1, end);
-            if (!isLikelyCurrencySpan(inner)) {
-              flushBuf();
-              out += katexSafe(inner, false);
-              i = end + 1;
-              continue;
-            }
+            if (!isLikelyCurrencySpan(inner)) { flushBuf(); out += katexSafe(inner, false); i = end + 1; continue; }
           }
         }
         buf += str[i++];
@@ -827,7 +915,6 @@
         if (doc.querySelector('parsererror')) return '';
         const svg = doc.documentElement;
         if (!svg || svg.tagName.toLowerCase() !== 'svg') return '';
-
         const blocked = new Set(['script', 'foreignobject', 'iframe', 'object', 'embed', 'link', 'meta', 'animate', 'set']);
         svg.querySelectorAll('*').forEach(el => {
           if (blocked.has(el.tagName.toLowerCase())) { el.remove(); return; }
@@ -839,9 +926,7 @@
             }
           });
         });
-        [...svg.attributes].forEach(attr => {
-          if (attr.name.toLowerCase().startsWith('on')) svg.removeAttribute(attr.name);
-        });
+        [...svg.attributes].forEach(attr => { if (attr.name.toLowerCase().startsWith('on')) svg.removeAttribute(attr.name); });
         if (!svg.getAttribute('viewBox')) {
           const w = parseFloat(svg.getAttribute('width')) || 380;
           const h = parseFloat(svg.getAttribute('height')) || 240;
@@ -850,9 +935,7 @@
         svg.setAttribute('width', '100%');
         svg.removeAttribute('height');
         return svg.outerHTML;
-      } catch (_) {
-        return '';
-      }
+      } catch (_) { return ''; }
     }
 
     function needsFigure(q) {
@@ -878,17 +961,18 @@
         ch: String(q.ch || ''),
         diff,
         source: String(q.source || '題庫'),
-        q: String(q.q || ''),
+        q: fixBrokenLatexControls(q.q || ''),
         svg: sanitizeSvg(q.svg || ''),
-        opts: Array.isArray(q.opts) ? q.opts.slice(0, 4).map(String) : [],
+        opts: Array.isArray(q.opts) ? q.opts.slice(0, 4).map(fixBrokenLatexControls) : [],
         ans: Number.isInteger(q.ans) ? q.ans : 0,
-        exp: String(q.exp || '')
+        exp: fixBrokenLatexControls(q.exp || '')
       };
     }
 
     function mergeOne(base, over, allowEmptyQ) {
       if (!over || typeof over !== 'object') return base;
       const hasQ = Array.isArray(over.questions) && (allowEmptyQ || over.questions.length > 0);
+      const mergedCtx = [...new Set([...(base.aiExamContext || []), ...(Array.isArray(over.aiExamContext) ? over.aiExamContext : [])])].slice(-12);
       return {
         title: over.title || base.title,
         subtitle: over.subtitle || base.subtitle,
@@ -897,6 +981,7 @@
         tips: Array.isArray(over.tips) && over.tips.length ? over.tips : base.tips,
         balanceErrors: Array.isArray(over.balanceErrors) && over.balanceErrors.length ? over.balanceErrors : base.balanceErrors,
         journals: Array.isArray(over.journals) && over.journals.length ? over.journals : (base.journals || []),
+        aiExamContext: mergedCtx,
         questions: hasQ ? over.questions.map((q, i) => normalizeQObj(q, `q_${i}`)) : base.questions.map((q, i) => normalizeQObj(q, `q_${i}`))
       };
     }
@@ -906,7 +991,7 @@
       SUBJ_ORDER.forEach(k => {
         let cur = DEFAULT_BANK[k] || {
           title: (SUBJ_NAMES[k] || k) + '閉環系統', subtitle: '待補範圍', scopeTag: SUBJ_NAMES[k] || k,
-          passRate: 0.8, tips: [], balanceErrors: [], journals: [], questions: []
+          passRate: 0.8, tips: [], balanceErrors: [], journals: [], aiExamContext: [], questions: []
         };
         if (remoteBank && remoteBank[k]) cur = mergeOne(cur, remoteBank[k], false);
         if (localEdits && localEdits[k]) cur = mergeOne(cur, localEdits[k], true);
@@ -926,6 +1011,7 @@
     let timerId = null;
     let toastTimer = null;
     let pendingExamQuestions = [];
+    let pendingExamContextBySubj = {};
     let checkFilter = 'ALL';
     let wrongDrill = null;
     let mockSession = null;
@@ -943,7 +1029,13 @@
       return db.subjects[id];
     }
     function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {} }
-    function saveLocalEdits() { try { localStorage.setItem(LOCAL_BANK_KEY, JSON.stringify(localEdits)); } catch (_) {} }
+    function saveLocalEdits() {
+      try {
+        localStorage.setItem(LOCAL_BANK_KEY, JSON.stringify(localEdits));
+      } catch (e) {
+        alert('本機儲存空間接近上限，請先到「設定 → 備份與同步」下載 bank.json 保存。');
+      }
+    }
     function hasAiKey() { return !!(aiCfg && aiCfg.apiKey && aiCfg.apiKey.trim().length > 10); }
 
     function showToast(msg) {
@@ -952,7 +1044,7 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
     }
 
     function toggleSettingsMenu(e) { e.stopPropagation(); document.getElementById('settingsMenu').classList.toggle('open'); }
@@ -984,7 +1076,11 @@
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(aiCfg.apiKey.trim())}`;
       const body = {
         contents: [{ role: 'user', parts }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.15,
+          maxOutputTokens: 16384
+        }
       };
       if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
 
@@ -992,14 +1088,18 @@
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         const msg = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
-        if (res.status === 400 || res.status === 403) throw new Error(`API Key 無效或權限不足（${msg}）`);
-        if (res.status === 429) throw new Error(`API 額度暫時達上限，請稍後再試（${msg}）`);
+        if (res.status === 400 || res.status === 403) throw new Error(`API Key 無效或檔案格式不支援（${msg}）`);
+        if (res.status === 429) throw new Error(`API 額度暫時達上限，請稍等 1 分鐘後重試（${msg}）`);
         throw new Error(`Gemini 呼叫失敗：${msg}`);
       }
-      const text = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      const cand = json?.candidates?.[0];
+      if (!cand) throw new Error('AI 未回傳結果（可能觸發安全過濾或圖片過於模糊），請換清晰圖檔重試。');
+      const text = cand?.content?.parts?.map(p => p.text || '').join('') || '';
       if (!text.trim()) throw new Error('AI 未回傳有效內容，請重試。');
-      const cleaned = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
-      return JSON.parse(cleaned);
+      if (cand.finishReason === 'MAX_TOKENS') {
+        throw new Error('單次題數過多導致輸出被截斷，請改成分批上傳（每次 1～3 張圖）。');
+      }
+      return safeParseAiJson(text);
     }
 
     function fileToBase64(file) {
@@ -1009,6 +1109,58 @@
         r.onerror = () => reject(new Error('讀取檔案失敗'));
         r.readAsDataURL(file);
       });
+    }
+
+    // 圖片前處理：自動縮放至 max 1600px 並轉成標準 JPEG（解決大檔逾時與多數格式相容問題）
+    async function prepareImageForAi(file) {
+      const name = (file.name || '').toLowerCase();
+      try {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('canvas decode failed'));
+            el.src = url;
+          });
+          const maxSide = 1600;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          return { mimeType: 'image/jpeg', data: dataUrl.slice(dataUrl.indexOf(',') + 1) };
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      } catch (_) {
+        // 若瀏覽器無法直接解碼（如 Windows Chrome 讀 .heic），改送原始位元組交由 Gemini 嘗試辨識
+        const data = await fileToBase64(file);
+        let mime = file.type;
+        if (!mime) {
+          if (name.endsWith('.heic')) mime = 'image/heic';
+          else if (name.endsWith('.heif')) mime = 'image/heif';
+          else if (name.endsWith('.png')) mime = 'image/png';
+          else if (name.endsWith('.webp')) mime = 'image/webp';
+          else mime = 'image/jpeg';
+        }
+        return { mimeType: mime, data };
+      }
+    }
+
+    function isImageFile(file) {
+      const name = (file.name || '').toLowerCase();
+      return (file.type && file.type.startsWith('image/')) || /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/.test(name);
     }
 
     // ===== AI 設定 Modal =====
@@ -1053,7 +1205,7 @@
       finally { btn.disabled = false; }
     }
 
-    // ===== 自適應難度評估與出題 =====
+    // ===== 自適應難度評估與出題（自動整合已上傳的考古題考點） =====
     function getAdaptiveRecommendation(subjId) {
       const s = bank[subjId] || DEFAULT_BANK.acct, sDB = getSubjDB(subjId);
       const total = (s.questions || []).length;
@@ -1068,25 +1220,29 @@
     async function generateQuestionsCore(subj, targetLevel, count, focus, useWrong) {
       const s = bank[subj] || DEFAULT_BANK.acct, sDB = getSubjDB(subj);
       const unfixedWrongs = Object.values(sDB.wrong || {}).filter(w => !w.fixed).slice(0, 6);
-      const existingTitles = (s.questions || []).slice(-12).map(q => q.q);
+      const pastExamSamples = (s.questions || []).filter(q => /考古題/.test(q.source || '')).slice(-6);
+      const syncedNotes = (s.aiExamContext || []).slice(-6);
+      const existingTitles = (s.questions || []).slice(-14).map(q => q.q);
 
       const levelDesc = {
         basic: '基礎觀念拆解題（一步一步引導、選項干擾較單純、重視定義與基本計算）',
-        exam: '台灣高職／高中段考標準難度（換數字、換情境，貼近課本與模擬考出題法）',
+        exam: '台灣高職／高中段考標準難度（換數字、換情境，貼近學校考古題與課本出題法）',
         hard: '進階跨章節與高頻陷阱題（容易看錯條件、方向顛倒或雙重觀念綜合）'
       }[targetLevel];
 
       const sysPrompt = `你是台灣高一商科與高中段考命題專家，嚴格要求：
 1. 每題答案必須百分之百正確、經獨立驗算無誤、四個選項只有唯一正解。
-2. 數學公式、變數、分數、向量、希臘字母一律以 $...$ 包覆（含選項，例如 "$a > b$"、"$-\frac{31}{15}$"），在 JSON 裡反斜線必須雙重跳脫（例如 "\\\\frac{31}{15}"）。金額請寫「120,000 元」避免與公式符號混淆。
-3. 【嚴格防無圖規則】嚴禁在沒有配圖時寫「附圖／如圖／下圖／附表」！若題目不需圖表，請純以文字與數據敘述，不要提「附圖」；若題目真的需要圖表（例如地理氣候圖、等高線圖、幾何圖形），必須在該題的 "svg" 欄位附上完整清晰、含座標與繁中標籤的 <svg viewBox="0 0 380 240">...</svg>，否則不要寫「附圖」。`;
+2. 數學公式、變數、分數、向量、希臘字母一律以 $...$ 包覆（含選項，例如 "$a > b$"、"$\\\\frac{31}{15}$"），在 JSON 裡反斜線務必雙重跳脫。金額請寫「120,000 元」避免與公式符號混淆。
+3. 【嚴格防無圖規則】嚴禁在沒有配圖時寫「附圖／如圖／下圖／附表」！若題目不需圖表，請純以文字與數據敘述；若真的需要圖表，必須在該題的 "svg" 欄位附上完整清晰、含座標與繁中標籤的 <svg viewBox="0 0 380 240">...</svg>。`;
 
       const userPrompt = `請為以下科目命製 ${count} 題單選題（繁體中文、台灣課綱）：
 - 科目：${SUBJ_NAMES[subj]}
 - 出版社與段考範圍：${s.subtitle}（${s.scopeTag}）
 - 目標難度：${targetLevel}（${levelDesc}）
 ${focus ? `- 使用者指定加強焦點：${focus}` : ''}
-${useWrong && unfixedWrongs.length ? `- 學生目前未訂正錯題（請針對同考點出不同數字／情境的變體題，勿直接照抄）：\n${unfixedWrongs.map((w, i) => `${i + 1}. [${w.ch}] ${w.q}（錯因：${w.tag}）`).join('\n')}` : ''}
+${syncedNotes.length ? `- 已同步的本校考古題考點與出題趨勢（請貼合這些重點命題）：\n${syncedNotes.map(n => '- ' + n).join('\n')}` : ''}
+${pastExamSamples.length ? `- 已上傳考古題範本（請參考其風格與考點出變體題，勿直接照抄）：\n${pastExamSamples.map((p, i) => `${i + 1}. [${p.ch}] ${p.q.slice(0, 75)}`).join('\n')}` : ''}
+${useWrong && unfixedWrongs.length ? `- 學生目前未訂正錯題（請針對同考點出不同數字／情境的變體題）：\n${unfixedWrongs.map((w, i) => `${i + 1}. [${w.ch}] ${w.q}（錯因：${w.tag}）`).join('\n')}` : ''}
 ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${existingTitles.map(t => '- ' + t.slice(0, 45)).join('\n')}` : ''}
 
 嚴格回傳 JSON 格式：
@@ -1095,8 +1251,8 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
     {
       "ch": "章節標籤",
       "diff": "${targetLevel}",
-      "q": "題目內容（數學公式用 $...$；無 svg 時絕不可寫附圖／如圖）",
-      "svg": "若本題需要配圖請給完整 <svg viewBox='0 0 380 240' xmlns='http://www.w3.org/2000/svg'>...</svg>，不需圖請留空字串",
+      "q": "題目內容",
+      "svg": "需要配圖才填 <svg viewBox='0 0 380 240' xmlns='http://www.w3.org/2000/svg'>...</svg>，否則留空字串",
       "opts": ["選項A", "選項B", "選項C", "選項D"],
       "ans": 0,
       "exp": "清楚的逐步算式或觀念解析"
@@ -1125,33 +1281,22 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
 
     // ===== 舊題一鍵 AI 補畫附圖 =====
     async function generateFigureForQuestion(qid) {
-      if (!hasAiKey()) {
-        if (confirm('需要設定 Gemini API Key 才能讓 AI 補畫附圖，現在前往設定嗎？')) openAiModal();
-        return;
-      }
+      if (!hasAiKey()) { if (confirm('需要設定 Gemini API Key 才能讓 AI 補畫附圖，現在前往設定嗎？')) openAiModal(); return; }
       const subj = db.current;
       const q = (bank[subj].questions || []).find(item => item.id === qid);
       if (!q || figLoading[qid]) return;
-      figLoading[qid] = true;
-      renderMain();
+      figLoading[qid] = true; renderMain();
 
       const sysPrompt = `你是台灣高一教材繪圖設計師。請根據題目內容畫出一張精準、清晰、像教科書一樣乾淨的 SVG 圖表（viewBox="0 0 380 240"）。
-規則：
-- 必須有白色背景 <rect width="380" height="240" fill="#ffffff"/>。
-- 字體使用 sans-serif，字級 11～13px，標籤不要重疊，座標軸、刻度、單位與圖例要清楚。
-- 若為地理氣候圖：橫軸 1～12 月，左縱軸氣溫（°C，紅色折線 #dc2626 與圓點），右縱軸雨量（mm，藍色柱狀圖 #3b82f6），數據必須完全符合題目描述與正解特徵！
-- 若為數學／物理／地理等高線圖：線條對比清楚、數值標記準確。
-- 嚴禁使用 <script> 或外部圖片連結。`;
+- 必須有白色背景 <rect width="380" height="240" fill="#ffffff"/>，字級 11～13px，標籤勿重疊。
+- 若為地理氣候圖：橫軸 1～12 月，左縱軸氣溫（°C，紅線），右縱軸雨量（mm，藍柱），數據必須完全符合題目與正解。
+- 嚴禁使用 <script> 或外部連結。`;
       const prompt = `科目：${SUBJ_NAMES[subj]}（${bank[subj].subtitle}）
 題目：${q.q}
 選項：${q.opts.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`).join(' / ')}
 正解：${String.fromCharCode(65 + q.ans)}（${q.opts[q.ans] || ''}）
 解析：${q.exp || ''}
-
-請回傳嚴格 JSON：
-{
-  "svg": "<svg viewBox=\\"0 0 380 240\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>"
-}`;
+請回傳嚴格 JSON：{"svg": "<svg viewBox=\\"0 0 380 240\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>"}`;
       try {
         const res = await callGeminiJson([{ text: prompt }], sysPrompt);
         const clean = sanitizeSvg(res.svg || '');
@@ -1160,12 +1305,8 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         localEdits[subj] = { ...(bank[subj] || {}), questions: qs };
         saveLocalEdits(); rebuildBank();
         showToast('✅ 已為本題補畫附圖！');
-      } catch (err) {
-        alert(`補畫附圖失敗：${err.message}`);
-      } finally {
-        figLoading[qid] = false;
-        renderAll();
-      }
+      } catch (err) { alert(`補畫附圖失敗：${err.message}`); }
+      finally { figLoading[qid] = false; renderAll(); }
     }
 
     function deleteQuestion(qid) {
@@ -1175,11 +1316,8 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       localEdits[subj] = { ...(bank[subj] || {}), questions: qs };
       saveLocalEdits(); rebuildBank();
       const sDB = getSubjDB(subj);
-      delete sDB.answers[qid];
-      delete sDB.wrong[qid];
-      saveDB();
-      renderAll();
-      showToast('已刪除此題');
+      delete sDB.answers[qid]; delete sDB.wrong[qid];
+      saveDB(); renderAll(); showToast('已刪除此題');
     }
 
     async function quickAiFive() {
@@ -1197,7 +1335,12 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
     function openAdaptiveModal(preferWrong) {
       if (!hasAiKey()) { if (confirm('需要設定 Gemini API Key 才能啟用 AI 自適應出題，現在前往設定嗎？')) openAiModal(); return; }
       const s = bank[db.current] || DEFAULT_BANK.acct, rec = getAdaptiveRecommendation(db.current);
-      document.getElementById('adaptiveSummary').innerHTML = `<div class="notice ok" style="margin:0;"><strong>目前科目：${esc(SUBJ_NAMES[db.current])}（${esc(s.scopeTag)}）</strong><br>系統建議難度：<strong>${esc(rec.label)}</strong> — ${esc(rec.reason)}</div>`;
+      const pastCnt = (s.questions || []).filter(q => /考古題/.test(q.source || '')).length;
+      document.getElementById('adaptiveSummary').innerHTML = `
+        <div class="notice ok" style="margin:0;">
+          <strong>目前科目：${esc(SUBJ_NAMES[db.current])}（${esc(s.scopeTag)}）</strong>${pastCnt ? `｜<span class="badge-tag blue">已同步 ${pastCnt} 題考古題考點</span>` : ''}<br>
+          系統建議難度：<strong>${esc(rec.label)}</strong> — ${esc(rec.reason)}
+        </div>`;
       document.getElementById('adaptiveLevel').value = 'auto';
       document.getElementById('adaptiveTargetWrong').checked = preferWrong !== false && rec.unfixed > 0;
       document.getElementById('adaptiveStatus').textContent = '';
@@ -1231,7 +1374,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       if (!q) return;
 
       auditState[qid] = { loading: true }; renderMain();
-      const sysPrompt = `你是台灣高一教材審題老師。請「獨立從零解題驗算」，再與題庫原本紀錄的答案比對。數學公式請以 $...$ 包覆（JSON 反斜線雙重跳脫）。若原題答案正確就明確確認；若原題答案錯誤、詳解有誤或選項有瑕疵，請誠實指出並給出正確的 ans 索引（0~3）與詳解。`;
+      const sysPrompt = `你是台灣高一教材審題老師。請「獨立從零解題驗算」，再與題庫原本紀錄的答案比對。數學公式以 $...$ 包覆（JSON 反斜線雙重跳脫）。若原題答案正確就明確確認；若原題答案錯誤、詳解有誤或選項有瑕疵，請誠實指出並給出正確的 ans 索引（0~3）與詳解。`;
       const prompt = `科目：${SUBJ_NAMES[db.current]}（${s.subtitle}）
 題目：${q.q}
 選項：
@@ -1242,13 +1385,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
 題庫原記錄正解索引：${q.ans} (${String.fromCharCode(65 + q.ans)})
 題庫原解析：${q.exp || '（無）'}
 
-請回傳嚴格 JSON：
-{
-  "isCorrect": true 或 false,
-  "suggestedAns": 0到3的整數,
-  "reasoning": "你的獨立逐步驗算與判斷過程（繁體中文）",
-  "suggestedExp": "修正後或更完整的精簡詳解"
-}`;
+請回傳嚴格 JSON：{"isCorrect": true, "suggestedAns": 0, "reasoning": "獨立驗算過程", "suggestedExp": "詳解"}`;
       try {
         const res = await callGeminiJson([{ text: prompt }], sysPrompt);
         const sAns = Number.isInteger(res.suggestedAns) ? Math.min(Math.max(res.suggestedAns, 0), q.opts.length - 1) : q.ans;
@@ -1256,8 +1393,8 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
           loading: false,
           isCorrect: !!res.isCorrect && sAns === q.ans,
           suggestedAns: sAns,
-          reasoning: String(res.reasoning || ''),
-          suggestedExp: String(res.suggestedExp || q.exp || ''),
+          reasoning: fixBrokenLatexControls(res.reasoning || ''),
+          suggestedExp: fixBrokenLatexControls(res.suggestedExp || q.exp || ''),
           applied: false
         };
       } catch (err) { auditState[qid] = { loading: false, error: err.message }; }
@@ -1392,6 +1529,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
     function renderMain() {
       const s = bank[db.current] || DEFAULT_BANK.acct, sDB = getSubjDB(db.current);
       const allQs = s.questions || [];
+      const pastCount = allQs.filter(q => /考古題/.test(q.source || '')).length;
       const app = document.getElementById('app');
 
       if (db.stage === 'learn') {
@@ -1412,6 +1550,14 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
             </div>
           </div>` : '';
 
+        const syncedBlock = (s.aiExamContext || []).length ? `
+          <div class="card">
+            <span class="badge-tag blue">AI 同步考古題考點</span><h2 class="card-title">已從上傳考古題整理的重點趨勢</h2>
+            <div class="grid-2" style="margin-top:12px;">
+              ${s.aiExamContext.map((c, i) => `<div class="err-item"><div class="err-num" style="background:#dbeafe;color:#1d4ed8;">${i + 1}</div><div style="font-size:14px;">${renderRichText(c)}</div></div>`).join('')}
+            </div>
+          </div>` : '';
+
         const journal = (s.journals || []).length ? `
           <div class="card">
             <span class="badge-tag">分錄排版</span><h2 class="card-title">標準借貸分錄對照</h2>
@@ -1423,14 +1569,14 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
 
         const nextBar = `
           <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-            <div><strong>讀完本科重點了嗎？</strong><div class="muted" style="margin:3px 0 0;">本科現有 ${allQs.length} 題，第 2 關答對達 80% 即可解鎖第 3 關實戰驗證。</div></div>
+            <div><strong>讀完本科重點了嗎？</strong><div class="muted" style="margin:3px 0 0;">本科現有 ${allQs.length} 題${pastCount ? `（含 ${pastCount} 題已同步考古題）` : ''}，第 2 關答對達 80% 即可解鎖第 3 關實戰驗證。</div></div>
             <div class="filters">
               <button class="btn ai" type="button" onclick="openAdaptiveModal(false)">✨ AI 依程度出題</button>
               <button class="btn primary" type="button" onclick="switchStage('check')">前往第 2 關：確認都會 →</button>
             </div>
           </div>`;
 
-        app.innerHTML = tips + errs + journal + nextBar;
+        app.innerHTML = tips + errs + syncedBlock + journal + nextBar;
         return;
       }
 
@@ -1457,7 +1603,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
             topBanner = `
               <div class="ai-banner">
                 <div style="font-size:13px;">
-                  <strong>✨ AI 自適應建議：${esc(rec.label)}</strong>
+                  <strong>✨ AI 自適應建議：${esc(rec.label)}</strong>${pastCount ? ` <span class="badge-tag blue">AI 已同步 ${pastCount} 題考古題</span>` : ''}
                   <div style="color:#475569;margin-top:2px;">${esc(rec.reason)}</div>
                 </div>
                 <div class="filters">
@@ -1468,7 +1614,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         }
 
         if (!baseQs.length) {
-          app.innerHTML = topBanner + `<div class="card"><h2>${esc(SUBJ_NAMES[db.current])}</h2><p class="muted">目前沒有題目可作答。</p><div class="filters"><button class="btn ai" type="button" ${quickGenLoading ? 'disabled' : ''} onclick="quickAiFive()">${quickGenLoading ? '⏳ AI 出題中...' : '✨ 立即讓 AI 出 5 題'}</button><button class="btn" type="button" onclick="openExamModal()">匯入考古題</button></div></div>`;
+          app.innerHTML = topBanner + `<div class="card"><h2>${esc(SUBJ_NAMES[db.current])}</h2><p class="muted">目前沒有題目可作答。</p><div class="filters"><button class="btn ai" type="button" ${quickGenLoading ? 'disabled' : ''} onclick="quickAiFive()">${quickGenLoading ? '⏳ AI 出題中...' : '✨ 立即讓 AI 出 5 題'}</button><button class="btn" type="button" onclick="openExamModal()">上傳考古題</button></div></div>`;
           return;
         }
 
@@ -1794,142 +1940,307 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // ===== 考古題匯入（AI 原生多模態＋離線備援） =====
+    // ===== 多檔考古題上傳、自動分科與 AI 同步 =====
     function openExamModal() {
       const sel = document.getElementById('examTargetSubj');
-      sel.innerHTML = SUBJ_ORDER.map(id => `<option value="${id}" ${db.current === id ? 'selected' : ''}>${esc(SUBJ_NAMES[id])}</option>`).join('');
+      sel.innerHTML = `<option value="auto" selected>✨ AI 自動依圖檔內容判斷科目（推薦）</option>` +
+        SUBJ_ORDER.map(id => `<option value="${id}">指定存入：${esc(SUBJ_NAMES[id])}</option>`).join('');
       document.getElementById('aiParseTextBtn').style.display = hasAiKey() ? 'inline-flex' : 'none';
+      if (!hasAiKey()) {
+        setExamStatus('⚠️ 尚未設定 Gemini API Key：上傳圖片只能用精準度較低的離線 OCR，建議先點「⚙️ 設定 → AI 引擎設定」啟用高準確辨識與自動分科。', 'warn');
+      } else if (!pendingExamQuestions.length) {
+        setExamStatus('已就緒（Gemini AI 啟用中）：可一次選擇多張考卷圖片、PDF 或 Word 上傳。', '');
+      }
+      renderExamPreview();
       document.getElementById('examModal').style.display = 'block';
     }
     function closeExamModal() { document.getElementById('examModal').style.display = 'none'; }
-    function setExamStatus(msg) { const el = document.getElementById('examStatus'); if (el) el.textContent = msg; }
-    function getDefaultCh() { return (document.getElementById('examDefaultCh').value || '').trim() || '考古題'; }
 
-    async function aiExtractQuestionsFromParts(parts, sourceLabel) {
-      const subj = document.getElementById('examTargetSubj').value || db.current;
+    function setExamStatus(msg, tone) {
+      const el = document.getElementById('examStatusBox');
+      if (!el) return;
+      el.className = 'status-box' + (tone ? ' ' + tone : '');
+      el.textContent = msg;
+    }
+
+    function getDefaultCh() { return (document.getElementById('examDefaultCh').value || '').trim(); }
+
+    function getSelectedSubjectMode() {
+      return document.getElementById('examTargetSubj').value || 'auto';
+    }
+
+    function handleExamDrop(e) {
+      e.preventDefault();
+      document.getElementById('examDropZone').classList.remove('dragover');
+      const files = Array.from(e.dataTransfer?.files || []);
+      if (files.length) processExamFiles(files);
+    }
+
+    function onExamFilesPicked(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (files.length) processExamFiles(files);
+    }
+
+    function buildSubjectCatalogPrompt() {
+      return SUBJ_ORDER.map(id => `- "${id}": ${SUBJ_NAMES[id]}（${bank[id].subtitle}）`).join('\n');
+    }
+
+    async function aiExtractQuestionsFromParts(parts, sourceLabel, forcedSubj) {
       const defaultCh = getDefaultCh();
-      const s = bank[subj] || DEFAULT_BANK.acct;
-      const sysPrompt = `你是台灣高一專業考古題數位化與審題助理。請完整抽取所有選擇題，並對每一題「獨立驗算核對正解」。
-- 數學公式、分數、向量一律用 $...$ 包覆（JSON 內反斜線需雙重跳脫）。
-- 若原卷該題附有圖表，請盡量在 svg 欄位以簡潔清晰的 <svg viewBox="0 0 380 240">...</svg> 重繪該圖；若無法重繪則將圖表資訊完整轉述於題幹文字中，避免出現看無圖的題目。
-- 若原卷解答與你的驗算不符，請在 warning 寫明原因，並在 ans 填入驗算後的正確索引（0~3）。`;
-      const instruction = `目標科目：${SUBJ_NAMES[subj]}（${s.subtitle}）
-預設章節標籤：${defaultCh}
-嚴格回傳 JSON：
+      const sysPrompt = `你是台灣高一專業考古題數位化、自動分科與審題助理。
+你的任務：
+1. 從上傳的考卷圖片／PDF／文字中完整抽取所有選擇題（若多張圖包含題目頁與解答頁，請自動配對解答）。
+2. 自動判斷每題所屬科目代碼（subject 必須是以下 8 個代碼之一）：
+${buildSubjectCatalogPrompt()}
+3. 對每一題獨立驗算核對正解：若原卷解答與你驗算不符，請在 warning 寫明，並在 ans 填入正確索引（0~3）。
+4. 數學公式、分數、向量、希臘字母一律用 $...$ 包覆（JSON 反斜線必須雙重跳脫，例如 "\\\\frac{1}{2}"）。
+5. 若某題依賴圖表（如氣候圖、等高線、幾何圖），請在 svg 欄位繪製乾淨清晰的 <svg viewBox="0 0 380 240" xmlns="http://www.w3.org/2000/svg">...</svg>；若無需圖表請留空字串，且不要在題幹寫「附圖／如圖」。
+6. 另外在 subjectNotes 整理 1～3 條「該科這份考古題的重點考點或出題趨勢」，供後續 AI 自適應出題同步使用。`;
+
+      const instruction = `${forcedSubj && forcedSubj !== 'auto' ? `使用者已指定這批檔案歸屬科目："${forcedSubj}"（${SUBJ_NAMES[forcedSubj]}）。` : '請依每題實際內容自動判斷最正確的科目代碼 subject。'}
+${defaultCh ? `預設章節標籤：${defaultCh}` : '請依內容自動標註合適的章節標籤 ch。'}
+
+請嚴格回傳 JSON（不可包含其他說明文字）：
 {
+  "subjectNotes": {
+    "科目代碼": ["本次考卷核心考點或出題風格摘要1", "摘要2"]
+  },
   "questions": [
     {
-      "ch": "章節",
+      "subject": "acct 或 chem 或 cs 或 geo 或 chi 或 math 或 eng 或 buss",
+      "ch": "章節標籤",
       "diff": "basic 或 exam 或 hard",
       "q": "完整題目文字",
-      "svg": "需要附圖時填入 <svg viewBox='0 0 380 240' xmlns='http://www.w3.org/2000/svg'>...</svg>，否則留空字串",
+      "svg": "需要配圖才填完整 svg 標籤，否則空字串",
       "opts": ["選項A", "選項B", "選項C", "選項D"],
       "ans": 0,
       "exp": "清楚詳解",
-      "warning": "若原卷答案疑似有誤或辨識不確定請填提醒，否則留空字串"
+      "warning": "原卷答案疑似有誤或辨識不確定才填，否則空字串"
     }
   ]
 }`;
+
       const data = await callGeminiJson([...parts, { text: instruction }], sysPrompt);
       const list = Array.isArray(data.questions) ? data.questions : [];
+      const fallbackSubj = (forcedSubj && forcedSubj !== 'auto') ? forcedSubj : db.current;
+
+      // 收集 AI 摘要出的考點脈絡
+      if (data.subjectNotes && typeof data.subjectNotes === 'object') {
+        Object.entries(data.subjectNotes).forEach(([sid, notes]) => {
+          const targetId = SUBJ_ORDER.includes(sid) ? sid : fallbackSubj;
+          if (!pendingExamContextBySubj[targetId]) pendingExamContextBySubj[targetId] = [];
+          if (Array.isArray(notes)) {
+            notes.forEach(n => { if (n && String(n).trim()) pendingExamContextBySubj[targetId].push(String(n).trim()); });
+          }
+        });
+      }
+
       return list
         .filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length >= 2)
-        .map((q, idx) => ({
-          selected: true,
-          warning: String(q.warning || ''),
-          ...normalizeQObj({
-            ...q,
-            id: `${subj}_ex_${Date.now()}_${idx}`,
-            ch: q.ch || defaultCh,
-            source: sourceLabel || '考古題(AI驗算)'
-          })
-        }));
+        .map((q, idx) => {
+          const detected = (forcedSubj && forcedSubj !== 'auto')
+            ? forcedSubj
+            : (SUBJ_ORDER.includes(q.subject) ? q.subject : fallbackSubj);
+          return {
+            selected: true,
+            targetSubj: detected,
+            warning: String(q.warning || ''),
+            ...normalizeQObj({
+              ...q,
+              id: `${detected}_ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${idx}`,
+              ch: q.ch || defaultCh || '考古題',
+              source: sourceLabel || '考古題(AI同步)'
+            })
+          };
+        });
+    }
+
+    async function processExamFiles(files) {
+      const tagsEl = document.getElementById('pickedFilesList');
+      tagsEl.innerHTML = files.map(f => `<span class="file-tag">📄 ${esc(f.name)}</span>`).join('');
+
+      const modeSubj = getSelectedSubjectMode();
+      const imageBatch = [];
+      const otherFiles = [];
+      files.forEach(f => {
+        if (isImageFile(f)) imageBatch.push(f);
+        else otherFiles.push(f);
+      });
+
+      let addedTotal = 0;
+      const errors = [];
+
+      // 1. 處理圖片批次（有 AI Key 時每 3 張一批打包送 Gemini，自動對照解答頁與自動分科）
+      if (imageBatch.length) {
+        if (hasAiKey()) {
+          const batchSize = 3;
+          const totalBatches = Math.ceil(imageBatch.length / batchSize);
+          for (let b = 0; b < totalBatches; b++) {
+            const slice = imageBatch.slice(b * batchSize, (b + 1) * batchSize);
+            const names = slice.map(f => f.name).join('、');
+            setExamStatus(`✨ 正在壓縮並用 ${aiCfg.model} 辨識圖片第 ${b + 1}/${totalBatches} 批（${names}）...`, '');
+            try {
+              const parts = [];
+              for (const imgFile of slice) {
+                const prepared = await prepareImageForAi(imgFile);
+                parts.push({ inlineData: prepared });
+              }
+              const qs = await aiExtractQuestionsFromParts(parts, '考古題原題', modeSubj);
+              if (!qs.length) errors.push(`圖片（${names}）：未偵測到完整選擇題，請確認圖片清晰且包含選項。`);
+              else {
+                pendingExamQuestions.push(...qs);
+                addedTotal += qs.length;
+                renderExamPreview();
+              }
+            } catch (err) {
+              errors.push(`圖片（${names}）：${err.message}`);
+            }
+          }
+        } else {
+          // 離線 OCR 備援
+          for (let i = 0; i < imageBatch.length; i++) {
+            const f = imageBatch[i];
+            setExamStatus(`離線 OCR 辨識第 ${i + 1}/${imageBatch.length} 張：${f.name}...`, 'warn');
+            try {
+              const text = await runOfflineOcr(f, `OCR ${f.name}`);
+              const rawEl = document.getElementById('examRawText');
+              rawEl.value = (rawEl.value ? rawEl.value + '\n\n' : '') + text;
+              const qs = parseSmartTextQuestions(text, modeSubj === 'auto' ? db.current : modeSubj);
+              pendingExamQuestions.push(...qs);
+              addedTotal += qs.length;
+              renderExamPreview();
+            } catch (err) {
+              errors.push(`${f.name}：${err.message}`);
+            }
+          }
+        }
+      }
+
+      // 2. 處理 PDF / Word / JSON / CSV / TXT
+      for (let i = 0; i < otherFiles.length; i++) {
+        const file = otherFiles[i];
+        const name = file.name.toLowerCase();
+        setExamStatus(`正在處理檔案 ${i + 1}/${otherFiles.length}：${file.name}...`, '');
+        try {
+          if (name.endsWith('.json')) {
+            const data = JSON.parse(await file.text());
+            if (data && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).some(k => SUBJ_ORDER.includes(k))) {
+              Object.keys(data).forEach(k => { if (SUBJ_ORDER.includes(k)) localEdits[k] = data[k]; });
+              saveLocalEdits(); rebuildBank(); renderAll();
+              showToast(`✅ 已直接合併整包多科題庫：${file.name}`);
+              continue;
+            }
+            const list = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+            const fallback = modeSubj === 'auto' ? db.current : modeSubj;
+            const qs = list.filter(q => q && q.q && Array.isArray(q.opts)).map((q, idx) => ({
+              selected: true,
+              targetSubj: SUBJ_ORDER.includes(q.subject) ? q.subject : fallback,
+              warning: '',
+              ...normalizeQObj({ ...q, source: 'JSON匯入' }, `imp_${Date.now()}_${idx}`)
+            }));
+            pendingExamQuestions.push(...qs);
+            addedTotal += qs.length;
+            renderExamPreview();
+            continue;
+          }
+
+          if (name.endsWith('.csv') || name.endsWith('.tsv')) {
+            const raw = await file.text();
+            const qs = parseCsvQuestions(raw, name.endsWith('.tsv') ? '\t' : ',', modeSubj === 'auto' ? db.current : modeSubj);
+            pendingExamQuestions.push(...qs);
+            addedTotal += qs.length;
+            renderExamPreview();
+            continue;
+          }
+
+          if (name.endsWith('.pdf')) {
+            if (hasAiKey()) {
+              if (file.size > 14 * 1024 * 1024) throw new Error('PDF 超過 14MB，請拆分頁數後上傳。');
+              setExamStatus(`✨ 正在用 ${aiCfg.model} 原生解析 PDF：${file.name}...`, '');
+              const b64 = await fileToBase64(file);
+              const qs = await aiExtractQuestionsFromParts([{ inlineData: { mimeType: 'application/pdf', data: b64 } }], '考古題原題', modeSubj);
+              pendingExamQuestions.push(...qs);
+              addedTotal += qs.length;
+              renderExamPreview();
+            } else {
+              const text = await extractPdfOffline(file);
+              const qs = parseSmartTextQuestions(text, modeSubj === 'auto' ? db.current : modeSubj);
+              pendingExamQuestions.push(...qs);
+              addedTotal += qs.length;
+              renderExamPreview();
+            }
+            continue;
+          }
+
+          if (name.endsWith('.docx')) {
+            if (!window.mammoth) throw new Error('Word 解析元件未載入');
+            const res = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+            const text = res.value || '';
+            if (hasAiKey() && text.trim()) {
+              setExamStatus(`✨ 正在用 ${aiCfg.model} 解析 Word 並自動分科：${file.name}...`, '');
+              const qs = await aiExtractQuestionsFromParts([{ text }], '考古題原題', modeSubj);
+              pendingExamQuestions.push(...qs);
+              addedTotal += qs.length;
+              renderExamPreview();
+            } else {
+              const qs = parseSmartTextQuestions(text, modeSubj === 'auto' ? db.current : modeSubj);
+              pendingExamQuestions.push(...qs);
+              addedTotal += qs.length;
+              renderExamPreview();
+            }
+            continue;
+          }
+
+          // 純文字
+          const rawText = await file.text();
+          if (hasAiKey() && rawText.trim()) {
+            const qs = await aiExtractQuestionsFromParts([{ text: rawText }], '考古題原題', modeSubj);
+            pendingExamQuestions.push(...qs);
+            addedTotal += qs.length;
+          } else {
+            const qs = parseSmartTextQuestions(rawText, modeSubj === 'auto' ? db.current : modeSubj);
+            pendingExamQuestions.push(...qs);
+            addedTotal += qs.length;
+          }
+          renderExamPreview();
+        } catch (err) {
+          errors.push(`${file.name}：${err.message}`);
+        }
+      }
+
+      if (errors.length && addedTotal > 0) {
+        setExamStatus(`⚠️ 已成功解析 ${addedTotal} 題，但部分檔案發生問題：${errors.join('；')}。請核對下方題目後按「套用並同步 AI」。`, 'warn');
+      } else if (errors.length) {
+        setExamStatus(`❌ 解析失敗：${errors.join('；')}`, 'err');
+      } else if (addedTotal > 0) {
+        setExamStatus(`✅ 完成！本次共解析出 ${addedTotal} 題並自動分科完成，請確認下方列表後點「套用至各科題庫並同步 AI」。`, 'ok');
+        const hdr = document.getElementById('examPreviewHeader');
+        if (hdr) hdr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        setExamStatus('未解析出有效選擇題，請確認圖片清晰度、或檢查是否已設定 Gemini API Key。', 'warn');
+      }
+      renderExamPreview();
     }
 
     async function aiParseFromTextarea() {
       const raw = (document.getElementById('examRawText').value || '').trim();
       if (!raw) { alert('請先在文字框貼上考古題內容。'); return; }
-      setExamStatus(`✨ 正在用 ${aiCfg.model} 整理並驗算題目...`);
+      setExamStatus(`✨ 正在用 ${aiCfg.model} 整理分科並驗算文字...`, '');
       try {
-        pendingExamQuestions = await aiExtractQuestionsFromParts([{ text: raw }], '考古題(AI驗算)');
-        setExamStatus(`✅ AI 完成解析與驗算，共 ${pendingExamQuestions.length} 題，請核對後套用。`);
+        const qs = await aiExtractQuestionsFromParts([{ text: raw }], '考古題(AI同步)', getSelectedSubjectMode());
+        pendingExamQuestions.push(...qs);
+        setExamStatus(`✅ AI 完成解析與自動分科，新增 ${qs.length} 題，請核對後套用。`, 'ok');
         renderExamPreview();
-      } catch (err) { setExamStatus(`❌ AI 解析失敗：${err.message}`); }
-    }
-
-    async function onExamFilePicked(e) {
-      const file = e.target.files && e.target.files[0]; if (!file) return;
-      const name = file.name.toLowerCase();
-      setExamStatus(`正在處理 ${file.name}...`);
-      try {
-        if (name.endsWith('.json')) {
-          const data = JSON.parse(await file.text());
-          if (data && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).some(k => SUBJ_ORDER.includes(k))) {
-            Object.keys(data).forEach(k => { if (SUBJ_ORDER.includes(k)) localEdits[k] = data[k]; });
-            saveLocalEdits(); rebuildBank(); renderAll();
-            pendingExamQuestions = []; renderExamPreview();
-            setExamStatus(`✅ 已直接合併整包多科題庫：${file.name}`); return;
-          }
-          const list = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
-          pendingExamQuestions = list.filter(q => q && q.q && Array.isArray(q.opts)).map((q, i) => ({ selected: true, warning: '', ...normalizeQObj({ ...q, source: 'JSON匯入' }, `imp_${i}`) }));
-          document.getElementById('examRawText').value = JSON.stringify(list, null, 2);
-          renderExamPreview(); setExamStatus(`解析出 ${pendingExamQuestions.length} 題，可核對後套用。`); return;
-        }
-
-        if (name.endsWith('.csv') || name.endsWith('.tsv')) {
-          const raw = await file.text();
-          document.getElementById('examRawText').value = raw;
-          pendingExamQuestions = parseCsvQuestions(raw, name.endsWith('.tsv') ? '\t' : ',');
-          renderExamPreview(); setExamStatus(`表格解析出 ${pendingExamQuestions.length} 題。`); return;
-        }
-
-        if (hasAiKey() && (name.endsWith('.pdf') || /\.(png|jpe?g|webp)$/.test(name))) {
-          if (file.size > 14 * 1024 * 1024) throw new Error('檔案超過 14MB，請先拆分頁數後再上傳。');
-          setExamStatus(`✨ 正在使用 ${aiCfg.model} 原生辨識 ${file.name} 並驗算答案（約 10～25 秒）...`);
-          const b64 = await fileToBase64(file);
-          const mime = file.type || (name.endsWith('.pdf') ? 'application/pdf' : 'image/png');
-          pendingExamQuestions = await aiExtractQuestionsFromParts([{ inlineData: { mimeType: mime, data: b64 } }], '考古題原題');
-          setExamStatus(`✅ AI 完成辨識與驗算，共拆出 ${pendingExamQuestions.length} 題！`);
-          renderExamPreview(); return;
-        }
-
-        if (name.endsWith('.docx')) {
-          if (!window.mammoth) throw new Error('Word 解析元件未載入');
-          const res = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
-          const text = res.value || '';
-          document.getElementById('examRawText').value = text;
-          if (hasAiKey() && text.trim()) {
-            setExamStatus(`✨ Word 已抽字，正交由 ${aiCfg.model} 整理與驗算...`);
-            pendingExamQuestions = await aiExtractQuestionsFromParts([{ text }], '考古題原題');
-            setExamStatus(`✅ AI 完成 Word 解析與驗算，共 ${pendingExamQuestions.length} 題！`);
-            renderExamPreview(); return;
-          }
-          reparseExamText(); return;
-        }
-
-        if (name.endsWith('.pdf')) {
-          const text = await extractPdfOffline(file);
-          document.getElementById('examRawText').value = text;
-          reparseExamText(); return;
-        }
-        if (/\.(png|jpe?g|webp)$/.test(name)) {
-          const text = await runOfflineOcr(file, '離線 OCR');
-          document.getElementById('examRawText').value = text;
-          reparseExamText(); return;
-        }
-
-        const raw = await file.text();
-        document.getElementById('examRawText').value = raw;
-        if (hasAiKey() && raw.trim()) { await aiParseFromTextarea(); return; }
-        reparseExamText();
-      } catch (err) { setExamStatus(`❌ 解析失敗：${err && err.message ? err.message : err}`); }
-      finally { e.target.value = ''; }
+      } catch (err) {
+        setExamStatus(`❌ AI 解析失敗：${err.message}`, 'err');
+      }
     }
 
     async function runOfflineOcr(source, label) {
       if (!window.Tesseract) throw new Error('OCR 元件未載入');
       const res = await window.Tesseract.recognize(source, 'chi_tra+eng', {
-        logger: m => { if (m && m.status) setExamStatus(`${label}：${m.status} ${typeof m.progress === 'number' ? Math.round(m.progress * 100) + '%' : ''}`); }
+        logger: m => { if (m && m.status) setExamStatus(`${label}：${m.status} ${typeof m.progress === 'number' ? Math.round(m.progress * 100) + '%' : ''}`, 'warn'); }
       });
       return (res && res.data && res.data.text) || '';
     }
@@ -1949,7 +2260,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       const maxPages = Math.min(doc.numPages, 5);
       const ocrPages = [];
       for (let i = 1; i <= maxPages; i++) {
-        setExamStatus(`離線掃描 PDF 第 ${i}/${maxPages} 頁...`);
+        setExamStatus(`離線掃描 PDF 第 ${i}/${maxPages} 頁...`, 'warn');
         const page = await doc.getPage(i);
         const viewport = page.getViewport({ scale: 2.0 });
         const canvas = document.createElement('canvas');
@@ -1975,8 +2286,8 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       cols.push(cur.trim()); return cols;
     }
 
-    function parseCsvQuestions(raw, sep) {
-      const subj = document.getElementById('examTargetSubj').value || db.current;
+    function parseCsvQuestions(raw, sep, fallbackSubj) {
+      const subj = SUBJ_ORDER.includes(fallbackSubj) ? fallbackSubj : db.current;
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const startIdx = lines.length && /^(?:ch|chapter|章節)/i.test(lines[0]) ? 1 : 0;
       const mapAns = { A: 0, B: 1, C: 2, D: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
@@ -1987,8 +2298,8 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         const opts = [cols[2], cols[3], cols[4], cols[5]].filter(Boolean);
         if (!cols[1] || opts.length < 2) continue;
         out.push({
-          selected: true, warning: '',
-          ...normalizeQObj({ id: `${subj}_csv_${Date.now()}_${i}`, ch: cols[0] || getDefaultCh(), q: cols[1], opts, ans: mapAns[(cols[6] || 'A').toUpperCase()] ?? 0, exp: cols[7] || '', source: 'CSV匯入' })
+          selected: true, targetSubj: subj, warning: '',
+          ...normalizeQObj({ id: `${subj}_csv_${Date.now()}_${i}`, ch: cols[0] || getDefaultCh() || '考古題', q: cols[1], opts, ans: mapAns[(cols[6] || 'A').toUpperCase()] ?? 0, exp: cols[7] || '', source: 'CSV匯入' })
         });
       }
       return out;
@@ -1996,23 +2307,28 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
 
     function reparseExamText() {
       const raw = (document.getElementById('examRawText').value || '').trim();
+      const modeSubj = getSelectedSubjectMode();
+      const fallback = modeSubj === 'auto' ? db.current : modeSubj;
       if (!raw) { pendingExamQuestions = []; renderExamPreview(); return; }
       if (raw.startsWith('[') || raw.startsWith('{')) {
         try {
-          const parsed = JSON.parse(raw);
+          const parsed = safeParseAiJson(raw);
           const list = Array.isArray(parsed) ? parsed : (parsed.questions || []);
-          pendingExamQuestions = list.filter(q => q && q.q && Array.isArray(q.opts)).map((q, i) => ({ selected: true, warning: '', ...normalizeQObj({ ...q, source: 'JSON匯入' }, `j_${i}`) }));
-          setExamStatus(`JSON 解析出 ${pendingExamQuestions.length} 題。`); renderExamPreview(); return;
+          pendingExamQuestions = list.filter(q => q && q.q && Array.isArray(q.opts)).map((q, i) => ({
+            selected: true, targetSubj: SUBJ_ORDER.includes(q.subject) ? q.subject : fallback, warning: '',
+            ...normalizeQObj({ ...q, source: 'JSON匯入' }, `j_${Date.now()}_${i}`)
+          }));
+          setExamStatus(`✅ JSON 解析出 ${pendingExamQuestions.length} 題。`, 'ok'); renderExamPreview(); return;
         } catch (_) {}
       }
-      pendingExamQuestions = parseSmartTextQuestions(raw);
-      setExamStatus(`離線拆出 ${pendingExamQuestions.length} 題（建議核對答案或改用「AI 整理並驗算」）。`);
+      pendingExamQuestions = parseSmartTextQuestions(raw, fallback);
+      setExamStatus(`離線拆出 ${pendingExamQuestions.length} 題（建議核對答案或改用 AI 整理）。`, 'warn');
       renderExamPreview();
     }
 
-    function parseSmartTextQuestions(raw) {
-      const subj = document.getElementById('examTargetSubj').value || db.current;
-      const defaultCh = getDefaultCh();
+    function parseSmartTextQuestions(raw, fallbackSubj) {
+      const subj = SUBJ_ORDER.includes(fallbackSubj) ? fallbackSubj : db.current;
+      const defaultCh = getDefaultCh() || '考古題';
       const mapAns = { A: 0, B: 1, C: 2, D: 3 };
       const normalized = raw.replace(/\r\n/g, '\n').replace(/[（]/g, '(').replace(/[）]/g, ')');
       let blocks = normalized.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
@@ -2043,21 +2359,54 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
           if (!opts.length) qText += ' ' + line;
         });
         if (qText && opts.length >= 2) {
-          out.push({ selected: true, warning: '', ...normalizeQObj({ id: `${subj}_u_${Date.now()}_${idx}`, ch: defaultCh, q: qText.trim(), opts: opts.slice(0, 4), ans: Math.min(ans, opts.length - 1), exp, source: '離線匯入' }) });
+          out.push({
+            selected: true, targetSubj: subj, warning: '',
+            ...normalizeQObj({ id: `${subj}_u_${Date.now()}_${idx}`, ch: defaultCh, q: qText.trim(), opts: opts.slice(0, 4), ans: Math.min(ans, opts.length - 1), exp, source: '離線匯入' })
+          });
         }
       });
       return out;
     }
 
     function toggleAllPending(flag) { pendingExamQuestions.forEach(q => q.selected = flag); renderExamPreview(); }
+    function clearPendingExam() {
+      pendingExamQuestions = [];
+      pendingExamContextBySubj = {};
+      document.getElementById('pickedFilesList').innerHTML = '';
+      setExamStatus('已清空待匯入清單。', '');
+      renderExamPreview();
+    }
 
     function renderExamPreview() {
       const box = document.getElementById('examPreview');
-      if (!pendingExamQuestions.length) { box.innerHTML = '<div class="muted">尚無可預覽題目。</div>'; return; }
+      const hdr = document.getElementById('examPreviewHeader');
+      const sumEl = document.getElementById('examPreviewSummary');
+      const bottomBtn = document.getElementById('applyExamBottomBtn');
+
+      if (!pendingExamQuestions.length) {
+        hdr.style.display = 'none';
+        bottomBtn.disabled = true;
+        box.innerHTML = '<div class="muted">尚無待匯入題目（選擇多張考卷圖檔或 PDF 後會自動出現在這裡）。</div>';
+        return;
+      }
+
+      const counts = {};
+      let selectedCnt = 0;
+      pendingExamQuestions.forEach(q => {
+        if (q.selected) {
+          selectedCnt++;
+          counts[q.targetSubj] = (counts[q.targetSubj] || 0) + 1;
+        }
+      });
+      const summaryStr = Object.entries(counts).map(([k, n]) => `${SUBJ_NAMES[k] || k} ${n} 題`).join('、');
+      hdr.style.display = 'flex';
+      sumEl.textContent = `待寫入 ${selectedCnt}/${pendingExamQuestions.length} 題${summaryStr ? `（${summaryStr}）` : ''}`;
+      bottomBtn.disabled = selectedCnt === 0;
+
       box.innerHTML = pendingExamQuestions.map((q, i) => `
         <div class="preview-item">
           <div style="display:flex;gap:8px;align-items:flex-start;">
-            <input type="checkbox" style="margin-top:6px;" ${q.selected ? 'checked' : ''} onchange="pendingExamQuestions[${i}].selected=this.checked">
+            <input type="checkbox" style="margin-top:6px;" ${q.selected ? 'checked' : ''} onchange="pendingExamQuestions[${i}].selected=this.checked;renderExamPreview()">
             <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
               ${q.warning ? `<div class="notice warn" style="margin:0;padding:6px 10px;font-size:12px;">⚠️ AI 審題提醒：${esc(q.warning)}</div>` : ''}
               ${q.svg ? `<div class="q-figure" style="margin:4px 0;">${q.svg}</div>` : ''}
@@ -2066,8 +2415,23 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
                 ${q.opts.map((o, oi) => `<input type="text" value="${esc(o)}" onchange="pendingExamQuestions[${i}].opts[${oi}]=this.value" placeholder="選項 ${String.fromCharCode(65 + oi)}">`).join('')}
               </div>
               <div class="filters">
-                <label>正解：<select onchange="pendingExamQuestions[${i}].ans=Number(this.value)">${q.opts.map((_, n) => `<option value="${n}" ${q.ans===n?'selected':''}>${String.fromCharCode(65+n)}</option>`).join('')}</select></label>
-                <label>難度：<select onchange="pendingExamQuestions[${i}].diff=this.value"><option value="basic" ${q.diff==='basic'?'selected':''}>基礎</option><option value="exam" ${q.diff==='exam'?'selected':''}>段考</option><option value="hard" ${q.diff==='hard'?'selected':''}>進階</option></select></label>
+                <label>歸屬科目：
+                  <select onchange="pendingExamQuestions[${i}].targetSubj=this.value;renderExamPreview()">
+                    ${SUBJ_ORDER.map(id => `<option value="${id}" ${q.targetSubj === id ? 'selected' : ''}>${esc(SUBJ_NAMES[id])}</option>`).join('')}
+                  </select>
+                </label>
+                <label>正解：
+                  <select onchange="pendingExamQuestions[${i}].ans=Number(this.value)">
+                    ${q.opts.map((_, n) => `<option value="${n}" ${q.ans === n ? 'selected' : ''}>${String.fromCharCode(65 + n)}</option>`).join('')}
+                  </select>
+                </label>
+                <label>難度：
+                  <select onchange="pendingExamQuestions[${i}].diff=this.value">
+                    <option value="basic" ${q.diff === 'basic' ? 'selected' : ''}>基礎</option>
+                    <option value="exam" ${q.diff === 'exam' ? 'selected' : ''}>段考</option>
+                    <option value="hard" ${q.diff === 'hard' ? 'selected' : ''}>進階</option>
+                  </select>
+                </label>
                 <input type="text" value="${esc(q.ch || '')}" placeholder="章節" onchange="pendingExamQuestions[${i}].ch=this.value" style="width:130px;">
                 <input type="text" value="${esc(q.exp || '')}" placeholder="解析" onchange="pendingExamQuestions[${i}].exp=this.value" style="flex:1;min-width:150px;">
               </div>
@@ -2077,20 +2441,56 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
     }
 
     function applyImportedExam() {
-      const chosen = pendingExamQuestions.filter(q => q.selected).map(({ selected, warning, ...rest }) => rest);
+      const chosen = pendingExamQuestions.filter(q => q.selected);
       if (!chosen.length) { alert('請至少勾選一題。'); return; }
-      const subj = document.getElementById('examTargetSubj').value;
       const mode = document.getElementById('examImportMode').value;
-      const base = mode === 'merge' ? ((bank[subj] && bank[subj].questions) || []) : [];
-      const map = new Map(base.map(q => [q.id, q]));
-      chosen.forEach(q => map.set(q.id, q));
 
-      localEdits[subj] = { ...(bank[subj] || {}), questions: Array.from(map.values()) };
-      saveLocalEdits(); rebuildBank();
-      wrongDrill = null; mockSession = null; checkFilter = 'ALL';
-      db.current = subj; db.stage = 'check';
-      saveDB(); renderAll(); closeExamModal();
-      showToast(`✅ 已寫入 ${chosen.length} 題至「${SUBJ_NAMES[subj]}」`);
+      // 依每題自動判定的科目分組寫入
+      const grouped = {};
+      chosen.forEach(item => {
+        const sid = SUBJ_ORDER.includes(item.targetSubj) ? item.targetSubj : db.current;
+        if (!grouped[sid]) grouped[sid] = [];
+        const { selected, warning, targetSubj, ...cleanQ } = item;
+        grouped[sid].push(cleanQ);
+      });
+
+      const updatedParts = [];
+      const touchedSubjs = Object.keys(grouped);
+      touchedSubjs.forEach(sid => {
+        const list = grouped[sid];
+        const base = mode === 'merge' ? ((bank[sid] && bank[sid].questions) || []) : [];
+        const map = new Map(base.map(q => [q.id, q]));
+        list.forEach(q => map.set(q.id, q));
+
+        // 同步更新該科的 AI 考古題考點脈絡（供後續自適應出題參考）
+        const autoChapters = [...new Set(list.map(q => q.ch).filter(Boolean))].map(ch => `已上傳考古題範圍：${ch}`);
+        const aiNotes = pendingExamContextBySubj[sid] || [];
+        const mergedCtx = [...new Set([...((bank[sid] && bank[sid].aiExamContext) || []), ...aiNotes, ...autoChapters])].slice(-12);
+
+        localEdits[sid] = {
+          ...(bank[sid] || {}),
+          aiExamContext: mergedCtx,
+          questions: Array.from(map.values())
+        };
+        updatedParts.push(`${SUBJ_NAMES[sid]} +${list.length} 題`);
+      });
+
+      saveLocalEdits();
+      rebuildBank();
+
+      pendingExamQuestions = [];
+      pendingExamContextBySubj = {};
+      document.getElementById('pickedFilesList').innerHTML = '';
+
+      wrongDrill = null;
+      mockSession = null;
+      checkFilter = 'ALL';
+      db.current = touchedSubjs[0] || db.current;
+      db.stage = 'check';
+      saveDB();
+      renderAll();
+      closeExamModal();
+      showToast(`✅ 已分科寫入並同步 AI：${updatedParts.join('、')}`);
     }
 
     document.addEventListener('click', () => closeSettingsMenu());
