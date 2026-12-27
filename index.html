@@ -52,16 +52,48 @@
     }
     .brand-title { font-size: 17px; font-weight: 800; line-height: 1.25; }
     .brand-sub { font-size: 12px; color: var(--muted); }
-    .progress-wrap { flex: 1; min-width: 190px; max-width: 320px; }
+    .progress-wrap { flex: 1; min-width: 190px; max-width: 340px; }
     .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
     .progress-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width .25s ease; }
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .timer-pill {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 999px;
       padding: 5px 10px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
       display: flex; align-items: center; gap: 6px;
     }
+    .menu-wrap { position: relative; }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 225px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .12);
+      padding: 6px;
+      z-index: 60;
+    }
+    .dropdown-menu.open { display: block; }
+    .menu-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .menu-item:hover { background: #f8fafc; }
+    .menu-sep { height: 1px; background: var(--border); margin: 5px 6px; }
     .btn {
       border: 1px solid var(--border); background: #fff; color: var(--text);
       padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -77,6 +109,33 @@
     .btn.danger { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
     .btn.sm { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
     .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .guide-banner {
+      background: #fff;
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(79, 70, 229, .05);
+    }
+    .guide-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 13px;
+      color: #334155;
+      align-items: center;
+    }
+    .guide-step-num {
+      display: inline-grid; place-items: center;
+      width: 20px; height: 20px; border-radius: 999px;
+      background: var(--primary); color: #fff; font-size: 11px; font-weight: 800;
+      margin-right: 5px;
+    }
     .sub-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 14px;
@@ -103,11 +162,13 @@
     }
     .step-btn {
       border: 0; background: transparent; color: var(--text);
-      padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      padding: 12px 10px; border-radius: 10px; font-size: 14px; font-weight: 700;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap;
     }
     .step-btn.active { background: var(--primary); color: #fff; }
-    .step-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .step-btn.locked { color: var(--muted); background: #f8fafc; }
+    .step-btn.locked:hover { background: #f1f5f9; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 22px; margin-bottom: 16px;
@@ -115,6 +176,12 @@
     .ai-banner {
       background: linear-gradient(135deg, #eef2ff, #f5f3ff);
       border: 1px solid #c7d2fe; border-radius: 14px; padding: 14px 16px;
+      margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px;
+    }
+    .low-q-banner {
+      background: linear-gradient(135deg, #fffbeb, #eef2ff);
+      border: 1.5px solid #a5b4fc; border-radius: 14px; padding: 16px 18px;
       margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center;
       justify-content: space-between; gap: 12px;
     }
@@ -197,6 +264,12 @@
     }
     .preview-item { padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
     .preview-item input[type="text"] { width: 100%; }
+    #toastBox {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 120; display: none;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .25); max-width: 92vw; text-align: center;
+    }
     @media (max-width: 860px) {
       .stepper { grid-template-columns: repeat(2, 1fr); }
       .grid-3, .grid-2, .grid-4 { grid-template-columns: 1fr; }
@@ -210,7 +283,7 @@
         <div class="brand-icon">📘</div>
         <div>
           <div class="brand-title" id="headerTitle">段考閉環學習系統</div>
-          <div class="brand-sub" id="headerSub">多科段考閉環・AI 自適應引擎</div>
+          <div class="brand-sub" id="headerSub">多科段考閉環・本機自動存檔</div>
         </div>
       </div>
 
@@ -223,36 +296,64 @@
       </div>
 
       <div class="header-actions">
-        <div class="timer-pill">
+        <div class="timer-pill" title="自由選用：想模擬考再按開始，不按也能直接寫題目">
+          <span style="font-size:11px;color:var(--muted);font-weight:600;">計時</span>
           <span id="timerText">25:00</span>
           <button class="btn sm" id="timerBtn" type="button" onclick="toggleTimer()">開始</button>
           <button class="btn sm" type="button" onclick="resetTimer()">重設</button>
         </div>
-        <button class="btn" id="aiCfgBtn" type="button" onclick="openAiModal()">AI 設定</button>
-        <button class="btn primary" type="button" onclick="openExamModal()">匯入考古題</button>
-        <button class="btn" id="manageBtn" type="button" onclick="openManageModal()">備份／管理</button>
+        <div class="menu-wrap">
+          <button class="btn" id="settingsMenuBtn" type="button" onclick="toggleSettingsMenu(event)">⚙️ 設定</button>
+          <div id="settingsMenu" class="dropdown-menu">
+            <button class="menu-item" type="button" onclick="closeSettingsMenu();openAiModal()">
+              <span>✨ AI 引擎設定</span>
+              <span id="menuAiLabel" style="font-size:11px;color:var(--muted);"></span>
+            </button>
+            <button class="menu-item" type="button" onclick="closeSettingsMenu();openExamModal()">
+              <span>📄 匯入考古題</span>
+              <span style="font-size:11px;color:var(--muted);">PDF/圖/Word</span>
+            </button>
+            <button class="menu-item" type="button" onclick="closeSettingsMenu();openManageModal()">
+              <span>💾 備份與同步</span>
+              <span id="menuManageLabel" style="font-size:11px;color:var(--muted);"></span>
+            </button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" type="button" onclick="closeSettingsMenu();showGuideBanner()">
+              <span>💡 顯示新手 3 步小抄</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
   <div class="container">
+    <div id="guideBanner" class="guide-banner" style="display:none;">
+      <div class="guide-steps">
+        <strong style="color:var(--primary);">新手 3 步上手：</strong>
+        <span><span class="guide-step-num">1</span>點上方選科目，先看「1. 學習完成」重點</span>
+        <span><span class="guide-step-num">2</span>進「2. 確認都會」刷題（達 80% 開實戰；題不夠就按紫色 AI 出題）</span>
+        <span><span class="guide-step-num">3</span>寫錯會自動存進「4. 錯題訂正」，考前專刷這區最快</span>
+      </div>
+      <button class="btn primary sm" type="button" onclick="dismissGuideBanner()">我知道了</button>
+    </div>
+
     <div class="sub-bar">
       <div class="subj-pills" id="subjPills"></div>
-      <div class="filters">
-        <span class="scope-tag" id="scopeTag">載入中</span>
-        <span style="font-size:12px;color:var(--muted);" id="bankSource">內建題庫</span>
-      </div>
+      <span class="scope-tag" id="scopeTag">載入中</span>
     </div>
 
     <div class="stepper">
       <button class="step-btn active" type="button" data-stage="learn">1. 學習完成</button>
       <button class="step-btn" type="button" data-stage="check">2. 確認都會</button>
-      <button class="step-btn" type="button" data-stage="verify" id="verifyStep">3. 實戰驗證 🔒</button>
+      <button class="step-btn locked" type="button" data-stage="verify" id="verifyStep">3. 實戰驗證 🔒 達80%開</button>
       <button class="step-btn" type="button" data-stage="wrong" id="wrongStep">4. 錯題訂正 (0)</button>
     </div>
 
     <main id="app"></main>
   </div>
+
+  <div id="toastBox"></div>
 
   <!-- AI 設定視窗 -->
   <div id="aiModal" class="modal-backdrop" onclick="if(event.target===this)closeAiModal()">
@@ -399,7 +500,10 @@
       <div id="unsyncedNotice"></div>
 
       <div class="card" style="margin-top:14px;padding:16px;">
-        <strong>同步題庫與進度備份</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong>同步題庫與進度備份</strong>
+          <span id="manageBankSource" style="font-size:12px;color:var(--muted);"></span>
+        </div>
         <p class="muted" style="margin:6px 0 10px;">AI 生成的新題與上傳的考古題會自動保存於此裝置；若要讓其他裝置也能看到，請下載 <code>bank.json</code> 覆蓋 GitHub 根目錄（不含 API Key）。</p>
         <div class="filters">
           <button class="btn primary" type="button" onclick="downloadBankJson()">下載 bank.json</button>
@@ -426,6 +530,7 @@
     const DB_KEY = 'shs_loop_v8_db';
     const LOCAL_BANK_KEY = 'shs_loop_v8_local_bank';
     const AI_CFG_KEY = 'shs_loop_v8_ai_cfg';
+    const GUIDE_KEY = 'shs_loop_v8_guide_seen';
     const EXAM_SEC = 25 * 60;
     const SUBJ_ORDER = ['acct', 'chem', 'cs', 'geo', 'chi', 'math', 'eng', 'buss'];
     const SUBJ_NAMES = {
@@ -561,7 +666,7 @@
         balanceErrors: ['將 4-3 與 5-1、5-2 的相近專有名詞混淆', '把 A 制度的優缺點張冠李戴到 B 制度', '忽略題幹中的限制條件或例外情境'],
         journals: [],
         questions: [
-          { id: 'b1', ch: '旗立 4-3～5-2', diff: 'basic', source: '系統內建', q: '在評估商業通路與行銷組合時，可點上方「AI 依程度出題」直接依旗立 4-3～5-2 範圍生成專屬段考題。下列何者為 4P 行銷組合之一？', opts: ['Product（產品）', 'Profit（利潤）', 'Patent（專利）', 'Policy（政策）'], ans: 0, exp: '傳統行銷 4P 為 Product、Price、Place、Promotion。' }
+          { id: 'b1', ch: '旗立 4-3～5-2', diff: 'basic', source: '系統內建', q: '傳統行銷組合 4P 中，下列何者屬於 4P 之一？', opts: ['Product（產品）', 'Profit（利潤）', 'Patent（專利）', 'Policy（政策）'], ans: 0, exp: '傳統行銷 4P 為 Product、Price、Place、Promotion。' }
         ]
       }
     };
@@ -635,11 +740,13 @@
 
     let remainSec = EXAM_SEC;
     let timerId = null;
+    let toastTimer = null;
     let pendingExamQuestions = [];
-    let checkFilter = 'ALL'; // ALL | UNANSWERED | WRONG | basic | exam | hard
+    let checkFilter = 'ALL';
     let wrongDrill = null;
     let mockSession = null;
-    let auditState = {}; // qid -> { loading, error, isCorrect, suggestedAns, suggestedExp, reasoning, applied }
+    let auditState = {};
+    let quickGenLoading = false;
 
     function getSubjDB(id) {
       if (!db.subjects[id]) {
@@ -653,6 +760,38 @@
     function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {} }
     function saveLocalEdits() { try { localStorage.setItem(LOCAL_BANK_KEY, JSON.stringify(localEdits)); } catch (_) {} }
     function hasAiKey() { return !!(aiCfg && aiCfg.apiKey && aiCfg.apiKey.trim().length > 10); }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function toggleSettingsMenu(e) {
+      e.stopPropagation();
+      document.getElementById('settingsMenu').classList.toggle('open');
+    }
+    function closeSettingsMenu() {
+      const m = document.getElementById('settingsMenu');
+      if (m) m.classList.remove('open');
+    }
+
+    function initGuideBanner() {
+      const seen = localStorage.getItem(GUIDE_KEY);
+      document.getElementById('guideBanner').style.display = seen ? 'none' : 'flex';
+    }
+    function dismissGuideBanner() {
+      try { localStorage.setItem(GUIDE_KEY, '1'); } catch (_) {}
+      document.getElementById('guideBanner').style.display = 'none';
+    }
+    function showGuideBanner() {
+      try { localStorage.removeItem(GUIDE_KEY); } catch (_) {}
+      document.getElementById('guideBanner').style.display = 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     function showFatal(err) {
       const app = document.getElementById('app');
@@ -676,7 +815,7 @@
 
     // ===== Gemini API 核心呼叫 =====
     async function callGeminiJson(parts, systemText) {
-      if (!hasAiKey()) throw new Error('尚未設定 Gemini API Key，請先點右上角「AI 設定」。');
+      if (!hasAiKey()) throw new Error('尚未設定 Gemini API Key，請先點右上角「⚙️ 設定 → AI 引擎設定」。');
       const model = (aiCfg.model || 'gemini-2.5-flash').trim();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(aiCfg.apiKey.trim())}`;
       const body = {
@@ -787,38 +926,9 @@
       return { level: 'hard', label: '進階跨章陷阱題', rate, unfixed, reason: `目前最高答對率 ${Math.round(rate * 100)}%！系統建議升級挑戰高頻陷阱與整合題。` };
     }
 
-    function openAdaptiveModal(preferWrong) {
-      if (!hasAiKey()) {
-        if (confirm('需要設定 Gemini API Key 才能啟用 AI 自適應出題，現在前往設定嗎？')) openAiModal();
-        return;
-      }
-      const s = bank[db.current] || DEFAULT_BANK.acct;
-      const rec = getAdaptiveRecommendation(db.current);
-      document.getElementById('adaptiveSummary').innerHTML = `
-        <div class="notice ok" style="margin:0;">
-          <strong>目前科目：${esc(SUBJ_NAMES[db.current])}（${esc(s.scopeTag)}）</strong><br>
-          系統建議難度：<strong>${esc(rec.label)}</strong> — ${esc(rec.reason)}
-        </div>`;
-      document.getElementById('adaptiveLevel').value = 'auto';
-      document.getElementById('adaptiveTargetWrong').checked = preferWrong !== false && rec.unfixed > 0;
-      document.getElementById('adaptiveStatus').textContent = '';
-      document.getElementById('adaptiveModal').style.display = 'block';
-    }
-    function closeAdaptiveModal() { document.getElementById('adaptiveModal').style.display = 'none'; }
-
-    async function runAdaptiveGeneration() {
-      const btn = document.getElementById('runAdaptiveBtn');
-      const st = document.getElementById('adaptiveStatus');
-      const subj = db.current;
+    async function generateQuestionsCore(subj, targetLevel, count, focus, useWrong) {
       const s = bank[subj] || DEFAULT_BANK.acct;
       const sDB = getSubjDB(subj);
-      const rec = getAdaptiveRecommendation(subj);
-      const pickedLevel = document.getElementById('adaptiveLevel').value;
-      const targetLevel = pickedLevel === 'auto' ? rec.level : pickedLevel;
-      const count = Number(document.getElementById('adaptiveCount').value) || 5;
-      const focus = document.getElementById('adaptiveFocus').value.trim();
-      const useWrong = document.getElementById('adaptiveTargetWrong').checked;
-
       const unfixedWrongs = Object.values(sDB.wrong || {}).filter(w => !w.fixed).slice(0, 6);
       const existingTitles = (s.questions || []).slice(-12).map(q => q.q);
 
@@ -853,33 +963,89 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
   ]
 }`;
 
+      const data = await callGeminiJson([{ text: userPrompt }], sysPrompt);
+      const list = Array.isArray(data.questions) ? data.questions : [];
+      const valid = list
+        .filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length >= 2)
+        .map((q, idx) => normalizeQObj({
+          ...q,
+          id: `${subj}_ai_${Date.now()}_${idx}`,
+          diff: ['basic', 'exam', 'hard'].includes(q.diff) ? q.diff : targetLevel,
+          source: 'AI自適應'
+        }));
+      if (!valid.length) throw new Error('AI 未產出有效題目，請再試一次。');
+
+      const merged = [...(bank[subj].questions || []), ...valid];
+      localEdits[subj] = { ...(bank[subj] || {}), questions: merged };
+      saveLocalEdits();
+      rebuildBank();
+
+      wrongDrill = null;
+      checkFilter = 'UNANSWERED';
+      db.stage = 'check';
+      saveDB();
+      return valid.length;
+    }
+
+    async function quickAiFive() {
+      if (!hasAiKey()) {
+        if (confirm('尚未設定 Gemini API Key，要現在前往設定嗎？')) openAiModal();
+        return;
+      }
+      if (quickGenLoading) return;
+      quickGenLoading = true;
+      renderMain();
+      const subj = db.current;
+      const rec = getAdaptiveRecommendation(subj);
+      try {
+        const added = await generateQuestionsCore(subj, rec.level, 5, '', rec.unfixed > 0);
+        quickGenLoading = false;
+        renderAll();
+        showToast(`✅ 已為「${SUBJ_NAMES[subj]}」新增 ${added} 題【${DIFF_META[rec.level].label}】練習題！`);
+      } catch (err) {
+        quickGenLoading = false;
+        renderMain();
+        alert(`出題失敗：${err.message}`);
+      }
+    }
+
+    function openAdaptiveModal(preferWrong) {
+      if (!hasAiKey()) {
+        if (confirm('需要設定 Gemini API Key 才能啟用 AI 自適應出題，現在前往設定嗎？')) openAiModal();
+        return;
+      }
+      const s = bank[db.current] || DEFAULT_BANK.acct;
+      const rec = getAdaptiveRecommendation(db.current);
+      document.getElementById('adaptiveSummary').innerHTML = `
+        <div class="notice ok" style="margin:0;">
+          <strong>目前科目：${esc(SUBJ_NAMES[db.current])}（${esc(s.scopeTag)}）</strong><br>
+          系統建議難度：<strong>${esc(rec.label)}</strong> — ${esc(rec.reason)}
+        </div>`;
+      document.getElementById('adaptiveLevel').value = 'auto';
+      document.getElementById('adaptiveTargetWrong').checked = preferWrong !== false && rec.unfixed > 0;
+      document.getElementById('adaptiveStatus').textContent = '';
+      document.getElementById('adaptiveModal').style.display = 'block';
+    }
+    function closeAdaptiveModal() { document.getElementById('adaptiveModal').style.display = 'none'; }
+
+    async function runAdaptiveGeneration() {
+      const btn = document.getElementById('runAdaptiveBtn');
+      const st = document.getElementById('adaptiveStatus');
+      const subj = db.current;
+      const rec = getAdaptiveRecommendation(subj);
+      const pickedLevel = document.getElementById('adaptiveLevel').value;
+      const targetLevel = pickedLevel === 'auto' ? rec.level : pickedLevel;
+      const count = Number(document.getElementById('adaptiveCount').value) || 5;
+      const focus = document.getElementById('adaptiveFocus').value.trim();
+      const useWrong = document.getElementById('adaptiveTargetWrong').checked;
+
       btn.disabled = true;
       st.textContent = `正在呼叫 ${aiCfg.model} 命題並進行答案驗算（約需 5～15 秒）...`;
       try {
-        const data = await callGeminiJson([{ text: userPrompt }], sysPrompt);
-        const list = Array.isArray(data.questions) ? data.questions : [];
-        const valid = list
-          .filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length >= 2)
-          .map((q, idx) => normalizeQObj({
-            ...q,
-            id: `${subj}_ai_${Date.now()}_${idx}`,
-            diff: ['basic', 'exam', 'hard'].includes(q.diff) ? q.diff : targetLevel,
-            source: 'AI自適應'
-          }));
-        if (!valid.length) throw new Error('AI 未產出有效題目，請再試一次。');
-
-        const merged = [...(bank[subj].questions || []), ...valid];
-        localEdits[subj] = { ...(bank[subj] || {}), questions: merged };
-        saveLocalEdits();
-        rebuildBank();
-
-        wrongDrill = null;
-        checkFilter = 'UNANSWERED';
-        db.stage = 'check';
-        saveDB();
+        const added = await generateQuestionsCore(subj, targetLevel, count, focus, useWrong);
         closeAdaptiveModal();
         renderAll();
-        alert(`已成功生成並寫入 ${valid.length} 題【${DIFF_META[targetLevel].label}】新題！已自動篩選顯示未作答新題。`);
+        showToast(`✅ 已新增 ${added} 題【${DIFF_META[targetLevel].label}】新題！`);
       } catch (err) {
         st.textContent = `❌ ${err.message}`;
       } finally {
@@ -958,6 +1124,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       st.applied = true;
       st.isCorrect = true;
       renderAll();
+      showToast('✅ 已套用 AI 修正並更新題庫');
     }
 
     function renderAuditBox(qid) {
@@ -1000,8 +1167,15 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       db.current = id; saveDB(); renderAll();
     }
     function switchStage(st) {
+      const s = bank[db.current] || DEFAULT_BANK.acct;
       const sDB = getSubjDB(db.current);
-      if (st === 'verify' && !sDB.unlocked) return;
+      if (st === 'verify' && !sDB.unlocked) {
+        const qs = s.questions || [];
+        const pct = qs.length ? Math.round((sDB.best / qs.length) * 100) : 0;
+        const need = Math.ceil(qs.length * (s.passRate || 0.8));
+        showToast(`🔒 先在第 2 關答對 ${need}/${qs.length} 題（達 80%，目前最高 ${pct}%）即可解鎖實戰驗證！`);
+        return;
+      }
       if (st !== 'check') wrongDrill = null;
       db.stage = st; saveDB(); renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1027,18 +1201,17 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
 
       document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', b.dataset.stage === db.stage));
       const vBtn = document.getElementById('verifyStep');
-      vBtn.disabled = !sDB.unlocked;
-      vBtn.textContent = sDB.unlocked ? '3. 實戰驗證 ✓' : '3. 實戰驗證 🔒';
+      vBtn.classList.toggle('locked', !sDB.unlocked);
+      vBtn.textContent = sDB.unlocked ? '3. 實戰驗證 ✓' : '3. 實戰驗證 🔒 達80%開';
 
       const unfixed = Object.values(sDB.wrong || {}).filter(w => !w.fixed).length;
       document.getElementById('wrongStep').textContent = `4. 錯題訂正 (${unfixed})`;
 
-      const aiBtn = document.getElementById('aiCfgBtn');
-      aiBtn.innerHTML = `<span class="dot ${hasAiKey() ? 'ok' : 'warn'}"></span>AI ${hasAiKey() ? '已啟用' : '未設定'}`;
-
       const hasLocal = Object.keys(localEdits || {}).length > 0;
-      document.getElementById('manageBtn').innerHTML = hasLocal ? '備份／管理<span class="dot warn"></span>' : '備份／管理';
-      document.getElementById('bankSource').textContent = hasLocal ? '含本機新題（記得同步）' : (remoteBank ? '已同步 bank.json' : '內建題庫');
+      const aiOk = hasAiKey();
+      document.getElementById('settingsMenuBtn').innerHTML = `⚙️ 設定${(!aiOk || hasLocal) ? '<span class="dot warn"></span>' : '<span class="dot ok"></span>'}`;
+      document.getElementById('menuAiLabel').innerHTML = aiOk ? '<span style="color:var(--ok);">● 已啟用</span>' : '<span style="color:var(--warn);">● 未設定</span>';
+      document.getElementById('menuManageLabel').innerHTML = hasLocal ? '<span style="color:var(--warn);">● 有新題</span>' : '';
     }
 
     function renderDiffBadges(q) {
@@ -1081,7 +1254,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
 
         const nextBar = `
           <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-            <div><strong>讀完本科重點了嗎？</strong><div class="muted" style="margin:3px 0 0;">本科現有 ${allQs.length} 題；題目不夠刷時，隨時可讓 AI 依目前程度即時加題。</div></div>
+            <div><strong>讀完本科重點了嗎？</strong><div class="muted" style="margin:3px 0 0;">本科現有 ${allQs.length} 題，第 2 關答對達 80% 即可解鎖第 3 關實戰驗證。</div></div>
             <div class="filters">
               <button class="btn ai" type="button" onclick="openAdaptiveModal(false)">✨ AI 依程度出題</button>
               <button class="btn primary" type="button" onclick="switchStage('check')">前往第 2 關：確認都會 →</button>
@@ -1097,20 +1270,36 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         const baseQs = isDrill ? allQs.filter(q => wrongDrill.ids.includes(q.id)) : allQs;
         const rec = getAdaptiveRecommendation(db.current);
 
-        const aiBar = !isDrill ? `
-          <div class="ai-banner">
-            <div style="font-size:13px;">
-              <strong>✨ AI 自適應建議：${esc(rec.label)}</strong>
-              <div style="color:#475569;margin-top:2px;">${esc(rec.reason)}</div>
-            </div>
-            <div class="filters">
-              <button class="btn ai sm" type="button" onclick="openAdaptiveModal(true)">依目前程度即時出題</button>
-              ${!hasAiKey() ? '<button class="btn sm" type="button" onclick="openAiModal()">設定 API Key</button>' : ''}
-            </div>
-          </div>` : '';
+        let topBanner = '';
+        if (!isDrill) {
+          if (allQs.length < 5) {
+            topBanner = `
+              <div class="low-q-banner">
+                <div style="font-size:14px;">
+                  <strong>⚡ 「${esc(SUBJ_NAMES[db.current])}」目前只有 ${allQs.length} 題，還不夠刷！</strong>
+                  <div style="color:#475569;font-size:13px;margin-top:3px;">點右邊按鈕，讓 AI 立刻依「${esc(s.scopeTag)}」範圍幫你現出 5 題段考練習題並自動驗算。</div>
+                </div>
+                <div class="filters">
+                  <button class="btn ai" type="button" ${quickGenLoading ? 'disabled' : ''} onclick="quickAiFive()">${quickGenLoading ? '⏳ AI 出題驗算中...' : '✨ 立即讓 AI 出 5 題'}</button>
+                  <button class="btn sm" type="button" onclick="openAdaptiveModal(false)">自訂難度／題數</button>
+                </div>
+              </div>`;
+          } else {
+            topBanner = `
+              <div class="ai-banner">
+                <div style="font-size:13px;">
+                  <strong>✨ AI 自適應建議：${esc(rec.label)}</strong>
+                  <div style="color:#475569;margin-top:2px;">${esc(rec.reason)}</div>
+                </div>
+                <div class="filters">
+                  <button class="btn ai sm" type="button" onclick="openAdaptiveModal(true)">依目前程度加題</button>
+                </div>
+              </div>`;
+          }
+        }
 
         if (!baseQs.length) {
-          app.innerHTML = aiBar + `<div class="card"><h2>${esc(SUBJ_NAMES[db.current])}</h2><p class="muted">目前沒有題目可作答。</p><div class="filters"><button class="btn ai" type="button" onclick="openAdaptiveModal(false)">✨ AI 立即出題</button><button class="btn primary" type="button" onclick="openExamModal()">匯入考古題</button></div></div>`;
+          app.innerHTML = topBanner + `<div class="card"><h2>${esc(SUBJ_NAMES[db.current])}</h2><p class="muted">目前沒有題目可作答。</p><div class="filters"><button class="btn ai" type="button" ${quickGenLoading ? 'disabled' : ''} onclick="quickAiFive()">${quickGenLoading ? '⏳ AI 出題中...' : '✨ 立即讓 AI 出 5 題'}</button><button class="btn" type="button" onclick="openExamModal()">匯入考古題</button></div></div>`;
           return;
         }
 
@@ -1127,12 +1316,12 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
           else if (['basic', 'exam', 'hard'].includes(checkFilter)) displayQs = baseQs.filter(q => q.diff === checkFilter);
         }
 
-        app.innerHTML = aiBar + `
+        app.innerHTML = topBanner + `
           <div class="card">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">
               <div>
                 <span class="badge-tag ${isDrill ? 'rose' : ''}">${isDrill ? '錯題重練' : '第 2 關'}</span>
-                <h2 class="card-title">${isDrill ? `未訂正錯題小考（${baseQs.length} 題）` : `確認都會（門檻 ${passNeed}/${baseQs.length}）`}</h2>
+                <h2 class="card-title">${isDrill ? `未訂正錯題小考（${baseQs.length} 題）` : `確認都會（答對 ${passNeed}/${baseQs.length} 題解鎖第 3 關）`}</h2>
               </div>
               <div class="filters">
                 ${isDrill ? '<button class="btn" type="button" onclick="exitWrongDrill()">回全科題庫</button>' : `<span class="muted" style="margin:0;">已答 ${answeredCount}/${baseQs.length}｜最佳 ${sDB.best}/${allQs.length}</span>`}
@@ -1158,7 +1347,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
                   ${isDrill ? `本次重練已自動訂正 ${wrongDrill.fixedNow} 題。` : (score >= passNeed ? '恭喜達標！已解鎖第 3 關實戰驗證。' : '答錯題目已收入第 4 關，可立即讓 AI 出基礎補強題。')}
                 </div>
                 <div class="filters">
-                  ${!isDrill ? '<button class="btn ai sm" type="button" onclick="openAdaptiveModal(true)">✨ 依本次成績動態加題</button>' : ''}
+                  ${!isDrill ? '<button class="btn ai sm" type="button" onclick="openAdaptiveModal(true)">✨ 依本次成績加題</button>' : ''}
                   ${!isDrill && sDB.unlocked ? '<button class="btn ok sm" type="button" onclick="switchStage(\'verify\')">前往第 3 關 →</button>' : ''}
                 </div>
               </div>` : ''}
@@ -1386,6 +1575,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         <div class="mini-stat"><span class="muted" style="margin:0;">已解鎖</span><strong>${unlocked} 科</strong></div>
         <div class="mini-stat"><span class="muted" style="margin:0;">未訂正</span><strong>${unfixed} 題</strong></div>`;
       const localKeys = Object.keys(localEdits || {});
+      document.getElementById('manageBankSource').textContent = localKeys.length ? '來源：含本機新增題庫' : (remoteBank ? '來源：GitHub bank.json' : '來源：內建題庫');
       document.getElementById('unsyncedNotice').innerHTML = localKeys.length
         ? `<div class="notice warn">目前有 <strong>${localKeys.map(k => esc(SUBJ_NAMES[k] || k)).join('、')}</strong> 的本機新題尚未同步至 GitHub；重整不會消失，如需跨裝置同步請下載 <code>bank.json</code> 覆蓋倉庫。</div>`
         : '';
@@ -1398,10 +1588,12 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
     function clearLocalBankEdits() {
       if (!confirm('確定捨棄本機尚未同步的新題，恢復以 GitHub 的 bank.json 為準？')) return;
       localEdits = {}; saveLocalEdits(); rebuildBank(); closeManageModal(); renderAll();
+      showToast('已恢復為 GitHub 題庫');
     }
     function resetSubj() {
       delete db.subjects[db.current]; wrongDrill = null; mockSession = null;
       saveDB(); closeManageModal(); renderAll();
+      showToast(`已清除「${SUBJ_NAMES[db.current]}」作答紀錄`);
     }
     function exportBackup() {
       const url = URL.createObjectURL(new Blob([JSON.stringify({ type: 'backup', db }, null, 2)], { type: 'application/json' }));
@@ -1414,7 +1606,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       r.onload = () => {
         try {
           const parsed = JSON.parse(r.result);
-          if (parsed && parsed.type === 'backup' && parsed.db) { db = parsed.db; saveDB(); closeManageModal(); renderAll(); alert('已還原作答進度。'); }
+          if (parsed && parsed.type === 'backup' && parsed.db) { db = parsed.db; saveDB(); closeManageModal(); renderAll(); showToast('✅ 已還原作答進度'); }
           else alert('這不是進度備份檔。');
         } catch (_) { alert('JSON 格式錯誤。'); }
       };
@@ -1513,7 +1705,6 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
           renderExamPreview(); setExamStatus(`表格解析出 ${pendingExamQuestions.length} 題。`); return;
         }
 
-        // 若有 AI Key：PDF 與圖片直接送 Gemini 原生多模態辨識＋驗算（比 Tesseract 準確得多）
         if (hasAiKey() && (name.endsWith('.pdf') || /\.(png|jpe?g|webp)$/.test(name))) {
           if (file.size > 14 * 1024 * 1024) throw new Error('檔案超過 14MB，請先拆分頁數後再上傳。');
           setExamStatus(`✨ 正在使用 ${aiCfg.model} 原生辨識 ${file.name} 並驗算答案（約 10～25 秒）...`);
@@ -1538,7 +1729,6 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
           reparseExamText(); return;
         }
 
-        // 離線備援：PDF / 截圖 OCR / 純文字
         if (name.endsWith('.pdf')) {
           const text = await extractPdfOffline(file);
           document.getElementById('examRawText').value = text;
@@ -1724,14 +1914,16 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       wrongDrill = null; mockSession = null; checkFilter = 'ALL';
       db.current = subj; db.stage = 'check';
       saveDB(); renderAll(); closeExamModal();
-      alert(`已寫入 ${chosen.length} 題至「${SUBJ_NAMES[subj]}」（目前共 ${bank[subj].questions.length} 題）。`);
+      showToast(`✅ 已寫入 ${chosen.length} 題至「${SUBJ_NAMES[subj]}」`);
     }
 
+    document.addEventListener('click', () => closeSettingsMenu());
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeAiModal(); closeAdaptiveModal(); closeExamModal(); closeManageModal(); }
+      if (e.key === 'Escape') { closeSettingsMenu(); closeAiModal(); closeAdaptiveModal(); closeExamModal(); closeManageModal(); }
     });
     document.querySelectorAll('.step-btn').forEach(b => b.onclick = () => switchStage(b.dataset.stage));
     function renderAll() { try { renderHeaderAndStepper(); renderMain(); } catch (err) { showFatal(err); } }
+    initGuideBanner();
     renderAll();
     loadExternalBank();
   </script>
