@@ -1,0 +1,30 @@
+{
+  "chem": {
+    "name": "化學",
+    "scope": "龍騰文化 4-1（期末考）",
+    "passRate": 0.8,
+    "rows": [
+      ["4-1 核心", "先確認係數平衡與條件，再核對題幹問法"]
+    ],
+    "questions": [
+      {
+        "id": "c4",
+        "ch": "4-1 化學計量",
+        "q": "新增題目範例",
+        "opts": ["選項A", "選項B", "選項C", "選項D"],
+        "ans": 0,
+        "exp": "解析內容"
+      }
+    ]
+  },
+  "cs": {
+    "name": "數概",
+    "scope": "期末考範圍",
+    "passRate": 0.8,
+    "rows": [["重點", "進位換算與邏輯閘"]],
+    "questions": []
+  },
+  "geo": { "name": "地理", "scope": "期末考範圍", "passRate": 0.8, "rows": [], "questions": [] },
+  "chi": { "name": "國文", "scope": "期末考範圍", "passRate": 0.8, "rows": [], "questions": [] },
+  "math": { "name": "數學", "scope": "期末考範圍", "passRate": 0.8, "rows": [], "questions": [] }
+}
