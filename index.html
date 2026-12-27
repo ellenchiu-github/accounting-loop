@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>段考閉環學習系統（多科外掛版）</title>
+  <title>北士商高一會計學閉環系統（多科閉環版）</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --side: #0f172a;
-      --accent: #2563eb;
+      --bg: #f5f7fb;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
       --ok: #15803d;
-      --ok-bg: #dcfce7;
+      --ok-bg: #ecfdf5;
       --warn: #b45309;
-      --warn-bg: #fef3c7;
+      --warn-bg: #fffbeb;
       --err: #b91c1c;
-      --err-bg: #fee2e2;
+      --err-bg: #fef2f2;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,153 +26,409 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      display: flex;
-      min-height: 100vh;
     }
-    aside {
-      width: 280px;
-      background: var(--side);
-      color: #e2e8f0;
-      padding: 18px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .brand { font-size: 16px; font-weight: 700; color: #fff; }
-    .scope { font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
-    .subj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
-    .subj-btn {
-      border: 1px solid rgba(255,255,255,.18);
-      background: transparent;
-      color: #cbd5e1;
-      padding: 7px 6px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      text-align: center;
-    }
-    .subj-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
-    .timer-box {
-      background: rgba(255,255,255,.07);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 4px;
-    }
-    .timer-num { font-size: 22px; font-weight: 700; color: #93c5fd; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
-    .nav-btn {
-      width: 100%;
-      border: 0;
-      background: transparent;
-      color: #cbd5e1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      text-align: left;
-    }
-    .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,.08); }
-    .nav-btn.active { background: rgba(37,99,235,.35); color: #fff; font-weight: 600; }
-    .nav-btn:disabled { opacity: .45; cursor: not-allowed; }
-    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.16); }
-    .foot { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #94a3b8; }
-    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .btn {
-      border: 1px solid var(--border);
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       background: #fff;
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
+      border-bottom: 1px solid var(--border);
     }
-    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand-title { font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .progress-wrap { flex: 1; min-width: 220px; max-width: 420px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .progress-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width .25s ease; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .timer-pill {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn.danger { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
-    main { flex: 1; padding: 24px; max-width: 1020px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #dbeafe; color: #1d4ed8; margin-right: 6px; }
-    .pill.ok { background: var(--ok-bg); color: var(--ok); }
-    .pill.warn { background: var(--warn-bg); color: var(--warn); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
-    th { background: #f8fafc; }
-    .journal { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #f8fafc; }
-    .journal .cr { padding-left: 28px; }
-    .journal .amt { text-align: right; white-space: nowrap; }
-    .q-item { border-top: 1px solid var(--border); padding: 14px 0; }
-    .q-item:first-child { border-top: 0; }
-    .opt { display: flex; gap: 8px; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .sub-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .subj-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .subj-pill {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .subj-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .scope-tag {
+      background: var(--primary-soft); color: var(--primary);
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .stepper {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 8px;
+      margin-bottom: 18px;
+    }
+    .step-btn {
+      border: 0; background: transparent; color: var(--text);
+      padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .step-btn.active { background: var(--primary); color: #fff; }
+    .step-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; margin-bottom: 16px;
+    }
+    .badge-tag {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: #ede9fe; color: #5b21b6; margin-right: 8px;
+    }
+    .badge-tag.rose { background: #ffe4e6; color: #be123c; }
+    .card-title { display: inline; font-size: 18px; font-weight: 800; }
+    .muted { color: var(--muted); font-size: 14px; margin: 8px 0 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .tip-box { border-radius: 14px; padding: 16px; border: 1px solid var(--border); }
+    .tip-blue { background: #eff6ff; border-color: #bfdbfe; }
+    .tip-amber { background: #fffbeb; border-color: #fde68a; }
+    .tip-green { background: #ecfdf5; border-color: #a7f3d0; }
+    .tip-num { font-size: 26px; font-weight: 900; margin-bottom: 4px; }
+    .tip-blue .tip-num { color: #1d4ed8; }
+    .tip-amber .tip-num { color: #b45309; }
+    .tip-green .tip-num { color: #047857; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .err-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      display: flex; align-items: flex-start; gap: 10px; background: #fff;
+    }
+    .err-num {
+      width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
+      background: #ffe4e6; color: #be123c; font-weight: 800; font-size: 13px;
+      display: grid; place-items: center;
+    }
+    table.journal {
+      width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    table.journal th, table.journal td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    table.journal th { background: #f8fafc; }
+    .cr { padding-left: 34px; }
+    .amt { text-align: right; white-space: nowrap; }
+    .q-block { border-top: 1px solid var(--border); padding: 16px 0; }
+    .q-block:first-child { border-top: 0; }
+    .opt { display: flex; gap: 8px; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
     .opt:hover { background: #f8fafc; }
-    .notice { padding: 10px 12px; border-radius: 8px; margin-top: 8px; font-size: 13px; }
+    .notice { padding: 12px 14px; border-radius: 10px; margin-top: 10px; font-size: 14px; }
     .notice.ok { background: var(--ok-bg); color: var(--ok); }
     .notice.warn { background: var(--warn-bg); color: var(--warn); }
     .notice.err { background: var(--err-bg); color: var(--err); }
-    select, input[type="text"] { border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 13px; background: #fff; }
-    @media (max-width: 820px) {
-      body { flex-direction: column; }
-      aside { width: 100%; }
-      main { padding: 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    select, input[type="text"] {
+      border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; font-size: 13px; background: #fff;
+    }
+    @media (max-width: 860px) {
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <aside>
-    <div class="brand">段考閉環學習系統</div>
-    <div class="scope" id="scopeText">載入中...</div>
-    <div class="subj-grid" id="subjBar"></div>
+  <header>
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-icon">📘</div>
+        <div>
+          <div class="brand-title" id="headerTitle">北士商高一會計學閉環系統</div>
+          <div class="brand-sub" id="headerSub">啟芳版 Ch6後半 ～ Ch7全・多科閉環</div>
+        </div>
+      </div>
 
-    <div class="timer-box">
-      <div style="font-size:12px;color:#cbd5e1;">倒數計時（25 分鐘）</div>
-      <div class="timer-num" id="timerText">25:00</div>
-      <div class="row">
-        <button class="btn primary" id="timerBtn" onclick="toggleTimer()">開始</button>
-        <button class="btn" onclick="resetTimer()">重設</button>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>總體通關進度</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="header-actions">
+        <div class="timer-pill">
+          <span id="timerText">25:00</span>
+          <button class="btn" style="padding:3px 8px;font-size:12px;" id="timerBtn" onclick="toggleTimer()">開始</button>
+          <button class="btn" style="padding:3px 8px;font-size:12px;" onclick="resetTimer()">重設</button>
+        </div>
+        <label class="btn" style="cursor:pointer;">匯入<input type="file" accept=".json" style="display:none" onchange="handleImport(event)"></label>
+        <button class="btn" onclick="exportBackup()">匯出</button>
+        <button class="btn danger" onclick="resetSubj()">清本科</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="sub-bar">
+      <div class="subj-pills" id="subjPills"></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="scope-tag" id="scopeTag">Ch6 後半｜錯誤更正</span>
+        <span style="font-size:12px;color:var(--muted);" id="bankSource">內建題庫</span>
       </div>
     </div>
 
-    <button class="nav-btn active" data-stage="learn"><span>1. 學習完成</span><span class="badge">重點</span></button>
-    <button class="nav-btn" data-stage="check"><span>2. 確認都會</span><span class="badge" id="checkBadge">0/0</span></button>
-    <button class="nav-btn" data-stage="verify" id="verifyNav"><span>3. 實戰驗證</span><span class="badge" id="verifyBadge">🔒 80%</span></button>
-    <button class="nav-btn" data-stage="wrong"><span>4. 錯題訂正</span><span class="badge" id="wrongBadge">0</span></button>
-
-    <div class="foot">
-      <div id="bankSource">題庫來源：內建預設</div>
-      <div class="row">
-        <label class="btn" style="cursor:pointer;">匯入題庫/備份<input type="file" accept=".json" style="display:none" onchange="handleImport(event)"></label>
-        <button class="btn" onclick="exportBackup()">匯出進度</button>
-        <button class="btn danger" onclick="resetCurrentSubj()">清本科</button>
-      </div>
+    <div class="stepper">
+      <button class="step-btn active" data-stage="learn">1. 學習完成</button>
+      <button class="step-btn" data-stage="check">2. 確認都會</button>
+      <button class="step-btn" data-stage="verify" id="verifyStep">3. 實戰驗證 🔒</button>
+      <button class="step-btn" data-stage="wrong" id="wrongStep">4. 錯題訂正 (0)</button>
     </div>
-  </aside>
 
-  <main id="app"></main>
+    <main id="app"></main>
+  </div>
 
   <script>
-    const DB_KEY = 'multi_loop_v2_db';
-    const BANK_CACHE_KEY = 'multi_loop_v2_bank_cache';
+    const DB_KEY = 'sh商_闭环_v3_db';
+    const BANK_CACHE_KEY = 'sh商_闭环_v3_bank';
     const EXAM_SEC = 25 * 60;
 
     const DEFAULT_BANK = {
       acct: {
-        name: '會計',
-        scope: '啟芳版 Ch6後半～Ch7全',
+        title: '北士商高一會計學閉環系統',
+        subtitle: '啟芳版 Ch6後半 ～ Ch7全',
+        scopeTag: 'Ch6 後半｜錯誤更正・Ch7 調整',
         passRate: 0.8,
-        rows: [
-          ['Ch6 錯誤更正', '借貸差額 ÷2 查方向、÷9 查倒置／位數；已過帳用更正分錄沖銷補記'],
-          ['Ch7 遞延項目', '先實後虛調已耗用／已實現；先虛後實調未耗用／未實現'],
-          ['Ch7 折舊與呆帳', '累計折舊、備抵損失為資產抵減；補提呆帳時借餘用加、貸餘用減']
+        tips: [
+          { num: '差額 ÷ 2', label: '借貸方向記反', desc: '若差額可被 2 整除，可能是借方誤記貸方（如 $5,000 誤記差 $10,000）。', tone: 'tip-blue' },
+          { num: '差額 ÷ 9', label: '數字倒置 / 位數移錯', desc: '例：$73 寫成 $37（差 $36），或 $1,000 寫成 $100（差 $900）。', tone: 'tip-amber' },
+          { num: '1 / 10 / 100', label: '加總計算錯誤', desc: '差額剛好是 10 的次方，通常是結算合計進位或減法粗心。', tone: 'tip-green' }
+        ],
+        balanceErrors: [
+          '整筆交易漏記或重記（借貸同時沒記或記兩次）',
+          '科目用錯（例：現付水電費記成薪資支出，但借貸金額與方向正確）',
+          '借貸雙方同時記反（應借 A 貸 B，寫成借 B 貸 A）',
+          '借貸金額同時多記或少記相同金額',
+          '兩筆錯誤金額剛好互相抵銷（仍平衡）'
         ],
         journals: [
-          ['更正', '交際費', '4,000', '', false],
+          ['更正分錄', '交際費', '4,000', '', false],
           ['', '旅費', '', '4,000', true],
-          ['折舊', '折舊費用', '90,000', '', false],
-          ['', '累計折舊－機器設備', '', '90,000', true]
+          ['折舊調整', '折舊費用', '90,000', '', false],
+          ['', '累計折舊－機器設備', '', '90,000', true],
+          ['減損調整', '預期信用減損損失', '7,000', '', false],
+          ['', '備抵損失－應收帳款', '', '7,000', true]
         ],
         questions: [
           { id: 'q1', ch: 'Ch6 後半・錯誤更正', q: '試算表借方 $128,450、貸方 $128,900（差額 $450），最可能是？', opts: ['整筆漏記', '數字倒置或位數移動（可被 9 整除）', '科目用錯但金額正確', '借貸同時多記 $450'], ans: 1, exp: '差額 $450 可被 9 整除，常見於數字倒置或位數移動。' },
-          { id: 'q2', ch: 'Ch6 後半・錯誤更正', q: '現付水電費 $3,000 誤記為借：薪資支出 $3,000／貸：現金 $3,000，對試算表平衡的影響是？', opts: ['借方多 $3,000', '貸方多 $3,000
+          { id: 'q2', ch: 'Ch6 後半・錯誤更正', q: '現付水電費 $3,000 誤記為借：薪資支出 $3,000／貸：現金 $3,000，對試算表平衡的影響是？', opts: ['借方多 $3,000', '貸方多 $3,000', '不影響試算表平衡', '借貸各差 $6,000'], ans: 2, exp: '科目用錯但借貸金額與方向正確，試算表仍平衡。' },
+          { id: 'q3', ch: 'Ch6 後半・錯誤更正', q: '承上題，已過帳後正確的更正分錄為？', opts: ['借：水電費 3,000 / 貸：薪資支出 3,000', '借：薪資支出 3,000 / 貸：水電費 3,000', '借：水電費 3,000 / 貸：現金 3,000', '直接塗改不作分錄'], ans: 0, exp: '沖銷誤記的薪資支出（貸方），補記正確的水電費（借方）。' },
+          { id: 'q4', ch: 'Ch6 後半・錯誤更正', q: '借：進貨 $5,000 誤記在貸方，會造成借貸差額多少？', opts: ['5,000', '10,000', '2,500', '0'], ans: 1, exp: '方向記反會產生 2 倍差額：$5,000 × 2 = $10,000。' },
+          { id: 'q5', ch: 'Ch6 後半・錯誤更正', q: '下列何者最適合使用劃線更正法？', opts: ['已結帳後金額錯誤', '過帳後科目顛倒', '過帳前輕微筆誤', '整筆漏記'], ans: 2, exp: '劃線更正法適用於過帳前或未影響平衡的輕微筆誤。' },
+          { id: 'q6', ch: 'Ch7・遞延項目', q: '11/1 預付一年房租 $120,000（先實後虛法），12/31 調整分錄為？', opts: ['借：租金支出 20,000 / 貸：預付租金 20,000', '借：租金支出 100,000 / 貸：預付租金 100,000', '借：預付租金 100,000 / 貸：租金支出 100,000', '免調整'], ans: 0, exp: '先實後虛調已耗用 2 個月：$120,000 × 2/12 = $20,000。' },
+          { id: 'q7', ch: 'Ch7・遞延項目', q: '承上題若採「先虛後實法」入帳，12/31 調整分錄為？', opts: ['借：租金支出 20,000 / 貸：預付租金 20,000', '借：預付租金 100,000 / 貸：租金支出 100,000', '借：租金支出 100,000 / 貸：預付租金 100,000', '借：預付租金 20,000 / 貸：租金支出 20,000'], ans: 1, exp: '先虛後實調未耗用 10 個月：$120,000 × 10/12 = $100,000。' },
+          { id: 'q8', ch: 'Ch7・應計項目', q: '期末應付未付薪資 $35,000，調整分錄為？', opts: ['借：薪資支出 35,000 / 貸：現金 35,000', '借：薪資支出 35,000 / 貸：應付薪資 35,000', '借：應付薪資 35,000 / 貸：薪資支出 35,000', '借：預付薪資 35,000 / 貸：薪資支出 35,000'], ans: 1, exp: '應計費用：借費用、貸應付負債。' },
+          { id: 'q9', ch: 'Ch7・應計項目', q: '期末應收未收利息 $4,500，借方科目為？', opts: ['利息收入', '應收利息', '預收利息', '銀行存款'], ans: 1, exp: '應計收益：借應收利息、貸利息收入。' },
+          { id: 'q10', ch: 'Ch7・遞延項目', q: '預收租金採先虛後實法，漏調未實現部分會使本期淨利？', opts: ['高估', '低估', '無影響', '資產低估'], ans: 0, exp: '收入多認列未實現部分，導致淨利高估。' },
+          { id: 'q11', ch: 'Ch7・折舊', q: '機器成本 $500,000、殘值 $50,000、耐用 5 年，直線法年折舊為？', opts: ['100,000', '90,000', '110,000', '450,000'], ans: 1, exp: '($500,000 - $50,000) ÷ 5 = $90,000。' },
+          { id: 'q12', ch: 'Ch7・折舊', q: '「累計折舊－機器設備」屬於？', opts: ['流動負債', '營業費用', '資產抵減科目', '權益'], ans: 2, exp: '累計折舊為資產抵減科目，用以表達帳面金額。' },
+          { id: 'q13', ch: 'Ch7・呆帳', q: '應收帳款 $200,000 按 2% 估計，調整前備抵損失貸餘 $1,500，應提列？', opts: ['4,000', '2,500', '5,500', '1,500'], ans: 1, exp: '期末應有 $4,000 - 貸餘 $1,500 = $2,500。' },
+          { id: 'q14', ch: 'Ch7・用品盤存', q: '期初用品盤存 $8,000，期末剩餘 $3,000（實帳戶法），借方調整為？', opts: ['文具用品 3,000', '文具用品 5,000', '用品盤存 3,000', '用品盤存 5,000'], ans: 1, exp: '已耗用 $8,000 - $3,000 = $5,000。' },
+          { id: 'q15', ch: 'Ch7・呆帳', q: '應收帳款 $300,000 按 2% 估計，調整前備抵損失借餘 $1,000，應提列？', opts: ['5,000', '6,000', '7,000', '1,000'], ans: 2, exp: '期末應有貸餘 $6,000 + 借餘 $1,000 = $7,000。' }
+        ]
+      },
+      chem: {
+        title: '化學閉環系統',
+        subtitle: '龍騰文化 4-1（期末考範圍）',
+        scopeTag: '龍騰 4-1｜期末考',
+        passRate: 0.8,
+        tips: [
+          { num: '平衡優先', label: '係數守恆', desc: '先確認原子數目與電荷守恆，再看題目單位。', tone: 'tip-blue' },
+          { num: '莫耳橋樑', label: '質量 → 莫耳', desc: '係數比是莫耳數比，不能直接當質量比。', tone: 'tip-amber' },
+          { num: '審題圈詞', label: '生成 vs 剩餘', desc: '區分問的是「生成物」還是「過量剩餘」。', tone: 'tip-green' }
+        ],
+        balanceErrors: ['忽略莫耳質量換算', '未確認限量試劑', '漏看題幹單位倍率', '誤把係數比當體積比（非氣體）', '忘記寫出狀態符號條件'],
+        questions: [
+          { id: 'c1', ch: '4-1 核心概念', q: '解化學計量題時，第一步最應先確認？', opts: ['反應式是否平衡與條件', '選項字數長短', '直接代數字', '忽略單位'], ans: 0, exp: '先確認係數平衡與單位，才能正確換算。' },
+          { id: 'c2', ch: '4-1 易錯陷阱', q: '質量比直接當作莫耳數比計算最容易犯什麼錯？', opts: ['忽略莫耳質量差異', '寫出太多步驟', '計算機按太快', '不會有錯'], ans: 0, exp: '係數比對應的是莫耳數比，需先換算成莫耳。' },
+          { id: 'c3', ch: '4-1 核心概念', q: '化學反應前後，下列何者必定守恆？', opts: ['分子數', '原子種類與數目', '氣體體積', '顏色'], ans: 1, exp: '化學反應遵守質量守恆與原子守恆。' }
+        ]
+      },
+      cs:   { title: '數概閉環系統', subtitle: '期末考範圍（待補）', scopeTag: '數概｜待補', passRate: 0.8, tips: [], balanceErrors: [], questions: [] },
+      geo:  { title: '地理閉環系統', subtitle: '期末考範圍（待補）', scopeTag: '地理｜待補', passRate: 0.8, tips: [], balanceErrors: [], questions: [] },
+      chi:  { title: '國文閉環系統', subtitle: '期末考範圍（待補）', scopeTag: '國文｜待補', passRate: 0.8, tips: [], balanceErrors: [], questions: [] },
+      math: { title: '數學閉環系統', subtitle: '期末考範圍（待補）', scopeTag: '數學｜待補', passRate: 0.8, tips: [], balanceErrors: [], questions: [] }
+    };
+
+    const SUBJ_NAMES = { acct: '會計', chem: '化學', cs: '數概', geo: '地理', chi: '國文', math: '數學' };
+
+    function safeParse(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch (_) { return fallback; }
+    }
+
+    let bank = mergeBank(safeParse(BANK_CACHE_KEY, null));
+    let db = safeParse(DB_KEY, { current: 'acct', stage: 'learn', subjects: {} });
+    let remainSec = EXAM_SEC;
+    let timerId = null;
+
+    function mergeBank(ext) {
+      if (!ext || typeof ext !== 'object') return DEFAULT_BANK;
+      const out = { ...DEFAULT_BANK };
+      for (const k of Object.keys(DEFAULT_BANK)) {
+        if (ext[k]) out[k] = { ...DEFAULT_BANK[k], ...ext[k] };
+      }
+      return out;
+    }
+
+    function getSubjDB(id) {
+      if (!db.subjects[id]) {
+        db.subjects[id] = { answers: {}, wrong: {}, best: 0, unlocked: false, submitted: false, filterCh: 'ALL', filterTag: 'ALL', filterStatus: 'UNFIXED' };
+      }
+      return db.subjects[id];
+    }
+
+    function saveDB() {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {}
+    }
+
+    async function loadExternalBank() {
+      try {
+        const res = await fetch('./bank.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        bank = mergeBank(data);
+        localStorage.setItem(BANK_CACHE_KEY, JSON.stringify(bank));
+        document.getElementById('bankSource').textContent = '已同步 bank.json';
+        renderAll();
+      } catch (_) {}
+    }
+
+    function fmt(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if (timerId) { clearInterval(timerId); timerId = null; btn.textContent = '開始'; return; }
+      btn.textContent = '暫停';
+      timerId = setInterval(() => {
+        if (remainSec > 0) { remainSec--; document.getElementById('timerText').textContent = fmt(remainSec); }
+        else { clearInterval(timerId); timerId = null; btn.textContent = '完成'; if (db.stage === 'check') gradeExam(true); }
+      }, 1000);
+    }
+    function resetTimer() { clearInterval(timerId); timerId = null; remainSec = EXAM_SEC; document.getElementById('timerText').textContent = fmt(remainSec); document.getElementById('timerBtn').textContent = '開始'; }
+
+    function switchSubj(id) { if (!bank[id]) return; db.current = id; saveDB(); renderAll(); }
+    function switchStage(st) {
+      const sDB = getSubjDB(db.current);
+      if (st === 'verify' && !sDB.unlocked) return;
+      db.stage = st; saveDB(); renderAll();
+    }
+
+    function renderHeaderAndStepper() {
+      const s = bank[db.current] || DEFAULT_BANK.acct;
+      const sDB = getSubjDB(db.current);
+      const qs = s.questions || [];
+      const passNeed = Math.ceil(qs.length * (s.passRate || 0.8));
+      const pct = qs.length ? Math.min(100, Math.round((sDB.best / qs.length) * 100)) : 0;
+
+      document.getElementById('headerTitle').textContent = s.title || '段考閉環系統';
+      document.getElementById('headerSub').textContent = s.subtitle || '';
+      document.getElementById('scopeTag').textContent = s.scopeTag || s.subtitle || '';
+      document.getElementById('progressText').textContent = `${pct}\%`; document.getElementById('progressFill').style.width = `${pct}%`;
+
+      document.getElementById('subjPills').innerHTML = Object.keys(DEFAULT_BANK).map(id =>
+        `<button class="subj-pill ${db.current === id ? 'active' : ''}" onclick="switchSubj('${id}')">${SUBJ_NAMES[id] \vert{}\vert{} id}</button>` ).join('');  document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', b.dataset.stage === db.stage)); const vBtn = document.getElementById('verifyStep'); vBtn.disabled = !sDB.unlocked; vBtn.textContent = sDB.unlocked ? '3. 實戰驗證 ✓' : '3. 實戰驗證 🔒';  const unfixed = Object.values(sDB.wrong \vert{}\vert{} {}).filter(w => !w.fixed).length; document.getElementById('wrongStep').textContent = `4. 錯題訂正 (${unfixed})`;
+      void passNeed;
+    }
+
+    function renderMain() {
+      const s = bank[db.current] || DEFAULT_BANK.acct;
+      const sDB = getSubjDB(db.current);
+      const qs = s.questions || [];
+      const passNeed = Math.ceil(qs.length * (s.passRate || 0.8));
+      const app = document.getElementById('app');
+
+      if (db.stage === 'learn') {
+        const tips = (s.tips || []).length ? `
+          <div class="card">
+            <span class="badge-tag">重點 1</span><h2 class="card-title">${SUBJ_NAMES[db.current]}核心判讀速查</h2>
+            <p class="muted">先對齊考題判讀規則，再進第 2 關檢核。</p>
+            <div class="grid-3">
+              ${s.tips.map(t => `<div class="tip-box ${t.tone || 'tip-blue'}"><div class="tip-num">${t.num}</div><div style="font-weight:700;margin-bottom:4px;">${t.label}</div><div style="font-size:13px;color:#334155;">${t.desc}</div></div>`).join('')}
+            </div>
+          </div>` : '';
+
+        const errs = (s.balanceErrors || []).length ? `
+          <div class="card">
+            <span class="badge-tag rose">重點 2</span><h2 class="card-title">常見盲點與陷阱清單</h2>
+            <div class="grid-2" style="margin-top:12px;">
+              ${s.balanceErrors.map((e, i) => `<div class="err-item"><div class="err-num">${i + 1}</div><div style="font-size:14px;">${e}</div></div>`).join('')}
+            </div>
+          </div>` : '';
+
+        const journal = (s.journals || []).length ? `
+          <div class="card">
+            <span class="badge-tag">分錄排版</span><h2 class="card-title">標準借貸分錄對照</h2>
+            <table class="journal">
+              <thead><tr><th style="width:18%;">項目</th><th>會計科目</th><th class="amt" style="width:16%;">借方</th><th class="amt" style="width:16%;">貸方</th></tr></thead>
+              <tbody>${s.journals.map(r => `<tr><td>${r[0]}</td><td class="${r[4] ? 'cr' : ''}">${r[1]}</td><td class="amt">${r[2]}</td><td class="amt">${r[3]}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>` : '';
+
+        app.innerHTML = tips + errs + journal + (!tips && !errs && !journal ? `<div class="card"><h2>${SUBJ_NAMES[db.current]}</h2><p class="muted">此科尚未填入重點與題庫，更新 <code>bank.json</code> 即可使用。</p></div>` : '');
+      } else if (db.stage === 'check') {
+        if (!qs.length) {
+          app.innerHTML = `<div class="card"><h2>${SUBJ_NAMES[db.current]}</h2><p class="muted">此科尚無題目，更新 <code>bank.json</code> 後重新整理即可作答。</p></div>`;
+          return;
+        }
+        const score = qs.reduce((acc, q) => acc + (sDB.answers[q.id] === q.ans ? 1 : 0), 0);
+        app.innerHTML = `
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">
+              <div><span class="badge-tag">第 2 關</span><h2 class="card-title">確認都會（門檻 ${passNeed}/${qs.length}）</h2></div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="muted" style="margin:0;">最佳：${sDB.best}/${qs.length}</span>
+                <button class="btn primary" onclick="gradeExam(false)">送出檢核</button>
+                <button class="btn" onclick="clearAnswers()">清空</button>
+              </div>
+            </div>
+            ${sDB.submitted ? `<div class="notice ${score >= passNeed ? 'ok' : 'warn'}">得分：<strong>${score}/${qs.length}</strong> — ${score >= passNeed ? '已解鎖第 3 關實戰驗證' : '錯題已自動收錄至第 4 關'}</div>` : ''}
+            ${qs.map((q, i) => `
+              <div class="q-block">
+                <div style="font-size:12px;color:var(--muted);">${q.ch || ''}</div>
+                <div style="font-weight:700;margin:4px 0 8px;">${i + 1}. ${q.q}</div>
+                ${(q.opts || []).map((o, oi) => `<label class="opt"><input type="radio" name="${q.id}" ${sDB.answers[q.id] === oi ? 'checked' : ''} onchange="pickAns('${q.id}',${oi})"><span>${String.fromCharCode(65 + oi)}.${o}</span></label>`).join('')}
+                ${sDB.submitted && sDB.answers[q.id] !== undefined ? `<div class="notice ${sDB.answers[q.id] === q.ans ? 'ok' : 'err'}">${sDB.answers[q.id] === q.ans ? '正確' : `正解：${String.fromCharCode(65 + q.ans)}`} — ${q.exp || ''}</div>` : ''}
+              </div>`).join('')}
+          </div>`;
+      } else if (db.stage === 'verify') {
+        app.innerHTML = `<div class="card"><span class="badge-tag">已解鎖</span><h2 class="card-title">第 3 關：實戰驗證</h2><p class="muted">最佳成績：<strong>${sDB.best}/${qs.length}</strong>。建議考前再刷一次第 4 關錯題訂正本。</p></div>`;
+      } else {
+        const chapters = [...new Set(qs.map(q => q.ch).filter(Boolean))];
+        const items = Object.values(sDB.wrong || {}).filter(w => {
+          if (sDB.filterCh !== 'ALL' && w.ch !== sDB.filterCh) return false;
+          if (sDB.filterTag !== 'ALL' && w.tag !== sDB.filterTag) return false;
+          if (sDB.filterStatus === 'UNFIXED' && w.fixed) return false;
+          if (sDB.filterStatus === 'FIXED' && !w.fixed) return false;
+          return true;
+        });
+        app.innerHTML = `
+          <div class="card">
+            <span class="badge-tag">第 4 關</span><h2 class="card-title">錯題訂正本</h2>
+            <div class="filters" style="margin-top:12px;">
+              <select onchange="setFilter('filterCh',this.value)"><option value="ALL">全部章節</option>${chapters.map(c => `<option ${sDB.filterCh===c?'selected':''}>${c}</option>`).join('')}</select>
+              <select onchange="setFilter('filterTag',this.value)"><option value="ALL">全部錯因</option>${['觀念混淆','借貸顛倒','科目背錯','計算失誤'].map(t => `<option ${sDB.filterTag===t?'selected':''}>${t}</option>`).join('')}</select>
+              <select onchange="setFilter('filterStatus',this.value)"><option value="UN
