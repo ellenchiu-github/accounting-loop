@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>會計學段考閉環學習系統（啟芳版 Ch6後半～Ch7全）</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --sidebar: #162033;
+      --sidebar-text: #cbd5e1;
+      --sidebar-active: #2563eb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    aside {
+      width: 270px;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      padding: 6px 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      margin-bottom: 8px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: var(--sidebar-text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,.08); }
+    .nav-btn.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+    .nav-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.15);
+    }
+    .timer-box {
+      background: rgba(255,255,255,.08);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .timer-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: #60a5fa;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+    .meta {
+      margin-top: auto;
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 10px;
+      border-top: 1px solid rgba(255,255,255,.12);
+    }
+    main {
+      flex: 1;
+      padding: 28px;
+      max-width: 980px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-right: 6px;
+    }
+    .pill.ok-pill { background: #dcfce7; color: #166534; }
+    .pill.warn-pill { background: #fef3c7; color: #92400e; }
+    .q-item { padding: 14px 0; border-top: 1px solid var(--border); }
+    .q-item:first-child { border-top: 0; }
+    .q-tag {
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    button.primary {
+      background: var(--sidebar-active);
+      color: #fff;
+      border: 0;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .ok { color: var(--ok); font-weight: 600; }
+    .err { color: var(--err); font-weight: 600; }
+    .warn { color: var(--warn); font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #f8fafc; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .entry {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      margin-top: 6px;
+      white-space: pre-line;
+    }
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      aside { width: 100%; }
+      .nav-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">會計閉環系統<br><span style="font-size:12px;font-weight:400;color:#94a3b8;">啟芳版 Ch6後半～Ch7全</span></div>
+
+    <div class="timer-box">
+      <div style="color:#cbd5e1;">模擬考倒數計時器</div>
+      <div class="timer-val" id="timerDisplay">25:00</div>
+      <div class="controls">
+        <button class="secondary" style="padding:4px 8px;font-size:12px;" onclick="toggleTimer()" id="timerBtn">開始</button>
+        <button class="secondary" style="padding:4px 8px;font-size:12px;" onclick="resetTimer()">重設</button>
+      </div>
+    </div>
+
+    <button class="nav-btn active" data-view="learn"><span>1. 學習完成（重點）</span><span class="badge">開放</span></button>
+    <button class="nav-btn" data-view="check"><span>2. 確認都會（15題）</span><span class="badge" id="checkBadge">未通關</span></button>
+    <button class="nav-btn" data-view="verify" id="verifyNav"><span>3. 實戰驗證（解鎖）</span><span class="badge" id="verifyBadge">🔒 80%</span></button>
+    <button class="nav-btn" data-view="wrong"><span>4. 錯題訂正本</span><span class="badge" id="wrongBadge">0</span></button>
+    <div class="meta" id="stats">已存檔於本機瀏覽器</div>
+  </aside>
+
+  <main id="app"></main>
+
+  <script>
+    const KEY = 'acct_loop_v2';
+    const PASS_RATE = 0.8; // 80% 通過解鎖
+    const EXAM_SECONDS = 25 * 60;
+
+    const defaultState = {
+      view: 'learn',
+      unlockedVerify: false,
+      bestScore: 0,
+      wrong: [],
+      lastAnswers: {}
+    };
+
+    const state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(KEY) || '{}'));
+
+    let timeLeft = EXAM_SECONDS;
+    let timerId = null;
+
+    const questions = [
+      // Ch6 後半：錯誤更正 (5 題)
+      {
+        id: 'q1',
+        chapter: 'Ch6 後半・錯誤更正',
+        q: '試算表借方總額為 $128,450，貸方總額為 $128,900（差額 $450），這最可能是哪一種錯誤？',
+        options: ['A. 整筆交易漏記', 'B. 數字倒置或位數移動（可被 9 整除）', 'C. 科目用錯但金額正確', 'D. 借貸雙方同時多記 $450'],
+        ans: 1,
+        reason: '差額 $450 可被 9 整除，常見於數字倒置（如 72 寫成 27）或位數移動（如 500 寫成 50）。'
+      },
+      {
+        id: 'q2',
+        chapter: 'Ch6 後半・錯誤更正',
+        q: '將「現付水電費 $3,000」誤記為「借：薪資支出 $3,000、貸：現金 $3,000」，這項錯誤對試算表平衡的影響是？',
+        options: ['A. 借方多出 $3,000', 'B. 貸方多出 $3,000', 'C. 不影響試算表平衡', 'D. 借貸雙方各差 $6,000'],
+        ans: 2,
+        reason: '屬於「科目用錯，但借貸金額與方向都正確」，因此試算表仍然平衡，無法由試算表發現。'
+      },
+      {
+        id: 'q3',
+        chapter: 'Ch6 後半・錯誤更正',
+        q: '承上題，若已過帳才發現錯誤，正確的「更正分錄」應為？',
+        options: [
+          'A. 借：水電費 3,000 / 貸：薪資支出 3,000',
+          'B. 借：薪資支出 3,000 / 貸：水電費 3,000',
+          'C. 借：水電費 3,000 / 貸：現金 3,000',
+          'D. 不需作分錄，直接塗改'
+        ],
+        ans: 0,
+        reason: '誤借的「薪資支出」要從貸方沖銷，並補借正確的「水電費」。'
+      },
+      {
+        id: 'q4',
+        chapter: 'Ch6 後半・錯誤更正',
+        q: '某筆「借：進貨 $5,000」誤記在貸方，會導致試算表借貸方產生多少差額？',
+        options: ['A. 借方少 $5,000（差額 $5,000）', 'B. 借貸差額 $10,000（2 倍）', 'C. 試算表仍然平衡', 'D. 差額 $2,500'],
+        ans: 1,
+        reason: '方向記反會造成兩倍差額：$5,000 × 2 = $10,000（借方少 5,000、貸方多 5,000）。'
+      },
+      {
+        id: 'q5',
+        chapter: 'Ch6 後半・錯誤更正',
+        q: '下列哪一種情況最適合使用「劃線更正法」？',
+        options: ['A. 已結帳後發現金額錯誤', 'B. 過帳後發現借貸科目顛倒', 'C. 過帳前發現的輕微筆誤或數字書寫錯誤', 'D. 整筆分錄漏記'],
+        ans: 2,
+        reason: '劃線更正法適用於過帳前（或未結帳且不影響平衡之輕微筆誤），需用紅線雙劃並蓋章。'
+      },
+
+      // Ch7：應計與遞延項目 (5 題)
+      {
+        id: 'q6',
+        chapter: 'Ch7・遞延項目',
+        q: '11 月 1 日預付一年房租 $120,000，採「先實後虛法（借：預付租金）」入帳，12 月 31 日期末調整金額為？',
+        options: ['A. 借：租金支出 $20,000 / 貸：預付租金 $20,000', 'B. 借：租金支出 $100,000 / 貸：預付租金 $100,000', 'C. 借：預付租金 $100,000 / 貸：租金支出 $100,000', 'D. 不需調整'],
+        ans: 0,
+        reason: '先實後虛法期末調整「已過期（已耗用）」部分：11～12 月共 2 個月 = $120,000 × 2/12 = $20,000。'
+      },
+      {
+        id: 'q7',
+        chapter: 'Ch7・遞延項目',
+        q: '承上題條件，若當初採用「先虛後實法（借：租金支出 $120,000）」入帳，12 月 31 日期末調整分錄為？',
+        options: [
+          'A. 借：租金支出 $20,000 / 貸：預付租金 $20,000',
+          'B. 借：預付租金 $100,000 / 貸：租金支出 $100,000',
+          'C. 借：租金支出 $100,000 / 貸：預付租金 $100,000',
+          'D. 借：預付租金 $20,000 / 貸：租金支出 $20,000'
+        ],
+        ans: 1,
+        reason: '先虛後實法期末調整「未過期（未耗用）」部分：10 個月 = $100,000，將多記的費用拉回資產（預付租金）。'
+      },
+      {
+        id: 'q8',
+        chapter: 'Ch7・應計項目',
+        q: '期末結算時，發現本月尚有應付未付薪資 $35,000，應作何種調整分錄？',
+        options: [
+          'A. 借：薪資支出 $35,000 / 貸：現金 $35,000',
+          'B. 借：薪資支出 $35,000 / 貸：應付薪資 $35,000',
+          'C. 借：應付薪資 $35,000 / 貸：薪資支出 $35,000',
+          'D. 借：預付薪資 $35,000 / 貸：薪資支出 $35,000'
+        ],
+        ans: 1,
+        reason: '應計費用（已發生未支付）：借記費用增加、貸記流動負債（應付薪資）增加。'
+      },
+      {
+        id: 'q9',
+        chapter: 'Ch7・應計項目',
+        q: '期末定期存款已產生應收未收利息 $4,500，請問調整分錄的借方科目為？',
+        options: ['A. 利息收入', 'B. 應收利息', 'C. 預收利息', 'D. 銀行存款'],
+        ans: 1,
+        reason: '應計收益（已實現未收取）：借記「應收利息 $4,500」，貸記「利息收入 $4,500」。'
+      },
+      {
+        id: 'q10',
+        chapter: 'Ch7・遞延項目',
+        q: '預收租金採「先虛後實法」入帳，期末調整後若漏記未實現部分，對本期淨利的影響為何？',
+        options: ['A. 淨利高估', 'B. 淨利低估', 'C. 淨利無影響', 'D. 資產低估'],
+        ans: 0,
+        reason: '先虛後實法把全部預收款都記成收入，若漏調未實現部分，會導致收入多記、本期淨利高估。'
+      },
+
+      // Ch7：估計項目（折舊、呆帳、用品盤存）(5 題)
+      {
+        id: 'q11',
+        chapter: 'Ch7・折舊',
+        q: '機器設備成本 $500,000，估計殘值 $50,000，耐用年限 5 年，採「直線法」提列折舊，每年折舊費用為？',
+        options: ['A. $100,000', 'B. $90,000', 'C. $110,000', 'D. $450,000'],
+        ans: 1,
+        reason: '直線法公式：(成本 - 殘值) ÷ 耐用年限 = ($500,000 - $50,000) ÷ 5 = $90,000。'
+      },
+      {
+        id: 'q12',
+        chapter: 'Ch7・折舊',
+        q: '「累計折舊－機器設備」在資產負債表上屬於哪一類科目？',
+        options: ['A. 流動負債', 'B. 營業費用', 'C. 資產抵減科目', 'D. 權益調整項目'],
+        ans: 2,
+        reason: '累計折舊為固定資產的抵減（備抵）科目，列於資產項下減除，以表達帳面金額。'
+      },
+      {
+        id: 'q13',
+        chapter: 'Ch7・呆帳（預期信用減損）',
+        q: '期末應收帳款餘額 $200,000，按 2% 估計備抵損失。若調整前「備抵損失」為貸餘 $1,500，則本期應提列多少預期信用減損損失？',
+        options: ['A. $4,000', 'B. $2,500', 'C. $5,500', 'D. $1,500'],
+        ans: 1,
+        reason: '期末應有備抵損失 = $200,000 × 2% = $4,000；已有貸餘 $1,500，故本期補提 $4,000 - $1,500 = $2,500。'
+      },
+      {
+        id: 'q14',
+        chapter: 'Ch7・用品盤存',
+        q: '期初帳列「用品盤存」$8,000，期末實地盤點文具尚餘 $3,000 未用完，則期末調整分錄的借方與金額為？',
+        options: ['A. 借：文具用品 $3,000', 'B. 借：文具用品 $5,000', 'C. 借：用品盤存 $3,000', 'D. 借：用品盤存 $5,000'],
+        ans: 1,
+        reason: '採實帳戶法（帳列用品盤存），期末調整「已耗用」金額：$8,000 - $3,000 = $5,000，借：文具用品 $5,000 / 貸：用品盤存 $5,000。'
+      },
+      {
+        id: 'q15',
+        chapter: 'Ch7・呆帳（預期信用減損）',
+        q: '期末應收帳款 $100,000，按 3% 提列備抵損失。若調整前「備抵損失」為借餘 $500，本期應提列金額為？',
+        options: ['A. $2,500', 'B. $3,000', 'C. $3,500', 'D. $500'],
+        ans: 2,
+        reason: '應有貸餘 $3,000，原本卻是借餘 $500，因此必須補提 $3,000 + $500 = $3,500 才能調回貸餘 $3,000。'
+      }
+    ];
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      updateUI();
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btn.textContent = '繼續';
+      } else {
+        btn.textContent = '暫停';
+        timerId = setInterval(() => {
+          if (timeLeft > 0) {
+            timeLeft--;
+            document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            btn.textContent = '時間到';
+            alert('倒數時間到！系統將提醒你送出第 2 關檢核。');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      timeLeft = EXAM_SECONDS;
+      document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
+      document.getElementById('timerBtn').textContent = '開始';
+    }
+
+    function updateUI() {
+      const passTarget = Math.ceil(questions.length * PASS_RATE);
+      document.getElementById('wrongBadge').textContent = state.wrong.length;
+      document.getElementById('checkBadge').textContent = state.bestScore ? `${state.bestScore}/${questions.length}` : '未作答';
+
+      const verifyNav = document.getElementById('verifyNav');
+      const verifyBadge = document.getElementById('verifyBadge');
+      verifyNav.disabled = !state.unlockedVerify;
+      verifyBadge.textContent = state.unlockedVerify ? '✅ 已解鎖' : '🔒 80%';
+
+      document.getElementById('stats').textContent =
+        `最佳成績：${state.bestScore}/${questions.length}（需 ≥${passTarget} 解鎖）｜錯題：${state.wrong.length} 題`;
+    }
+
+    function render() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === state.view);
+      });
+      const app = document.getElementById('app');
+
+      if (state.view === 'learn') {
+        app.innerHTML = `
+          <div class="card">
+            <span class="pill">第 1 關</span><h1>學習完成：Ch6 後半～Ch7 全重點速查</h1>
+            <p class="muted">先熟記下表與核心口訣，再點左側「2. 確認都會（15題）」挑戰 80%（≥12題）解鎖第 3 關。</p>
+            <table>
+              <tr><th style="width:28%;">單元</th><th>核心重點與必背公式</th></tr>
+              <tr><td><strong>Ch6 後半：錯誤更正</strong></td><td>
+                • 劃線更正法：過帳前／輕微筆誤（紅線雙劃蓋章）。<br>
+                • 更正分錄法：已過帳或科目/方向錯誤，先寫「正確 vs 錯誤」，再沖銷補記。<br>
+                • 差額查錯法：可被 <strong>2</strong> 整除 → 借貸記反；可被 <strong>9</strong> 整除 → 數字倒置或位數移動。
+              </td></tr>
+              <tr><td><strong>Ch7：應計項目</strong></td><td>
+                • 應計費用（已發生未付）：借 <code>○○費用</code> / 貸 <code>應付○○</code>。<br>
+                • 應計收益（已實現未收）：借 <code>應收○○</code> / 貸 <code>○○收入</code>。
+              </td></tr>
+              <tr><td><strong>Ch7：遞延項目</strong></td><td>
+                • <strong>先實後虛法</strong>（當初記預付/預收）：期末調<strong>已耗用／已實現</strong>。<br>
+                • <strong>先虛後實法</strong>（當初記費用/收入）：期末調<strong>未耗用／未實現</strong>。
+              </td></tr>
+              <tr><td><strong>Ch7：折舊、呆帳、用品盤存</strong></td><td>
+                • 直線法折舊 = <code>(成本 - 殘值) ÷ 耐用年限</code>；貸記「累計折舊」（資產抵減）。<br>
+                • 備抵損失補提 = <code>期末應有貸餘 - 調整前貸餘</code>（若調整前為借餘則用加的）。<br>
+                • 用品盤存（實帳戶法）：期末調整「已耗用」轉為文具用品費用。
+              </td></tr>
+            </table>
+            <div style="margin-top:16px;">
+              <button class="primary" onclick="switchView('check')">前往第 2 關：開始 15 題檢核 →</button>
+            </div>
+          </div>`;
+      } else if (state.view === 'check') {
+        app.innerHTML = `
+          <div class="card">
+            <span class="pill">第 2 關</span>
+            <span class="pill warn-pill">通關門檻：80%（≥ 12 / 15 題）</span>
+            <h1>確認都會：15 題實戰檢核</h1>
+            <p class="muted">作答完成後按最下方「送出檢核」，未達 12 題也可立即到左側第 4 關訂正錯題後再挑戰。</p>
+            ${questions.map((item, idx) => `
+              <div class="q-item">
+                <div><span class="q-tag">${item.chapter}</span><strong>${idx + 1}. ${item.q}</strong></div>
+                <div style="margin-top:6px;">
+                ${item.options.map((opt, oi) => `
+                  <label style="display:block;margin:5px 0;cursor:pointer;">
+                    <input type="radio" name="${item.id}" value="${oi}" ${state.lastAnswers[item.id] === oi ? 'checked' : ''}> ${opt}
+                  </label>
+                `).join('')}
+                </div>
+              </div>
+            `).join('')}
+            <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
+              <button class="primary" onclick="grade()">送出檢核並計分</button>
+              <button class="secondary" onclick="clearAnswers()">清空重填</button>
+            </div>
+            <div id="gradeResult" style="margin-top:16px;"></div>
+          </div>`;
+      } else if (state.view === 'verify') {
+        app.innerHTML = `
+          <div class="card">
+            <span class="pill ok-pill">已解鎖 ✅</span>
+            <h1>第 3 關：實戰驗證（段考通關總檢視）</h1>
+            <p>恭喜你在第 2 關達到 <strong>80% 以上</strong>（最佳成績：${state.bestScore} / ${questions.length}）！</p>
+            <div class="entry">【段考考前 3 分鐘必背分錄檢查】
+1. 折舊：借 折舊費用 / 貸 累計折舊－○○
+2. 預期信用減損：借 預期信用減損損失 / 貸 備抵損失－應收帳款
+3. 用品盤存（實帳戶法）：借 文具用品 / 貸 用品盤存（已耗用金額）
+4. 更正分錄：先把錯的從反方向沖銷，再補記正確科目與金額</div>
+            <div style="margin-top:16px;">
+              <button class="primary" onclick="switchView('wrong')">查看錯題訂正本（${state.wrong.length} 題）</button>
+            </div>
+          </div>`;
+      } else {
+        const list = state.wrong.length
+          ? state.wrong.map((w, i) => `
+              <div class="q-item">
+                <div class="err">${i + 1}. [${w.chapter}] ${w.q}</div>
+                <div class="muted" style="margin:4px 0;">正確答案：<strong>${w.options[w.ans]}</strong></div>
+                <div class="muted">解析：${w.reason}</div>
+                <button class="secondary" onclick="resolveWrong('${w.id}')" style="margin-top:8px;">✓ 標記已訂正</button>
+              </div>`).join('')
+          : '<p class="ok">🎉 目前沒有待訂正錯題！繼續保持！</p>';
+        app.innerHTML = `<div class="card"><span class="pill">第 4 關</span><h1>錯題訂正本（自動存檔）</h1>${list}</div>`;
+      }
+    }
+
+    function switchView(v) {
+      if (v === 'verify' && !state.unlockedVerify) {
+        alert('請先在第 2 關答對 80%（≥12/15 題）以解鎖第 3 關！');
+        return;
+      }
+      state.view = v;
+      save();
+      render();
+    }
+
+    function clearAnswers() {
+      state.lastAnswers = {};
+      save();
+      render();
+    }
+
+    function grade() {
+      let score = 0;
+      const newWrong = [...state.wrong];
+      const passTarget = Math.ceil(questions.length * PASS_RATE);
+
+      const lines = questions.map((q, i) => {
+        const sel = document.querySelector(`input[name="${q.id}"]:checked`);
+        const val = sel ? Number(sel.value) : -1;
+        if (val !== -1) state.lastAnswers[q.id] = val;
+
+        if (val === q.ans) {
+          score++;
+          return `<div class="ok">第 ${i + 1} 題正確</div>`;
+        }
+        if (!newWrong.some(x => x.id === q.id)) newWrong.push(q);
+        return `<div class="err">第 ${i + 1} 題錯誤（正確：${q.options[q.ans]}）</div><div class="muted" style="margin-bottom:6px;">${q.reason}</div>`;
+      });
+
+      state.wrong = newWrong;
+      if (score > state.bestScore) state.bestScore = score;
+      const passed = score >= passTarget;
+      if (passed) state.unlockedVerify = true;
+
+      save();
+
+      document.getElementById('gradeResult').innerHTML = `
+        <div style="padding:12px;border-radius:8px;background:${passed ? '#dcfce7' : '#fef3c7'};margin-bottom:12px;">
+          <strong>得分：${score} / ${questions.length}（${Math.round(score / questions.length * 100)}%）</strong><br>
+          ${passed
+            ? '🎉 恭喜通過 80% 門檻！左側「3. 實戰驗證」已解鎖！'
+            : `尚差 ${passTarget - score} 題達到 80%（${passTarget} 題）門檻，錯題已自動收進左側第 4 關。`}
+        </div>
+        ${lines.join('')}
+      `;
+    }
+
+    function resolveWrong(id) {
+      state.wrong = state.wrong.filter(x => x.id !== id);
+      save();
+      render();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    updateUI();
+    render();
+  </script>
+</body>
+</html>
