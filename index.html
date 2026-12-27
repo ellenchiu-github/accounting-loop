@@ -3,20 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>會計學段考閉環學習系統（啟芳版 Ch6後半～Ch7全）</title>
+  <title>北士商高一會計學段考閉環學習系統（啟芳版 Ch6後半～Ch7全）</title>
   <style>
     :root {
-      --bg: #f4f6fb;
-      --sidebar: #162033;
-      --sidebar-text: #cbd5e1;
-      --sidebar-active: #2563eb;
+      --bg: #f1f5f9;
+      --sidebar: #0f172a;
+      --sidebar-muted: #94a3b8;
+      --accent: #2563eb;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --ok: #16a34a;
-      --warn: #d97706;
-      --err: #dc2626;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
     }
     * { box-sizing: border-box; }
     body {
@@ -28,536 +31,586 @@
       min-height: 100vh;
     }
     aside {
-      width: 270px;
+      width: 280px;
       background: var(--sidebar);
-      color: var(--sidebar-text);
+      color: #e2e8f0;
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
     }
     .brand {
-      font-weight: 700;
-      font-size: 16px;
-      color: #fff;
-      padding: 6px 10px 14px;
+      padding: 4px 10px 14px;
       border-bottom: 1px solid rgba(255,255,255,.12);
-      margin-bottom: 8px;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; color: #fff; }
+    .brand-sub { font-size: 12px; color: var(--sidebar-muted); margin-top: 2px; }
+    .timer-card {
+      background: rgba(255,255,255,.07);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .timer-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: #93c5fd;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0 8px;
     }
     .nav-btn {
       width: 100%;
-      text-align: left;
-      background: transparent;
       border: 0;
-      color: var(--sidebar-text);
-      padding: 10px 12px;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 11px 12px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 14px;
+      text-align: left;
     }
     .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,.08); }
-    .nav-btn.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
-    .nav-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .nav-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+    .nav-btn:disabled { opacity: .45; cursor: not-allowed; }
     .badge {
       font-size: 11px;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(255,255,255,.15);
+      background: rgba(255,255,255,.16);
     }
-    .timer-box {
-      background: rgba(255,255,255,.08);
-      border-radius: 10px;
-      padding: 12px;
-      margin: 10px 0;
-      font-size: 13px;
-    }
-    .timer-val {
-      font-size: 20px;
-      font-weight: 700;
-      color: #60a5fa;
-      font-variant-numeric: tabular-nums;
-      margin: 4px 0;
-    }
-    .meta {
+    .save-box {
       margin-top: auto;
-      font-size: 12px;
-      color: #94a3b8;
-      padding: 10px;
+      padding-top: 12px;
       border-top: 1px solid rgba(255,255,255,.12);
+      font-size: 12px;
+      color: var(--sidebar-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     main {
       flex: 1;
       padding: 28px;
-      max-width: 980px;
+      max-width: 1040px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
     }
-    h1 { margin: 0 0 8px; font-size: 22px; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 22px; }
     .muted { color: var(--muted); font-size: 14px; }
     .pill {
       display: inline-block;
-      padding: 2px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
-      background: #eff6ff;
+      font-weight: 600;
+      background: #dbeafe;
       color: #1d4ed8;
       margin-right: 6px;
     }
-    .pill.ok-pill { background: #dcfce7; color: #166534; }
-    .pill.warn-pill { background: #fef3c7; color: #92400e; }
-    .q-item { padding: 14px 0; border-top: 1px solid var(--border); }
-    .q-item:first-child { border-top: 0; }
-    .q-tag {
-      font-size: 11px;
-      background: #f1f5f9;
-      color: #475569;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-right: 6px;
-    }
-    button.primary {
-      background: var(--sidebar-active);
-      color: #fff;
-      border: 0;
-      padding: 10px 18px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    button.secondary {
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .tab-btn, button.btn {
+      border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 13px;
+      font-weight: 600;
     }
-    .ok { color: var(--ok); font-weight: 600; }
-    .err { color: var(--err); font-weight: 600; }
-    .warn { color: var(--warn); font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    .tab-btn.active { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
+    button.sm { padding: 5px 10px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
     th { background: #f8fafc; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-    .entry {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 12px;
+    .journal {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
-      margin-top: 6px;
-      white-space: pre-line;
+      background: #f8fafc;
+      margin-top: 8px;
     }
-    @media (max-width: 768px) {
+    .journal th { background: #e2e8f0; color: #0f172a; }
+    .journal .cr { padding-left: 36px; }
+    .journal .amt { text-align: right; white-space: nowrap; }
+    .q-card {
+      border-top: 1px solid var(--border);
+      padding: 16px 0;
+    }
+    .q-card:first-child { border-top: 0; }
+    .opt {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .opt:hover { background: #f8fafc; }
+    .notice {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    .notice.ok { background: var(--ok-bg); color: var(--ok); }
+    .notice.warn { background: var(--warn-bg); color: var(--warn); }
+    .notice.err { background: var(--err-bg); color: var(--err); }
+    select, input[type="text"] {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    @media (max-width: 820px) {
       body { flex-direction: column; }
       aside { width: 100%; }
-      .nav-btn { width: 100%; }
+      main { padding: 16px; }
     }
   </style>
 </head>
 <body>
   <aside>
-    <div class="brand">會計閉環系統<br><span style="font-size:12px;font-weight:400;color:#94a3b8;">啟芳版 Ch6後半～Ch7全</span></div>
+    <div class="brand">
+      <div class="brand-title">會計學段考閉環系統</div>
+      <div class="brand-sub">北士商高一・啟芳版 Ch6後半～Ch7全</div>
+    </div>
 
-    <div class="timer-box">
-      <div style="color:#cbd5e1;">模擬考倒數計時器</div>
-      <div class="timer-val" id="timerDisplay">25:00</div>
-      <div class="controls">
-        <button class="secondary" style="padding:4px 8px;font-size:12px;" onclick="toggleTimer()" id="timerBtn">開始</button>
-        <button class="secondary" style="padding:4px 8px;font-size:12px;" onclick="resetTimer()">重設</button>
+    <div class="timer-card">
+      <div style="font-size:12px;color:#cbd5e1;">模擬考倒數計時（25 分鐘）</div>
+      <div class="timer-num" id="timerText">25:00</div>
+      <div class="row">
+        <button class="btn sm primary" id="timerToggleBtn" onclick="toggleTimer()">開始</button>
+        <button class="btn sm" onclick="resetTimer()">重設</button>
       </div>
     </div>
 
-    <button class="nav-btn active" data-view="learn"><span>1. 學習完成（重點）</span><span class="badge">開放</span></button>
-    <button class="nav-btn" data-view="check"><span>2. 確認都會（15題）</span><span class="badge" id="checkBadge">未通關</span></button>
-    <button class="nav-btn" data-view="verify" id="verifyNav"><span>3. 實戰驗證（解鎖）</span><span class="badge" id="verifyBadge">🔒 80%</span></button>
-    <button class="nav-btn" data-view="wrong"><span>4. 錯題訂正本</span><span class="badge" id="wrongBadge">0</span></button>
-    <div class="meta" id="stats">已存檔於本機瀏覽器</div>
+    <button class="nav-btn active" data-stage="learn">
+      <span>1. 學習完成</span>
+      <span class="badge">重點/對照</span>
+    </button>
+    <button class="nav-btn" data-stage="check">
+      <span>2. 確認都會</span>
+      <span class="badge" id="checkBadge">0/15</span>
+    </button>
+    <button class="nav-btn" data-stage="verify" id="verifyBtn">
+      <span>3. 實戰驗證</span>
+      <span class="badge" id="verifyBadge">🔒 80%</span>
+    </button>
+    <button class="nav-btn" data-stage="wrong">
+      <span>4. 錯題訂正</span>
+      <span class="badge" id="wrongBadge">0</span>
+    </button>
+
+    <div class="save-box">
+      <div id="saveStatus">自動存檔：已啟用（localStorage）</div>
+      <div class="row">
+        <button class="btn sm" onclick="exportBackup()">匯出進度</button>
+        <button class="btn sm danger" onclick="resetAll()">清除紀錄</button>
+      </div>
+    </div>
   </aside>
 
   <main id="app"></main>
 
   <script>
-    const KEY = 'acct_loop_v2';
-    const PASS_RATE = 0.8; // 80% 通過解鎖
-    const EXAM_SECONDS = 25 * 60;
+    const STORAGE_KEY = 'sh商_acct_loop_full_v1';
+    const PASS_SCORE = 12; // 15 題 80%
+    const EXAM_SEC = 25 * 60;
 
-    const defaultState = {
-      view: 'learn',
-      unlockedVerify: false,
+    const DEFAULT_STATE = {
+      stage: 'learn',
+      compareTab: 'error',
       bestScore: 0,
-      wrong: [],
-      lastAnswers: {}
+      unlockedVerify: false,
+      answers: {},
+      wrongLog: {}, // id -> { id, chapter, reasonTag, note, fixed, attempts, lastWrongAt }
+      wrongFilterChapter: 'ALL',
+      wrongFilterTag: 'ALL',
+      wrongFilterStatus: 'UNFIXED',
+      examSubmitted: false,
+      updatedAt: null
     };
 
-    const state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(KEY) || '{}'));
+    let state = loadState();
+    let remainSec = EXAM_SEC;
+    let timerHandle = null;
 
-    let timeLeft = EXAM_SECONDS;
-    let timerId = null;
-
-    const questions = [
-      // Ch6 後半：錯誤更正 (5 題)
-      {
-        id: 'q1',
-        chapter: 'Ch6 後半・錯誤更正',
-        q: '試算表借方總額為 $128,450，貸方總額為 $128,900（差額 $450），這最可能是哪一種錯誤？',
-        options: ['A. 整筆交易漏記', 'B. 數字倒置或位數移動（可被 9 整除）', 'C. 科目用錯但金額正確', 'D. 借貸雙方同時多記 $450'],
-        ans: 1,
-        reason: '差額 $450 可被 9 整除，常見於數字倒置（如 72 寫成 27）或位數移動（如 500 寫成 50）。'
+    const JOURNAL_TEMPLATES = {
+      error: {
+        title: 'Ch6 後半・錯誤更正（劃線法 vs 更正分錄）',
+        desc: '已過帳且科目用錯時，先沖銷錯誤借貸方向，再補記正確分錄；差額 ÷2 查方向、÷9 查倒置／位數。',
+        rows: [
+          { date: '更正分錄', account: '交際費', dr: '4,000', cr: '' },
+          { date: '', account: '旅費', dr: '', cr: '4,000', isCr: true },
+          { date: '說明', account: '原誤記借：旅費 4,000 / 貸：現金 4,000，已過帳後更正', dr: '', cr: '' }
+        ]
       },
-      {
-        id: 'q2',
-        chapter: 'Ch6 後半・錯誤更正',
-        q: '將「現付水電費 $3,000」誤記為「借：薪資支出 $3,000、貸：現金 $3,000」，這項錯誤對試算表平衡的影響是？',
-        options: ['A. 借方多出 $3,000', 'B. 貸方多出 $3,000', 'C. 不影響試算表平衡', 'D. 借貸雙方各差 $6,000'],
-        ans: 2,
-        reason: '屬於「科目用錯，但借貸金額與方向都正確」，因此試算表仍然平衡，無法由試算表發現。'
+      deferral: {
+        title: 'Ch7・遞延項目切換（先實後虛 vs 先虛後實）',
+        desc: '預付／預收看入帳基礎：先實後虛調「已耗用／已實現」；先虛後實調「未耗用／未實現」。',
+        rows: [
+          { date: '先實後虛', account: '租金支出（已過期 2/12）', dr: '20,000', cr: '' },
+          { date: '', account: '預付租金', dr: '', cr: '20,000', isCr: true },
+          { date: '先虛後實', account: '預付租金（未過期 10/12）', dr: '100,000', cr: '' },
+          { date: '', account: '租金支出', dr: '', cr: '100,000', isCr: true }
+        ]
       },
-      {
-        id: 'q3',
-        chapter: 'Ch6 後半・錯誤更正',
-        q: '承上題，若已過帳才發現錯誤，正確的「更正分錄」應為？',
-        options: [
-          'A. 借：水電費 3,000 / 貸：薪資支出 3,000',
-          'B. 借：薪資支出 3,000 / 貸：水電費 3,000',
-          'C. 借：水電費 3,000 / 貸：現金 3,000',
-          'D. 不需作分錄，直接塗改'
-        ],
-        ans: 0,
-        reason: '誤借的「薪資支出」要從貸方沖銷，並補借正確的「水電費」。'
+      accrual: {
+        title: 'Ch7・應計項目（應計費用 vs 應計收益）',
+        desc: '交易已發生或已實現，但尚未收付現金，期末須補認列資產／負債與對應損益。',
+        rows: [
+          { date: '應計費用', account: '薪資支出', dr: '35,000', cr: '' },
+          { date: '', account: '應付薪資', dr: '', cr: '35,000', isCr: true },
+          { date: '應計收益', account: '應收利息', dr: '4,500', cr: '' },
+          { date: '', account: '利息收入', dr: '', cr: '4,500', isCr: true }
+        ]
       },
-      {
-        id: 'q4',
-        chapter: 'Ch6 後半・錯誤更正',
-        q: '某筆「借：進貨 $5,000」誤記在貸方，會導致試算表借貸方產生多少差額？',
-        options: ['A. 借方少 $5,000（差額 $5,000）', 'B. 借貸差額 $10,000（2 倍）', 'C. 試算表仍然平衡', 'D. 差額 $2,500'],
-        ans: 1,
-        reason: '方向記反會造成兩倍差額：$5,000 × 2 = $10,000（借方少 5,000、貸方多 5,000）。'
-      },
-      {
-        id: 'q5',
-        chapter: 'Ch6 後半・錯誤更正',
-        q: '下列哪一種情況最適合使用「劃線更正法」？',
-        options: ['A. 已結帳後發現金額錯誤', 'B. 過帳後發現借貸科目顛倒', 'C. 過帳前發現的輕微筆誤或數字書寫錯誤', 'D. 整筆分錄漏記'],
-        ans: 2,
-        reason: '劃線更正法適用於過帳前（或未結帳且不影響平衡之輕微筆誤），需用紅線雙劃並蓋章。'
-      },
-
-      // Ch7：應計與遞延項目 (5 題)
-      {
-        id: 'q6',
-        chapter: 'Ch7・遞延項目',
-        q: '11 月 1 日預付一年房租 $120,000，採「先實後虛法（借：預付租金）」入帳，12 月 31 日期末調整金額為？',
-        options: ['A. 借：租金支出 $20,000 / 貸：預付租金 $20,000', 'B. 借：租金支出 $100,000 / 貸：預付租金 $100,000', 'C. 借：預付租金 $100,000 / 貸：租金支出 $100,000', 'D. 不需調整'],
-        ans: 0,
-        reason: '先實後虛法期末調整「已過期（已耗用）」部分：11～12 月共 2 個月 = $120,000 × 2/12 = $20,000。'
-      },
-      {
-        id: 'q7',
-        chapter: 'Ch7・遞延項目',
-        q: '承上題條件，若當初採用「先虛後實法（借：租金支出 $120,000）」入帳，12 月 31 日期末調整分錄為？',
-        options: [
-          'A. 借：租金支出 $20,000 / 貸：預付租金 $20,000',
-          'B. 借：預付租金 $100,000 / 貸：租金支出 $100,000',
-          'C. 借：租金支出 $100,000 / 貸：預付租金 $100,000',
-          'D. 借：預付租金 $20,000 / 貸：租金支出 $20,000'
-        ],
-        ans: 1,
-        reason: '先虛後實法期末調整「未過期（未耗用）」部分：10 個月 = $100,000，將多記的費用拉回資產（預付租金）。'
-      },
-      {
-        id: 'q8',
-        chapter: 'Ch7・應計項目',
-        q: '期末結算時，發現本月尚有應付未付薪資 $35,000，應作何種調整分錄？',
-        options: [
-          'A. 借：薪資支出 $35,000 / 貸：現金 $35,000',
-          'B. 借：薪資支出 $35,000 / 貸：應付薪資 $35,000',
-          'C. 借：應付薪資 $35,000 / 貸：薪資支出 $35,000',
-          'D. 借：預付薪資 $35,000 / 貸：薪資支出 $35,000'
-        ],
-        ans: 1,
-        reason: '應計費用（已發生未支付）：借記費用增加、貸記流動負債（應付薪資）增加。'
-      },
-      {
-        id: 'q9',
-        chapter: 'Ch7・應計項目',
-        q: '期末定期存款已產生應收未收利息 $4,500，請問調整分錄的借方科目為？',
-        options: ['A. 利息收入', 'B. 應收利息', 'C. 預收利息', 'D. 銀行存款'],
-        ans: 1,
-        reason: '應計收益（已實現未收取）：借記「應收利息 $4,500」，貸記「利息收入 $4,500」。'
-      },
-      {
-        id: 'q10',
-        chapter: 'Ch7・遞延項目',
-        q: '預收租金採「先虛後實法」入帳，期末調整後若漏記未實現部分，對本期淨利的影響為何？',
-        options: ['A. 淨利高估', 'B. 淨利低估', 'C. 淨利無影響', 'D. 資產低估'],
-        ans: 0,
-        reason: '先虛後實法把全部預收款都記成收入，若漏調未實現部分，會導致收入多記、本期淨利高估。'
-      },
-
-      // Ch7：估計項目（折舊、呆帳、用品盤存）(5 題)
-      {
-        id: 'q11',
-        chapter: 'Ch7・折舊',
-        q: '機器設備成本 $500,000，估計殘值 $50,000，耐用年限 5 年，採「直線法」提列折舊，每年折舊費用為？',
-        options: ['A. $100,000', 'B. $90,000', 'C. $110,000', 'D. $450,000'],
-        ans: 1,
-        reason: '直線法公式：(成本 - 殘值) ÷ 耐用年限 = ($500,000 - $50,000) ÷ 5 = $90,000。'
-      },
-      {
-        id: 'q12',
-        chapter: 'Ch7・折舊',
-        q: '「累計折舊－機器設備」在資產負債表上屬於哪一類科目？',
-        options: ['A. 流動負債', 'B. 營業費用', 'C. 資產抵減科目', 'D. 權益調整項目'],
-        ans: 2,
-        reason: '累計折舊為固定資產的抵減（備抵）科目，列於資產項下減除，以表達帳面金額。'
-      },
-      {
-        id: 'q13',
-        chapter: 'Ch7・呆帳（預期信用減損）',
-        q: '期末應收帳款餘額 $200,000，按 2% 估計備抵損失。若調整前「備抵損失」為貸餘 $1,500，則本期應提列多少預期信用減損損失？',
-        options: ['A. $4,000', 'B. $2,500', 'C. $5,500', 'D. $1,500'],
-        ans: 1,
-        reason: '期末應有備抵損失 = $200,000 × 2% = $4,000；已有貸餘 $1,500，故本期補提 $4,000 - $1,500 = $2,500。'
-      },
-      {
-        id: 'q14',
-        chapter: 'Ch7・用品盤存',
-        q: '期初帳列「用品盤存」$8,000，期末實地盤點文具尚餘 $3,000 未用完，則期末調整分錄的借方與金額為？',
-        options: ['A. 借：文具用品 $3,000', 'B. 借：文具用品 $5,000', 'C. 借：用品盤存 $3,000', 'D. 借：用品盤存 $5,000'],
-        ans: 1,
-        reason: '採實帳戶法（帳列用品盤存），期末調整「已耗用」金額：$8,000 - $3,000 = $5,000，借：文具用品 $5,000 / 貸：用品盤存 $5,000。'
-      },
-      {
-        id: 'q15',
-        chapter: 'Ch7・呆帳（預期信用減損）',
-        q: '期末應收帳款 $100,000，按 3% 提列備抵損失。若調整前「備抵損失」為借餘 $500，本期應提列金額為？',
-        options: ['A. $2,500', 'B. $3,000', 'C. $3,500', 'D. $500'],
-        ans: 2,
-        reason: '應有貸餘 $3,000，原本卻是借餘 $500，因此必須補提 $3,000 + $500 = $3,500 才能調回貸餘 $3,000。'
+      estimate: {
+        title: 'Ch7・估計調整（折舊、預期信用減損、用品盤存）',
+        desc: '累計折舊與備抵損失皆為資產抵減科目；補提呆帳時注意調整前餘額是貸餘（減）還是借餘（加）。',
+        rows: [
+          { date: '折舊', account: '折舊費用', dr: '90,000', cr: '' },
+          { date: '', account: '累計折舊－機器設備', dr: '', cr: '90,000', isCr: true },
+          { date: '預期信用', account: '預期信用減損損失', dr: '7,000', cr: '' },
+          { date: '', account: '備抵損失－應收帳款', dr: '', cr: '7,000', isCr: true }
+        ]
       }
+    };
+
+    const QUESTIONS = [
+      { id: 'q1', chapter: 'Ch6 後半・錯誤更正', q: '試算表借方 $94,200、貸方 $94,020（差額 $180），最可能的原因是？', options: ['整筆漏記', '借方 $180 誤記為貸方', '數字倒置或位數移動（可被 9 整除）', '借貸同時多記 $180'], ans: 2, exp: '差額 $180 可被 9 整除，優先排查數字倒置或位數移動。', journal: [['更正前檢核', '借貸差額 180 ÷ 9 = 20', '', '']] },
+      { id: 'q2', chapter: 'Ch6 後半・錯誤更正', q: '現付交際費 $4,000 誤記為借：旅費 $4,000、貸：現金 $4,000，已過帳之更正分錄為？', options: ['借：交際費 4,000 / 貸：旅費 4,000', '借：旅費 4,000 / 貸：交際費 4,000', '借：交際費 4,000 / 貸：現金 4,000', '紅線雙劃旅費即可'], ans: 0, exp: '沖銷誤記的旅費（貸方），補記正確的交際費（借方）。', journal: [['更正', '交際費', '4,000', ''], ['', '旅費', '', '4,000']] },
+      { id: 'q3', chapter: 'Ch6 後半・錯誤更正', q: '科目用錯但借貸金額與方向正確，對試算表平衡的影響是？', options: ['借方多記', '貸方多記', '不影響平衡', '差額為 2 倍'], ans: 2, exp: '試算表只驗算借貸是否相等，無法抓出科目用錯。', journal: [['試算表', '借貸總額仍相等', '', '']] },
+      { id: 'q4', chapter: 'Ch6 後半・錯誤更正', q: '借：進貨 $5,000 誤記在貸方，會造成借貸差額多少？', options: ['5,000', '10,000', '2,500', '0'], ans: 1, exp: '方向顛倒產生 2 倍差額：$5,000 × 2 = $10,000。', journal: [['差額', '5,000 × 2 = 10,000', '', '']] },
+      { id: 'q5', chapter: 'Ch6 後半・錯誤更正', q: '下列何者最適合使用劃線更正法？', options: ['已結帳後發現金額錯誤', '過帳後科目顛倒', '過帳前輕微筆誤', '整筆漏記'], ans: 2, exp: '劃線更正法用於過帳前或未影響平衡之輕微筆誤。', journal: [['劃線法', '紅線雙劃＋經辦人蓋章', '', '']] },
+      { id: 'q6', chapter: 'Ch7・遞延項目', q: '11/1 預付一年房租 $120,000（先實後虛法），12/31 調整分錄為？', options: ['借：租金支出 20,000 / 貸：預付租金 20,000', '借：租金支出 100,000 / 貸：預付租金 100,000', '借：預付租金 100,000 / 貸：租金支出 100,000', '免調整'], ans: 0, exp: '先實後虛調已耗用 2 個月：$120,000 × 2/12 = $20,000。', journal: [['調整', '租金支出', '20,000', ''], ['', '預付租金', '', '20,000']] },
+      { id: 'q7', chapter: 'Ch7・遞延項目', q: '承上題若採「先虛後實法」入帳，12/31 調整分錄為？', options: ['借：租金支出 20,000 / 貸：預付租金 20,000', '借：預付租金 100,000 / 貸：租金支出 100,000', '借：租金支出 100,000 / 貸：預付租金 100,000', '借：預付租金 20,000 / 貸：租金支出 20,000'], ans: 1, exp: '先虛後實調未耗用 10 個月：$120,000 × 10/12 = $100,000。', journal: [['調整', '預付租金', '100,000', ''], ['', '租金支出', '', '100,000']] },
+      { id: 'q8', chapter: 'Ch7・應計項目', q: '期末應付未付薪資 $35,000，調整分錄為？', options: ['借：薪資支出 35,000 / 貸：現金 35,000', '借：薪資支出 35,000 / 貸：應付薪資 35,000', '借：應付薪資 35,000 / 貸：薪資支出 35,000', '借：預付薪資 35,000 / 貸：薪資支出 35,000'], ans: 1, exp: '應計費用：借費用、貸應付負債。', journal: [['調整', '薪資支出', '35,000', ''], ['', '應付薪資', '', '35,000']] },
+      { id: 'q9', chapter: 'Ch7・應計項目', q: '期末應收未收利息 $4,500，借方科目為？', options: ['利息收入', '應收利息', '預收利息', '銀行存款'], ans: 1, exp: '應計收益：借應收利息、貸利息收入。', journal: [['調整', '應收利息', '4,500', ''], ['', '利息收入', '', '4,500']] },
+      { id: 'q10', chapter: 'Ch7・遞延項目', q: '預收租金採先虛後實法，漏調未實現部分會使本期淨利？', options: ['高估', '低估', '無影響', '資產低估'], ans: 0, exp: '收入多認列未實現部分，導致淨利高估。', journal: [['影響', '淨利高估、負債低估', '', '']] },
+      { id: 'q11', chapter: 'Ch7・折舊', q: '機器成本 $500,000、殘值 $50,000、耐用 5 年，直線法年折舊為？', options: ['100,000', '90,000', '110,000', '450,000'], ans: 1, exp: '($500,000 - $50,000) ÷ 5 = $90,000。', journal: [['調整', '折舊費用', '90,000', ''], ['', '累計折舊－機器設備', '', '90,000']] },
+      { id: 'q12', chapter: 'Ch7・折舊', q: '「累計折舊－機器設備」屬於？', options: ['流動負債', '營業費用', '資產抵減科目', '權益'], ans: 2, exp: '累計折舊為資產抵減科目，用以表達帳面金額。', journal: [['財報', '帳面金額 = 成本 - 累計折舊', '', '']] },
+      { id: 'q13', chapter: 'Ch7・呆帳', q: '應收帳款 $200,000 按 2% 估計，調整前備抵損失貸餘 $1,500，應提列？', options: ['4,000', '2,500', '5,500', '1,500'], ans: 1, exp: '期末應有 $4,000 - 貸餘 $1,500 = $2,500。', journal: [['調整', '預期信用減損損失', '2,500', ''], ['', '備抵損失－應收帳款', '', '2,500']] },
+      { id: 'q14', chapter: 'Ch7・用品盤存', q: '期初用品盤存 $8,000，期末剩餘 $3,000（實帳戶法），借方調整為？', options: ['文具用品 3,000', '文具用品 5,000', '用品盤存 3,000', '用品盤存 5,000'], ans: 1, exp: '已耗用 $8,000 - $3,000 = $5,000。', journal: [['調整', '文具用品', '5,000', ''], ['', '用品盤存', '', '5,000']] },
+      { id: 'q15', chapter: 'Ch7・呆帳', q: '應收帳款 $300,000 按 2% 估計，調整前備抵損失借餘 $1,000，應提列？', options: ['5,000', '6,000', '7,000', '1,000'], ans: 2, exp: '期末應有貸餘 $6,000 + 借餘 $1,000 = $7,000。', journal: [['調整', '預期信用減損損失', '7,000', ''], ['', '備抵損失－應收帳款', '', '7,000']] }
     ];
 
-    function save() {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      updateUI();
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return { ...DEFAULT_STATE, ...raw, answers: raw.answers || {}, wrongLog: raw.wrongLog || {} };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
     }
 
-    function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${m}:${s}`;
+    function saveState() {
+      state.updatedAt = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncBadges();
+    }
+
+    function syncBadges() {
+      const answered = Object.keys(state.answers).length;
+      const unfixed = Object.values(state.wrongLog).filter(w => !w.fixed).length;
+      document.getElementById('checkBadge').textContent = `${answered}/15`;
+      document.getElementById('wrongBadge').textContent = String(unfixed);
+      const vBtn = document.getElementById('verifyBtn');
+      vBtn.disabled = !state.unlockedVerify;
+      document.getElementById('verifyBadge').textContent = state.unlockedVerify ? '已解鎖' : '🔒 80%';
+      document.getElementById('saveStatus').textContent = `自動存檔：已啟用（${state.updatedAt || '尚未異動'}）`;
+    }
+
+    function fmtSec(s) {
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
     }
 
     function toggleTimer() {
-      const btn = document.getElementById('timerBtn');
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
+      const btn = document.getElementById('timerToggleBtn');
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
         btn.textContent = '繼續';
-      } else {
-        btn.textContent = '暫停';
-        timerId = setInterval(() => {
-          if (timeLeft > 0) {
-            timeLeft--;
-            document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
-          } else {
-            clearInterval(timerId);
-            timerId = null;
-            btn.textContent = '時間到';
-            alert('倒數時間到！系統將提醒你送出第 2 關檢核。');
-          }
-        }, 1000);
+        return;
       }
+      btn.textContent = '暫停';
+      timerHandle = setInterval(() => {
+        if (remainSec > 0) {
+          remainSec--;
+          document.getElementById('timerText').textContent = fmtSec(remainSec);
+        } else {
+          clearInterval(timerHandle);
+          timerHandle = null;
+          btn.textContent = '已結束';
+          if (state.stage === 'check') submitExam(true);
+        }
+      }, 1000);
     }
 
     function resetTimer() {
-      clearInterval(timerId);
-      timerId = null;
-      timeLeft = EXAM_SECONDS;
-      document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
-      document.getElementById('timerBtn').textContent = '開始';
+      clearInterval(timerHandle);
+      timerHandle = null;
+      remainSec = EXAM_SEC;
+      document.getElementById('timerText').textContent = fmtSec(remainSec);
+      document.getElementById('timerToggleBtn').textContent = '開始';
     }
 
-    function updateUI() {
-      const passTarget = Math.ceil(questions.length * PASS_RATE);
-      document.getElementById('wrongBadge').textContent = state.wrong.length;
-      document.getElementById('checkBadge').textContent = state.bestScore ? `${state.bestScore}/${questions.length}` : '未作答';
+    function renderJournal(rows) {
+      return `
+        <table class="journal">
+          <thead><tr><th style="width:18%;">項目</th><th>會計科目 / 摘要</th><th class="amt" style="width:16%;">借方</th><th class="amt" style="width:16%;">貸方</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${Array.isArray(r) ? r[0] : r.date}</td>
+                <td class="${(Array.isArray(r) ? false : r.isCr) ? 'cr' : ''}">${Array.isArray(r) ? r[1] : r.account}</td>
+                <td class="amt">${Array.isArray(r) ? r[2] : r.dr}</td>
+                <td class="amt">${Array.isArray(r) ? r[3] : r.cr}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+    }
 
-      const verifyNav = document.getElementById('verifyNav');
-      const verifyBadge = document.getElementById('verifyBadge');
-      verifyNav.disabled = !state.unlockedVerify;
-      verifyBadge.textContent = state.unlockedVerify ? '✅ 已解鎖' : '🔒 80%';
-
-      document.getElementById('stats').textContent =
-        `最佳成績：${state.bestScore}/${questions.length}（需 ≥${passTarget} 解鎖）｜錯題：${state.wrong.length} 題`;
+    function switchStage(stage) {
+      if (stage === 'verify' && !state.unlockedVerify) return;
+      state.stage = stage;
+      saveState();
+      render();
     }
 
     function render() {
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.view === state.view);
-      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.stage === state.stage));
       const app = document.getElementById('app');
 
-      if (state.view === 'learn') {
+      if (state.stage === 'learn') {
+        const tpl = JOURNAL_TEMPLATES[state.compareTab] || JOURNAL_TEMPLATES.error;
         app.innerHTML = `
           <div class="card">
-            <span class="pill">第 1 關</span><h1>學習完成：Ch6 後半～Ch7 全重點速查</h1>
-            <p class="muted">先熟記下表與核心口訣，再點左側「2. 確認都會（15題）」挑戰 80%（≥12題）解鎖第 3 關。</p>
-            <table>
-              <tr><th style="width:28%;">單元</th><th>核心重點與必背公式</th></tr>
-              <tr><td><strong>Ch6 後半：錯誤更正</strong></td><td>
-                • 劃線更正法：過帳前／輕微筆誤（紅線雙劃蓋章）。<br>
-                • 更正分錄法：已過帳或科目/方向錯誤，先寫「正確 vs 錯誤」，再沖銷補記。<br>
-                • 差額查錯法：可被 <strong>2</strong> 整除 → 借貸記反；可被 <strong>9</strong> 整除 → 數字倒置或位數移動。
-              </td></tr>
-              <tr><td><strong>Ch7：應計項目</strong></td><td>
-                • 應計費用（已發生未付）：借 <code>○○費用</code> / 貸 <code>應付○○</code>。<br>
-                • 應計收益（已實現未收）：借 <code>應收○○</code> / 貸 <code>○○收入</code>。
-              </td></tr>
-              <tr><td><strong>Ch7：遞延項目</strong></td><td>
-                • <strong>先實後虛法</strong>（當初記預付/預收）：期末調<strong>已耗用／已實現</strong>。<br>
-                • <strong>先虛後實法</strong>（當初記費用/收入）：期末調<strong>未耗用／未實現</strong>。
-              </td></tr>
-              <tr><td><strong>Ch7：折舊、呆帳、用品盤存</strong></td><td>
-                • 直線法折舊 = <code>(成本 - 殘值) ÷ 耐用年限</code>；貸記「累計折舊」（資產抵減）。<br>
-                • 備抵損失補提 = <code>期末應有貸餘 - 調整前貸餘</code>（若調整前為借餘則用加的）。<br>
-                • 用品盤存（實帳戶法）：期末調整「已耗用」轉為文具用品費用。
-              </td></tr>
-            </table>
-            <div style="margin-top:16px;">
-              <button class="primary" onclick="switchView('check')">前往第 2 關：開始 15 題檢核 →</button>
-            </div>
-          </div>`;
-      } else if (state.view === 'check') {
-        app.innerHTML = `
-          <div class="card">
-            <span class="pill">第 2 關</span>
-            <span class="pill warn-pill">通關門檻：80%（≥ 12 / 15 題）</span>
-            <h1>確認都會：15 題實戰檢核</h1>
-            <p class="muted">作答完成後按最下方「送出檢核」，未達 12 題也可立即到左側第 4 關訂正錯題後再挑戰。</p>
-            ${questions.map((item, idx) => `
-              <div class="q-item">
-                <div><span class="q-tag">${item.chapter}</span><strong>${idx + 1}. ${item.q}</strong></div>
-                <div style="margin-top:6px;">
-                ${item.options.map((opt, oi) => `
-                  <label style="display:block;margin:5px 0;cursor:pointer;">
-                    <input type="radio" name="${item.id}" value="${oi}" ${state.lastAnswers[item.id] === oi ? 'checked' : ''}> ${opt}
-                  </label>
-                `).join('')}
-                </div>
+            <div class="topbar">
+              <div>
+                <span class="pill">第 1 關・學習完成</span>
+                <h1>互動對照表與標準借貸分錄</h1>
               </div>
-            `).join('')}
-            <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
-              <button class="primary" onclick="grade()">送出檢核並計分</button>
-              <button class="secondary" onclick="clearAnswers()">清空重填</button>
+              <button class="btn primary" onclick="switchStage('check')">前往第 2 關：確認都會 →</button>
             </div>
-            <div id="gradeResult" style="margin-top:16px;"></div>
+            <p class="muted">切換下方頁籤對照啟芳版 Ch6 後半～Ch7 核心分錄規則。</p>
+            <div class="tab-row">
+              ${Object.entries(JOURNAL_TEMPLATES).map(([k, v]) => `
+                <button class="tab-btn ${state.compareTab === k ? 'active' : ''}" onclick="setCompareTab('${k}')">${v.title.split('（')[0]}</button>
+              `).join('')}
+            </div>
+            <div class="card" style="background:#f8fafc;margin-bottom:0;">
+              <strong>${tpl.title}</strong>
+              <p class="muted" style="margin:6px 0 8px;">${tpl.desc}</p>
+              ${renderJournal(tpl.rows)}
+            </div>
           </div>`;
-      } else if (state.view === 'verify') {
+      } else if (state.stage === 'check') {
+        const score = calcScore();
         app.innerHTML = `
           <div class="card">
-            <span class="pill ok-pill">已解鎖 ✅</span>
-            <h1>第 3 關：實戰驗證（段考通關總檢視）</h1>
-            <p>恭喜你在第 2 關達到 <strong>80% 以上</strong>（最佳成績：${state.bestScore} / ${questions.length}）！</p>
-            <div class="entry">【段考考前 3 分鐘必背分錄檢查】
-1. 折舊：借 折舊費用 / 貸 累計折舊－○○
-2. 預期信用減損：借 預期信用減損損失 / 貸 備抵損失－應收帳款
-3. 用品盤存（實帳戶法）：借 文具用品 / 貸 用品盤存（已耗用金額）
-4. 更正分錄：先把錯的從反方向沖銷，再補記正確科目與金額</div>
-            <div style="margin-top:16px;">
-              <button class="primary" onclick="switchView('wrong')">查看錯題訂正本（${state.wrong.length} 題）</button>
+            <div class="topbar">
+              <div>
+                <span class="pill">第 2 關・確認都會</span>
+                <span class="pill warn">80% 解鎖（≥12/15）</span>
+                <h1>15 題檢核與模擬考</h1>
+              </div>
+              <div class="row">
+                <button class="btn primary" onclick="submitExam(false)">送出並計分</button>
+                <button class="btn" onclick="clearAnswers()">清空作答</button>
+              </div>
             </div>
+            <div class="muted">最佳成績：${state.bestScore}/15｜本次已選：${Object.keys(state.answers).length}/15</div>
+            ${state.examSubmitted ? `
+              <div class="notice ${score >= PASS_SCORE ? 'ok' : 'warn'}">
+                本次得分：<strong>${score} / 15</strong>（${Math.round(score / 15 * 100)}%）—
+                ${score >= PASS_SCORE ? '已達門檻，第 3 關「實戰驗證」已解鎖。' : '未達 80%，錯題已寫入第 4 關錯題訂正本。'}
+              </div>` : ''}
+            ${QUESTIONS.map((q, idx) => {
+              const chosen = state.answers[q.id];
+              const showExp = state.examSubmitted && chosen !== undefined;
+              return `
+                <div class="q-card">
+                  <div class="muted">${q.chapter}</div>
+                  <div style="font-weight:700;margin:4px 0 8px;">${idx + 1}. ${q.q}</div>
+                  ${q.options.map((opt, oi) => `
+                    <label class="opt">
+                      <input type="radio" name="${q.id}" ${chosen === oi ? 'checked' : ''} onchange="pickAnswer('${q.id}', ${oi})">
+                      <span>${String.fromCharCode(65 + oi)}. ${opt}</span>
+                    </label>
+                  `).join('')}
+                  ${showExp ? `
+                    <div class="notice ${chosen === q.ans ? 'ok' : 'err'}">
+                      ${chosen === q.ans ? '正確' : `錯誤（正解：${String.fromCharCode(65 + q.ans)}）`}：${q.exp}
+                    </div>
+                    ${renderJournal(q.journal)}
+                  ` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+      } else if (state.stage === 'verify') {
+        app.innerHTML = `
+          <div class="card">
+            <div class="topbar">
+              <div>
+                <span class="pill ok">第 3 關・實戰驗證</span>
+                <h1>段考通關總檢視</h1>
+              </div>
+              <button class="btn" onclick="switchStage('wrong')">前往第 4 關：錯題訂正</button>
+            </div>
+            <p>已通過 80% 門檻（最佳成績：<strong>${state.bestScore} / 15</strong>）。考前請再核對以下借貸方向與科目抵減：</p>
+            ${renderJournal([
+              ['折舊', '借：折舊費用 / 貸：累計折舊－○○', '—', '—'],
+              ['減損', '借：預期信用減損損失 / 貸：備抵損失－應收帳款', '—', '—'],
+              ['更正', '先反轉原錯分錄方向，再補記正確借貸科目', '—', '—']
+            ])}
           </div>`;
       } else {
-        const list = state.wrong.length
-          ? state.wrong.map((w, i) => `
-              <div class="q-item">
-                <div class="err">${i + 1}. [${w.chapter}] ${w.q}</div>
-                <div class="muted" style="margin:4px 0;">正確答案：<strong>${w.options[w.ans]}</strong></div>
-                <div class="muted">解析：${w.reason}</div>
-                <button class="secondary" onclick="resolveWrong('${w.id}')" style="margin-top:8px;">✓ 標記已訂正</button>
-              </div>`).join('')
-          : '<p class="ok">🎉 目前沒有待訂正錯題！繼續保持！</p>';
-        app.innerHTML = `<div class="card"><span class="pill">第 4 關</span><h1>錯題訂正本（自動存檔）</h1>${list}</div>`;
+        const items = Object.values(state.wrongLog).filter(w => {
+          if (state.wrongFilterChapter !== 'ALL' && w.chapter !== state.wrongFilterChapter) return false;
+          if (state.wrongFilterTag !== 'ALL' && w.reasonTag !== state.wrongFilterTag) return false;
+          if (state.wrongFilterStatus === 'UNFIXED' && w.fixed) return false;
+          if (state.wrongFilterStatus === 'FIXED' && !w.fixed) return false;
+          return true;
+        });
+
+        app.innerHTML = `
+          <div class="card">
+            <div class="topbar">
+              <div>
+                <span class="pill">第 4 關・錯題訂正</span>
+                <h1>錯題本篩選與訂正</h1>
+              </div>
+            </div>
+            <div class="row" style="margin-bottom:14px;">
+              <select onchange="state.wrongFilterChapter=this.value;saveState();render();">
+                <option value="ALL" ${state.wrongFilterChapter==='ALL'?'selected':''}>全部章節</option>
+                <option value="Ch6 後半・錯誤更正" ${state.wrongFilterChapter==='Ch6 後半・錯誤更正'?'selected':''}>Ch6 後半・錯誤更正</option>
+                <option value="Ch7・遞延項目" ${state.wrongFilterChapter==='Ch7・遞延項目'?'selected':''}>Ch7・遞延項目</option>
+                <option value="Ch7・應計項目" ${state.wrongFilterChapter==='Ch7・應計項目'?'selected':''}>Ch7・應計項目</option>
+                <option value="Ch7・折舊" ${state.wrongFilterChapter==='Ch7・折舊'?'selected':''}>Ch7・折舊</option>
+                <option value="Ch7・呆帳" ${state.wrongFilterChapter==='Ch7・呆帳'?'selected':''}>Ch7・呆帳</option>
+                <option value="Ch7・用品盤存" ${state.wrongFilterChapter==='Ch7・用品盤存'?'selected':''}>Ch7・用品盤存</option>
+              </select>
+              <select onchange="state.wrongFilterTag=this.value;saveState();render();">
+                <option value="ALL" ${state.wrongFilterTag==='ALL'?'selected':''}>全部錯因</option>
+                <option value="借貸顛倒" ${state.wrongFilterTag==='借貸顛倒'?'selected':''}>借貸顛倒</option>
+                <option value="科目背錯" ${state.wrongFilterTag==='科目背錯'?'selected':''}>科目背錯</option>
+                <option value="計算失誤" ${state.wrongFilterTag==='計算失誤'?'selected':''}>計算失誤</option>
+                <option value="觀念混淆" ${state.wrongFilterTag==='觀念混淆'?'selected':''}>觀念混淆</option>
+              </select>
+              <select onchange="state.wrongFilterStatus=this.value;saveState();render();">
+                <option value="UNFIXED" ${state.wrongFilterStatus==='UNFIXED'?'selected':''}>未訂正</option>
+                <option value="FIXED" ${state.wrongFilterStatus==='FIXED'?'selected':''}>已訂正</option>
+                <option value="ALL" ${state.wrongFilterStatus==='ALL'?'selected':''}>全部</option>
+              </select>
+            </div>
+            ${items.length ? items.map(w => {
+              const q = QUESTIONS.find(x => x.id === w.id);
+              if (!q) return '';
+              return `
+                <div class="q-card">
+                  <div class="muted">${q.chapter}｜錯 ${w.attempts} 次｜狀態：${w.fixed ? '已訂正' : '待訂正'}</div>
+                  <div style="font-weight:700;margin:4px 0;">${q.q}</div>
+                  <div class="notice ok">正解：${String.fromCharCode(65 + q.ans)}. ${q.options[q.ans]} — ${q.exp}</div>
+                  ${renderJournal(q.journal)}
+                  <div class="row" style="margin-top:10px;">
+                    <select onchange="setWrongTag('${q.id}', this.value)">
+                      ${['觀念混淆','借貸顛倒','科目背錯','計算失誤'].map(t => `<option ${w.reasonTag===t?'selected':''}>${t}</option>`).join('')}
+                    </select>
+                    <input type="text" placeholder="寫下訂正重點..." value="${w.note || ''}" onchange="setWrongNote('${q.id}', this.value)">
+                    <button class="btn sm primary" onclick="toggleFixed('${q.id}')">${w.fixed ? '改為待訂正' : '標記已訂正'}</button>
+                  </div>
+                </div>`;
+            }).join('') : '<p class="muted">目前篩選條件下沒有錯題。</p>'}
+          </div>`;
       }
     }
 
-    function switchView(v) {
-      if (v === 'verify' && !state.unlockedVerify) {
-        alert('請先在第 2 關答對 80%（≥12/15 題）以解鎖第 3 關！');
-        return;
-      }
-      state.view = v;
-      save();
-      render();
-    }
+    function setCompareTab(k) { state.compareTab = k; saveState(); render(); }
+    function pickAnswer(id, oi) { state.answers[id] = oi; saveState(); }
+    function clearAnswers() { state.answers = {}; state.examSubmitted = false; saveState(); render(); }
+    function calcScore() { return QUESTIONS.reduce((acc, q) => acc + (state.answers[q.id] === q.ans ? 1 : 0), 0); }
 
-    function clearAnswers() {
-      state.lastAnswers = {};
-      save();
-      render();
-    }
-
-    function grade() {
-      let score = 0;
-      const newWrong = [...state.wrong];
-      const passTarget = Math.ceil(questions.length * PASS_RATE);
-
-      const lines = questions.map((q, i) => {
-        const sel = document.querySelector(`input[name="${q.id}"]:checked`);
-        const val = sel ? Number(sel.value) : -1;
-        if (val !== -1) state.lastAnswers[q.id] = val;
-
-        if (val === q.ans) {
-          score++;
-          return `<div class="ok">第 ${i + 1} 題正確</div>`;
-        }
-        if (!newWrong.some(x => x.id === q.id)) newWrong.push(q);
-        return `<div class="err">第 ${i + 1} 題錯誤（正確：${q.options[q.ans]}）</div><div class="muted" style="margin-bottom:6px;">${q.reason}</div>`;
-      });
-
-      state.wrong = newWrong;
+    function submitExam(auto) {
+      const score = calcScore();
+      state.examSubmitted = true;
       if (score > state.bestScore) state.bestScore = score;
-      const passed = score >= passTarget;
-      if (passed) state.unlockedVerify = true;
-
-      save();
-
-      document.getElementById('gradeResult').innerHTML = `
-        <div style="padding:12px;border-radius:8px;background:${passed ? '#dcfce7' : '#fef3c7'};margin-bottom:12px;">
-          <strong>得分：${score} / ${questions.length}（${Math.round(score / questions.length * 100)}%）</strong><br>
-          ${passed
-            ? '🎉 恭喜通過 80% 門檻！左側「3. 實戰驗證」已解鎖！'
-            : `尚差 ${passTarget - score} 題達到 80%（${passTarget} 題）門檻，錯題已自動收進左側第 4 關。`}
-        </div>
-        ${lines.join('')}
-      `;
+      if (score >= PASS_SCORE) state.unlockedVerify = true;
+      QUESTIONS.forEach(q => {
+        if (state.answers[q.id] !== q.ans) {
+          const prev = state.wrongLog[q.id];
+          state.wrongLog[q.id] = {
+            id: q.id,
+            chapter: q.chapter,
+            reasonTag: prev?.reasonTag || '觀念混淆',
+            note: prev?.note || '',
+            fixed: false,
+            attempts: (prev?.attempts || 0) + 1
+          };
+        }
+      });
+      saveState();
+      render();
+      if (auto) alert(`時間到，已自動計分：${score}/15`);
     }
 
-    function resolveWrong(id) {
-      state.wrong = state.wrong.filter(x => x.id !== id);
-      save();
+    function setWrongTag(id, tag) { if (state.wrongLog[id]) { state.wrongLog[id].reasonTag = tag; saveState(); } }
+    function setWrongNote(id, note) { if (state.wrongLog[id]) { state.wrongLog[id].note = note; saveState(); } }
+    function toggleFixed(id) { if (state.wrongLog[id]) { state.wrongLog[id].fixed = !state.wrongLog[id].fixed; saveState(); render(); } }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'accounting-loop-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAll() {
+      if (!confirm('確定要清除本機所有作答與錯題紀錄？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = { ...DEFAULT_STATE };
+      resetTimer();
+      saveState();
       render();
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchView(btn.dataset.view));
+      btn.addEventListener('click', () => switchStage(btn.dataset.stage));
     });
 
-    updateUI();
+    syncBadges();
     render();
   </script>
 </body>
