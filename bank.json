@@ -1,30 +1,127 @@
 {
-  "chem": {
-    "name": "化學",
-    "scope": "龍騰文化 4-1（期末考）",
+  "acct": {
+    "title": "北士商高一會計學閉環系統",
+    "subtitle": "啟芳版 L6後面 ～ L7",
+    "scopeTag": "啟芳｜L6後面、L7",
     "passRate": 0.8,
-    "rows": [
-      ["4-1 核心", "先確認係數平衡與條件，再核對題幹問法"]
+    "tips": [
+      { "num": "差額 ÷ 2", "label": "借貸方向記反", "desc": "先查是否借貸寫反或漏過帳。", "tone": "tip-blue" },
+      { "num": "差額 ÷ 9", "label": "數字倒置 / 位數錯", "desc": "留意 9 的倍數差額與小數點移位。", "tone": "tip-amber" },
+      { "num": "先實後虛", "label": "期末調整分錄", "desc": "區分遞延與應計，確認折舊與呆帳備抵。", "tone": "tip-green" }
     ],
-    "questions": [
-      {
-        "id": "c4",
-        "ch": "4-1 化學計量",
-        "q": "新增題目範例",
-        "opts": ["選項A", "選項B", "選項C", "選項D"],
-        "ans": 0,
-        "exp": "解析內容"
-      }
-    ]
-  },
-  "cs": {
-    "name": "數概",
-    "scope": "期末考範圍",
-    "passRate": 0.8,
-    "rows": [["重點", "進位換算與邏輯閘"]],
+    "balanceErrors": [
+      "L6 後面錯誤更正：未區分劃線更正法與更正分錄時機",
+      "L7 遞延項目：先實後虛與先虛後實調整方向顛倒",
+      "L7 應計項目：漏記應付費用或應收收益",
+      "L7 折舊與呆帳：忽略資產抵減科目餘額正負"
+    ],
     "questions": []
   },
-  "geo": { "name": "地理", "scope": "期末考範圍", "passRate": 0.8, "rows": [], "questions": [] },
-  "chi": { "name": "國文", "scope": "期末考範圍", "passRate": 0.8, "rows": [], "questions": [] },
-  "math": { "name": "數學", "scope": "期末考範圍", "passRate": 0.8, "rows": [], "questions": [] }
+  "chem": {
+    "title": "化學閉環系統",
+    "subtitle": "龍騰文化 2-4、4-1、4-3、4-4",
+    "scopeTag": "龍騰｜2-4, 4-1, 4-3, 4-4",
+    "passRate": 0.8,
+    "tips": [
+      { "num": "2-4", "label": "章節重點 1", "desc": "先對齊課本定義與條件判斷。", "tone": "tip-blue" },
+      { "num": "4-1 / 4-3", "label": "反應與計量", "desc": "係數平衡、莫耳換算與限量試劑檢核。", "tone": "tip-amber" },
+      { "num": "4-4", "label": "延伸應用", "desc": "圈出題幹問生成量、剩餘量或條件限制。", "tone": "tip-green" }
+    ],
+    "balanceErrors": [
+      "未先平衡化學反應式就列比例",
+      "質量比直接當莫耳比計算",
+      "4-1、4-3、4-4 條件與例外混淆"
+    ],
+    "questions": []
+  },
+  "cs": {
+    "title": "數概閉環系統",
+    "subtitle": "旗立 3、8-2、10",
+    "scopeTag": "旗立｜3, 8-2, 10",
+    "passRate": 0.8,
+    "tips": [
+      { "num": "Ch 3", "label": "核心單元", "desc": "先確認表示法與運算規則。", "tone": "tip-blue" },
+      { "num": "8-2", "label": "重點小節", "desc": "注意步驟拆解與邊界條件。", "tone": "tip-amber" },
+      { "num": "Ch 10", "label": "綜合應用", "desc": "留意名詞定義與題幹陷阱。", "tone": "tip-green" }
+    ],
+    "balanceErrors": [
+      "進位／編碼規則記混",
+      "忽略題目指定位元數或條件"
+    ],
+    "questions": []
+  },
+  "geo": {
+    "title": "地理閉環系統",
+    "subtitle": "龍騰 L1 ～ L4",
+    "scopeTag": "龍騰｜L1～L4",
+    "passRate": 0.8,
+    "tips": [
+      { "num": "L1～L2", "label": "空間與基礎", "desc": "先抓位置、尺度與圖表線索。", "tone": "tip-blue" },
+      { "num": "L3～L4", "label": "系統與區域", "desc": "串聯成因、交互作用與特例。", "tone": "tip-green" }
+    ],
+    "balanceErrors": [
+      "漏看地圖圖例、單位或座標方向",
+      "把相關性當成單一因果"
+    ],
+    "questions": []
+  },
+  "chi": {
+    "title": "國文閉環系統",
+    "subtitle": "東大 課 L3、L6；閱讀文章 L5",
+    "scopeTag": "東大｜L3, L6, 閱L5",
+    "passRate": 0.8,
+    "tips": [
+      { "num": "L3 / L6", "label": "課文重點", "desc": "掌握主旨、段意轉折與重要詞彙。", "tone": "tip-amber" },
+      { "num": "閱 L5", "label": "閱讀理解", "desc": "先抓論點與證據，再比對選項語氣。", "tone": "tip-blue" }
+    ],
+    "balanceErrors": [
+      "望文生義、忽略上下文語境",
+      "選項過度推論或偷換條件"
+    ],
+    "questions": []
+  },
+  "math": {
+    "title": "數學閉環系統",
+    "subtitle": "龍騰 L3",
+    "scopeTag": "龍騰｜L3",
+    "passRate": 0.8,
+    "tips": [
+      { "num": "定義前提", "label": "先看限制條件", "desc": "代公式前先確認適用範圍與正負號。", "tone": "tip-blue" },
+      { "num": "計算驗算", "label": "逆代與量級", "desc": "算完做反向檢核，減少粗心失分。", "tone": "tip-green" }
+    ],
+    "balanceErrors": [
+      "忘記討論限制條件或分母／根號限制",
+      "移項或正負號計算失誤"
+    ],
+    "questions": []
+  },
+  "eng": {
+    "title": "英文閉環系統",
+    "subtitle": "龍騰 L5、L6、2000單｜Live 115年12月",
+    "scopeTag": "龍騰 L5-L6 + Live 115/12",
+    "passRate": 0.8,
+    "tips": [
+      { "num": "2000 單", "label": "詞性與搭配", "desc": "連同介系詞片語與同義／反義一起記。", "tone": "tip-blue" },
+      { "num": "L5 / L6", "label": "句型結構", "desc": "先拆主詞動詞，再看子句連接詞。", "tone": "tip-amber" },
+      { "num": "Live 12月", "label": "雜誌時事", "desc": "回顧文章主題句與高頻片語。", "tone": "tip-green" }
+    ],
+    "balanceErrors": [
+      "只背中文意思忽略詞性與搭配",
+      "克漏字未看前後句時態一致"
+    ],
+    "questions": []
+  },
+  "buss": {
+    "title": "商概閉環系統",
+    "subtitle": "旗立（待補章節範圍）",
+    "scopeTag": "旗立｜商概",
+    "passRate": 0.8,
+    "tips": [
+      { "num": "商業觀念", "label": "制度與功能", "desc": "釐清各制度目的、優缺點與適用對象。", "tone": "tip-blue" }
+    ],
+    "balanceErrors": [
+      "相近專有名詞混淆"
+    ],
+    "questions": []
+  }
 }
