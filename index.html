@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>北士商高一會計學閉環系統（多科考古題版）</title>
+  <title>段考閉環學習系統（8科完整版）</title>
   <style>
     :root {
       --bg: #f5f7fb;
@@ -30,12 +30,12 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       background: #fff;
       border-bottom: 1px solid var(--border);
     }
     .header-inner {
-      max-width: 1200px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 12px 20px;
       display: flex;
@@ -46,30 +46,34 @@
     }
     .brand-wrap { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 38px; height: 38px; border-radius: 10px;
+      width: 40px; height: 40px; border-radius: 12px;
       background: var(--primary-soft); color: var(--primary);
       display: grid; place-items: center; font-weight: 800; font-size: 18px;
     }
-    .brand-title { font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .brand-title { font-size: 17px; font-weight: 800; line-height: 1.25; }
     .brand-sub { font-size: 12px; color: var(--muted); }
     .progress-wrap { flex: 1; min-width: 200px; max-width: 360px; }
     .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
     .progress-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width .25s ease; }
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .timer-pill {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 999px;
-      padding: 5px 10px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+      padding: 5px 11px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
       display: flex; align-items: center; gap: 6px;
     }
     .btn {
       border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .btn:hover { background: #f8fafc; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.primary:hover:not(:disabled) { background: #4338ca; }
+    .btn.ok { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
     .btn.danger { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .btn.sm { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
     .sub-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 14px;
@@ -77,9 +81,12 @@
     .subj-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .subj-pill {
       border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+      padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .subj-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .dot-ok { width: 7px; height: 7px; border-radius: 999px; background: #22c55e; }
+    .subj-pill.active .dot-ok { background: #bbf7d0; }
     .scope-tag {
       background: var(--primary-soft); color: var(--primary);
       padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
@@ -105,9 +112,12 @@
       font-size: 12px; font-weight: 700; background: #ede9fe; color: #5b21b6; margin-right: 8px;
     }
     .badge-tag.rose { background: #ffe4e6; color: #be123c; }
+    .badge-tag.green { background: var(--ok-bg); color: var(--ok); }
     .card-title { display: inline; font-size: 18px; font-weight: 800; }
     .muted { color: var(--muted); font-size: 14px; margin: 8px 0 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .tip-box { border-radius: 14px; padding: 16px; border: 1px solid var(--border); }
     .tip-blue { background: #eff6ff; border-color: #bfdbfe; }
     .tip-amber { background: #fffbeb; border-color: #fde68a; }
@@ -116,7 +126,6 @@
     .tip-blue .tip-num { color: #1d4ed8; }
     .tip-amber .tip-num { color: #b45309; }
     .tip-green .tip-num { color: #047857; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .err-item {
       border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
       display: flex; align-items: flex-start; gap: 10px; background: #fff;
@@ -136,27 +145,50 @@
     .amt { text-align: right; white-space: nowrap; }
     .q-block { border-top: 1px solid var(--border); padding: 16px 0; }
     .q-block:first-child { border-top: 0; }
-    .opt { display: flex; gap: 8px; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+    .opt { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
     .opt:hover { background: #f8fafc; }
+    .opt input { margin-top: 3px; }
     .notice { padding: 12px 14px; border-radius: 10px; margin-top: 10px; font-size: 14px; }
     .notice.ok { background: var(--ok-bg); color: var(--ok); }
     .notice.warn { background: var(--warn-bg); color: var(--warn); }
     .notice.err { background: var(--err-bg); color: var(--err); }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip-btn.active { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
     select, input[type="text"], textarea {
       border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; font-size: 13px; background: #fff;
+      font-family: inherit;
     }
-    #examModal {
+    .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 99;
       background: rgba(15, 23, 42, .55); padding: 20px; overflow: auto;
     }
     .modal-box {
-      max-width: 880px; margin: 24px auto; background: #fff;
-      border-radius: 16px; padding: 22px; border: 1px solid var(--border);
+      max-width: 920px; margin: 20px auto; background: #fff;
+      border-radius: 18px; padding: 24px; border: 1px solid var(--border);
     }
+    .mini-stat {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #f8fafc;
+    }
+    .mini-stat strong { display: block; font-size: 18px; margin-top: 2px; }
+    .step-chip {
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .unsynced-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 999px;
+      background: #f59e0b; margin-left: 4px; vertical-align: middle;
+    }
+    .preview-item {
+      padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
+    }
+    .preview-item input[type="text"] { width: 100%; }
     @media (max-width: 860px) {
       .stepper { grid-template-columns: repeat(2, 1fr); }
-      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .grid-3, .grid-2, .grid-4 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -166,14 +198,14 @@
       <div class="brand-wrap">
         <div class="brand-icon">📘</div>
         <div>
-          <div class="brand-title" id="headerTitle">北士商高一會計學閉環系統</div>
-          <div class="brand-sub" id="headerSub">啟芳版 L6後面 ～ L7・多科閉環</div>
+          <div class="brand-title" id="headerTitle">段考閉環學習系統</div>
+          <div class="brand-sub" id="headerSub">多科段考閉環・本機自動存檔</div>
         </div>
       </div>
 
       <div class="progress-wrap">
         <div class="progress-meta">
-          <span>總體通關進度</span>
+          <span id="progressLabel">本科最高通關度</span>
           <span id="progressText">0%</span>
         </div>
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -182,14 +214,11 @@
       <div class="header-actions">
         <div class="timer-pill">
           <span id="timerText">25:00</span>
-          <button class="btn" style="padding:3px 8px;font-size:11px;" id="timerBtn" onclick="toggleTimer()">開始</button>
-          <button class="btn" style="padding:3px 8px;font-size:11px;" onclick="resetTimer()">重設</button>
+          <button class="btn sm" id="timerBtn" type="button" onclick="toggleTimer()">開始</button>
+          <button class="btn sm" type="button" onclick="resetTimer()">重設</button>
         </div>
-        <button class="btn primary" type="button" onclick="openExamImporter()">上傳考古題</button>
-        <button class="btn" type="button" onclick="downloadBankJson()">下載 bank.json</button>
-        <label class="btn" style="cursor:pointer;">匯入備份<input type="file" accept=".json" style="display:none" onchange="handleBackupImport(event)"></label>
-        <button class="btn" type="button" onclick="exportBackup()">匯出進度</button>
-        <button class="btn danger" type="button" onclick="resetSubj()">清本科</button>
+        <button class="btn primary" type="button" onclick="openExamModal()">匯入考古題</button>
+        <button class="btn" id="manageBtn" type="button" onclick="openManageModal()">備份／管理</button>
       </div>
     </div>
   </header>
@@ -197,51 +226,100 @@
   <div class="container">
     <div class="sub-bar">
       <div class="subj-pills" id="subjPills"></div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="scope-tag" id="scopeTag">啟芳｜L6後面、L7</span>
+      <div class="filters">
+        <span class="scope-tag" id="scopeTag">載入中</span>
         <span style="font-size:12px;color:var(--muted);" id="bankSource">內建題庫</span>
       </div>
     </div>
 
     <div class="stepper">
-      <button class="step-btn active" data-stage="learn">1. 學習完成</button>
-      <button class="step-btn" data-stage="check">2. 確認都會</button>
-      <button class="step-btn" data-stage="verify" id="verifyStep">3. 實戰驗證 🔒</button>
-      <button class="step-btn" data-stage="wrong" id="wrongStep">4. 錯題訂正 (0)</button>
+      <button class="step-btn active" type="button" data-stage="learn">1. 學習完成</button>
+      <button class="step-btn" type="button" data-stage="check">2. 確認都會</button>
+      <button class="step-btn" type="button" data-stage="verify" id="verifyStep">3. 實戰驗證 🔒</button>
+      <button class="step-btn" type="button" data-stage="wrong" id="wrongStep">4. 錯題訂正 (0)</button>
     </div>
 
     <main id="app"></main>
   </div>
 
-  <div id="examModal">
+  <!-- 三步考古題匯入精靈 -->
+  <div id="examModal" class="modal-backdrop" onclick="if(event.target===this)closeExamModal()">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-        <strong>考古題即時匯入與解析</strong>
-        <button class="btn" type="button" onclick="closeExamImporter()">關閉</button>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div>
+          <strong style="font-size:17px;">考古題匯入精靈（3 步完成）</strong>
+          <div class="muted" style="margin:3px 0 0;">支援 Word (.docx)、PDF（含掃描 OCR）、截圖、CSV/TSV、TXT、JSON；分錄或圖表題建議在下方微調後再套用。</div>
+        </div>
+        <button class="btn" type="button" onclick="closeExamModal()">關閉</button>
       </div>
+
       <div class="filters" style="margin-top:14px;">
+        <span class="step-chip">Step 1 選檔或貼上</span>
         <input id="examFileInput" type="file" accept=".json,.csv,.tsv,.txt,.md,.docx,.pdf,.png,.jpg,.jpeg,.webp" onchange="onExamFilePicked(event)">
         <select id="examTargetSubj"></select>
         <select id="examImportMode">
           <option value="merge">合併追加（保留舊題）</option>
           <option value="replace">覆蓋本科題庫</option>
         </select>
-        <button class="btn primary" type="button" onclick="applyImportedExam()">套用並更新系統</button>
+        <input id="examDefaultCh" type="text" placeholder="自訂章節名稱（如 115考古題）" style="width:190px;">
       </div>
-      <div id="examStatus" class="muted">支援 Word (.docx)、PDF、截圖 OCR、TXT、CSV、JSON；也可直接貼上文字後按「重新拆題」。</div>
-      <textarea id="examRawText" rows="6" style="width:100%;" placeholder="1. 題目文字&#10;A. 選項A&#10;B. 選項B&#10;C. 選項C&#10;D. 選項D&#10;答案：B&#10;解析：說明"></textarea>
-      <div class="filters" style="margin-top:8px;">
-        <button class="btn" type="button" onclick="reparseExamText()">重新拆題</button>
+
+      <div class="filters" style="margin-top:10px;">
+        <span class="step-chip">Step 2 拆題核對</span>
+        <button class="btn sm" type="button" onclick="reparseExamText()">重新拆題</button>
+        <button class="btn sm" type="button" onclick="toggleAllPending(true)">全選</button>
+        <button class="btn sm" type="button" onclick="toggleAllPending(false)">全不選</button>
+        <span id="examStatus" style="font-size:13px;color:var(--muted);">可上傳檔案，或直接貼上文字／AI 轉好的 JSON。</span>
       </div>
-      <div id="examPreview" style="margin-top:10px;max-height:300px;overflow:auto;border-top:1px solid var(--border);padding-top:8px;"></div>
+
+      <textarea id="examRawText" rows="5" style="width:100%;margin-top:10px;" placeholder="支援格式範例：&#10;1. (B) 題目文字...&#10;(A) 選項A (B) 選項B (C) 選項C (D) 選項D&#10;解析：說明文字&#10;&#10;或直接貼上 JSON / CSV 內容"></textarea>
+
+      <div id="examPreview" style="margin-top:12px;max-height:310px;overflow:auto;border-top:1px solid var(--border);padding-top:8px;"></div>
+
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px;">
+        <span class="step-chip">Step 3 寫入系統</span>
+        <button class="btn primary" type="button" onclick="applyImportedExam()">確認套用勾選題目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 備份、同步與防呆管理視窗 -->
+  <div id="manageModal" class="modal-backdrop" onclick="if(event.target===this)closeManageModal()">
+    <div class="modal-box" style="max-width:720px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:17px;">進度總覽、備份與 GitHub 同步</strong>
+        <button class="btn" type="button" onclick="closeManageModal()">關閉</button>
+      </div>
+      <div class="grid-4" style="margin-top:14px;" id="overviewStats"></div>
+      <div id="unsyncedNotice"></div>
+
+      <div class="card" style="margin-top:14px;padding:16px;">
+        <strong>同步題庫與進度備份</strong>
+        <p class="muted" style="margin:6px 0 10px;">本機匯入的新題會自動保存在此裝置；若要讓手機或無痕視窗也能看到，請按「下載 bank.json」覆蓋 GitHub 根目錄。</p>
+        <div class="filters">
+          <button class="btn primary" type="button" onclick="downloadBankJson()">下載 bank.json</button>
+          <button class="btn" type="button" onclick="exportBackup()">匯出作答進度</button>
+          <label class="btn" style="cursor:pointer;">還原作答進度<input type="file" accept=".json" style="display:none" onchange="handleBackupImport(event)"></label>
+          <button class="btn" id="clearLocalEditsBtn" type="button" onclick="clearLocalBankEdits()">捨棄本機題庫、重抓 GitHub</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px;border-color:#fecaca;background:#fffafa;margin-bottom:0;">
+        <strong style="color:var(--err);">危險操作：清除目前科目作答紀錄</strong>
+        <p class="muted" style="margin:6px 0 10px;">只會清除目前科目的作答、成績與錯題（不影響其他科，也不會刪除題庫）。</p>
+        <div class="filters">
+          <label style="font-size:13px;"><input type="checkbox" id="resetConfirmChk" onchange="document.getElementById('resetRealBtn').disabled=!this.checked"> 我確定要清除目前科目紀錄</label>
+          <button class="btn danger" id="resetRealBtn" type="button" disabled onclick="resetSubj()">清除本科紀錄</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const DB_KEY = 'shs_loop_v5_db';
-    const BANK_CACHE_KEY = 'shs_loop_v5_bank';
+    const DB_KEY = 'shs_loop_v7_db';
+    const LOCAL_BANK_KEY = 'shs_loop_v7_local_bank';
     const EXAM_SEC = 25 * 60;
     const SUBJ_ORDER = ['acct', 'chem', 'cs', 'geo', 'chi', 'math', 'eng', 'buss'];
     const SUBJ_NAMES = {
@@ -256,76 +334,220 @@
         scopeTag: '啟芳｜L6後面、L7',
         passRate: 0.8,
         tips: [
-          { num: '差額 ÷ 2', label: '借貸方向記反', desc: '差額可被 2 整除時，優先排查借貸方向顛倒。', tone: 'tip-blue' },
-          { num: '差額 ÷ 9', label: '數字倒置 / 位數錯', desc: '例：$73 寫成 $37（差 $36），或 $1,000 寫成 $100。', tone: 'tip-amber' },
+          { num: '差額 ÷ 2', label: '借貸方向記反', desc: '若差額可被 2 整除，可能是借方誤記貸方（如 $5,000 誤記差 $10,000）。', tone: 'tip-blue' },
+          { num: '差額 ÷ 9', label: '數字倒置 / 位數移錯', desc: '例：$73 寫成 $37（差 $36），或 $1,000 寫成 $100（差 $900）。', tone: 'tip-amber' },
           { num: '先實後虛', label: '期末調整分錄', desc: '先實後虛調已耗用／已實現；先虛後實調未耗用／未實現。', tone: 'tip-green' }
         ],
         balanceErrors: [
-          '整筆交易漏記或重記',
-          '科目用錯（借貸金額與方向正確）',
-          '借貸雙方同時記反',
+          '整筆交易漏記或重記（借貸同時沒記或記兩次）',
+          '科目用錯（例：現付水電費記成薪資支出，但借貸金額與方向正確）',
+          '借貸雙方同時記反（應借 A 貸 B，寫成借 B 貸 A）',
           '借貸金額同時多記或少記相同金額',
-          '兩筆錯誤金額剛好互相抵銷'
+          '兩筆錯誤金額剛好互相抵銷（仍平衡）'
         ],
         journals: [
           ['更正分錄', '交際費', '4,000', '', false],
           ['', '旅費', '', '4,000', true],
           ['折舊調整', '折舊費用', '90,000', '', false],
-          ['', '累計折舊－機器設備', '', '90,000', true]
+          ['', '累計折舊－機器設備', '', '90,000', true],
+          ['減損調整', '預期信用減損損失', '7,000', '', false],
+          ['', '備抵損失－應收帳款', '', '7,000', true]
         ],
         questions: [
-          { id: 'a1', ch: 'L6 後面・錯誤更正', q: '試算表借貸差額為 $450（可被 9 整除），最常見的原因是？', opts: ['整筆漏記', '數字倒置或位數移動', '科目用錯但金額正確', '借貸同時多記 $450'], ans: 1, exp: '差額可被 9 整除，常見於數字倒置或位數移動。' },
-          { id: 'a2', ch: 'L7・遞延項目', q: '11/1 預付一年房租 $120,000（先實後虛法），12/31 調整分錄借方為？', opts: ['租金支出 20,000', '預付租金 20,000', '租金支出 100,000', '預付租金 100,000'], ans: 0, exp: '先實後虛調已耗用 2 個月：120,000 × 2/12 = 20,000。' },
-          { id: 'a3', ch: 'L7・呆帳', q: '應收帳款 $300,000 按 2% 估計，調整前備抵損失借餘 $1,000，應提列？', opts: ['5,000', '6,000', '7,000', '1,000'], ans: 2, exp: '期末應有貸餘 $6,000 + 借餘 $1,000 = $7,000。' }
+          { id: 'a1', ch: 'L6 後面・錯誤更正', q: '試算表借貸差額為 $450（可被 9 整除），最常見的原因是？', opts: ['整筆漏記', '數字倒置或位數移動', '科目用錯但金額正確', '借貸同時多記 $450'], ans: 1, exp: '差額可被 9 整除，常見於數字倒置（如 73→37）或位數移動。' },
+          { id: 'a2', ch: 'L6 後面・錯誤更正', q: '現付水電費 $3,000 誤記為借：薪資支出 $3,000／貸：現金 $3,000，對試算表平衡的影響是？', opts: ['借方多 $3,000', '貸方多 $3,000', '不影響試算表平衡', '借貸各差 $6,000'], ans: 2, exp: '科目用錯但借貸金額與方向正確，試算表仍平衡。' },
+          { id: 'a3', ch: 'L6 後面・錯誤更正', q: '承上題，已過帳後正確的更正分錄為？', opts: ['借：水電費 3,000 / 貸：薪資支出 3,000', '借：薪資支出 3,000 / 貸：水電費 3,000', '借：水電費 3,000 / 貸：現金 3,000', '直接塗改'], ans: 0, exp: '沖銷誤記的薪資支出（貸方），補記正確的水電費（借方）。' },
+          { id: 'a4', ch: 'L6 後面・錯誤更正', q: '借：進貨 $5,000 誤記在貸方，會造成借貸差額多少？', opts: ['5,000', '10,000', '2,500', '0'], ans: 1, exp: '方向記反產生 2 倍差額：$5,000 × 2 = $10,000。' },
+          { id: 'a5', ch: 'L6 後面・錯誤更正', q: '下列何者最適合使用劃線更正法？', opts: ['已結帳後金額錯誤', '過帳後科目顛倒', '過帳前輕微筆誤', '整筆漏記'], ans: 2, exp: '劃線更正法適用於過帳前或未影響平衡的輕微筆誤。' },
+          { id: 'a6', ch: 'L7・遞延項目', q: '11/1 預付一年房租 $120,000（先實後虛法），12/31 調整分錄借方為？', opts: ['租金支出 20,000', '預付租金 20,000', '租金支出 100,000', '預付租金 100,000'], ans: 0, exp: '先實後虛調已耗用 2 個月：120,000 × 2/12 = 20,000。' },
+          { id: 'a7', ch: 'L7・遞延項目', q: '承上題若採「先虛後實法」入帳，12/31 調整分錄借方為？', opts: ['租金支出 20,000', '預付租金 100,000', '租金支出 100,000', '預付租金 20,000'], ans: 1, exp: '先虛後實調未耗用 10 個月：120,000 × 10/12 = 100,000。' },
+          { id: 'a8', ch: 'L7・應計項目', q: '期末應付未付薪資 $35,000，調整分錄為？', opts: ['借：薪資支出 35,000 / 貸：現金 35,000', '借：薪資支出 35,000 / 貸：應付薪資 35,000', '借：應付薪資 35,000 / 貸：薪資支出 35,000', '借：預付薪資 35,000 / 貸：薪資支出 35,000'], ans: 1, exp: '應計費用：借費用、貸應付負債。' },
+          { id: 'a9', ch: 'L7・折舊', q: '機器成本 $500,000、殘值 $50,000、耐用 5 年，直線法年折舊為？', opts: ['100,000', '90,000', '110,000', '450,000'], ans: 1, exp: '($500,000 − $50,000) ÷ 5 = $90,000。' },
+          { id: 'a10', ch: 'L7・呆帳', q: '應收帳款 $300,000 按 2% 估計，調整前備抵損失借餘 $1,000，應提列？', opts: ['5,000', '6,000', '7,000', '1,000'], ans: 2, exp: '期末應有貸餘 $6,000 + 借餘 $1,000 = $7,000。' }
         ]
       },
-      chem: { title: '化學閉環系統', subtitle: '龍騰文化 2-4、4-1、4-3、4-4', scopeTag: '龍騰｜2-4, 4-1, 4-3, 4-4', passRate: 0.8, tips: [{ num: '4-1 / 4-3', label: '係數與莫耳', desc: '先平衡反應式再換算莫耳比。', tone: 'tip-blue' }], balanceErrors: ['質量比直接當莫耳比'], journals: [], questions: [] },
-      cs: { title: '數概閉環系統', subtitle: '旗立 3、8-2、10', scopeTag: '旗立｜3, 8-2, 10', passRate: 0.8, tips: [{ num: 'Ch 3', label: '進位與補數', desc: '先確認位元數與正負號。', tone: 'tip-amber' }], balanceErrors: ['忽略位元數限制'], journals: [], questions: [] },
-      geo: { title: '地理閉環系統', subtitle: '龍騰 L1 ～ L4', scopeTag: '龍騰｜L1～L4', passRate: 0.8, tips: [{ num: '圖表判讀', label: '單位與圖例', desc: '先看座標與尺度再推因果。', tone: 'tip-green' }], balanceErrors: ['漏看圖例或基準點'], journals: [], questions: [] },
-      chi: { title: '國文閉環系統', subtitle: '東大 課 L3、L6；閱讀文章 L5', scopeTag: '東大｜L3, L6, 閱L5', passRate: 0.8, tips: [{ num: '語境檢核', label: '主旨與轉折', desc: '依上下文確認指涉與語氣。', tone: 'tip-blue' }], balanceErrors: ['望文生義或過度推論'], journals: [], questions: [] },
-      math: { title: '數學閉環系統', subtitle: '龍騰 L3', scopeTag: '龍騰｜L3', passRate: 0.8, tips: [{ num: '定義前提', label: '先看限制條件', desc: '代公式前確認範圍與正負號。', tone: 'tip-amber' }], balanceErrors: ['忘記變號或分母限制'], journals: [], questions: [] },
-      eng: { title: '英文閉環系統', subtitle: '龍騰 L5、L6、2000單｜Live 115年12月', scopeTag: '龍騰 L5-L6 + Live 115/12', passRate: 0.8, tips: [{ num: '2000 單', label: '詞性與搭配', desc: '連同介系詞片語與時態一起記。', tone: 'tip-green' }], balanceErrors: ['忽略時態一致與搭配'], journals: [], questions: [] },
-      buss: { title: '商概閉環系統', subtitle: '旗立 4-3 ～ 5-2', scopeTag: '旗立｜4-3～5-2', passRate: 0.8, tips: [{ num: '4-3～5-2', label: '制度與比較', desc: '對照目的、優缺點與適用對象。', tone: 'tip-blue' }], balanceErrors: ['相近專有名詞張冠李戴'], journals: [], questions: [] }
+      chem: {
+        title: '化學閉環系統', subtitle: '龍騰文化 2-4、4-1、4-3、4-4', scopeTag: '龍騰｜2-4, 4-1, 4-3, 4-4', passRate: 0.8,
+        tips: [
+          { num: '平衡優先', label: '係數守恆', desc: '先確認原子數目與電荷守恆，再看題目單位。', tone: 'tip-blue' },
+          { num: '莫耳橋樑', label: '質量 → 莫耳', desc: '係數比是莫耳數比，不能直接當質量比。', tone: 'tip-amber' },
+          { num: '審題圈詞', label: '生成 vs 剩餘', desc: '區分問的是「生成物」還是「過量剩餘」。', tone: 'tip-green' }
+        ],
+        balanceErrors: ['未先平衡化學反應式就列比例', '質量比直接當莫耳比計算', '未確認限量試劑', '漏看題幹單位倍率', '4-1、4-3、4-4 條件與例外混淆'],
+        journals: [],
+        questions: [
+          { id: 'c1', ch: '2-4 / 4-1', q: '解化學計量題時，第一步最應先確認？', opts: ['反應式是否平衡與條件', '選項字數長短', '直接代數字', '忽略單位'], ans: 0, exp: '先確認係數平衡與單位，才能正確換算。' },
+          { id: 'c2', ch: '4-1 化學計量', q: '質量比直接當作莫耳數比計算最容易犯什麼錯？', opts: ['忽略莫耳質量差異', '寫出太多步驟', '計算機按太快', '不會有錯'], ans: 0, exp: '係數比對應的是莫耳數比，需先換算成莫耳。' },
+          { id: 'c3', ch: '2-4', q: '化學反應前後，下列何者必定守恆？', opts: ['分子數', '原子種類與數目', '氣體體積', '顏色'], ans: 1, exp: '化學反應遵守質量守恆與原子守恆。' },
+          { id: 'c4', ch: '4-3 限量試劑', q: '比較「生成物量」與「剩餘反應物量」時，最常失分的原因是？', opts: ['看錯題幹問法', '算式太整齊', '多寫單位', '題目無解'], ans: 0, exp: '考前務必圈出題幹問的是「生成」還是「剩餘」。' },
+          { id: 'c5', ch: '4-4 應用', q: '判斷反應條件或能量變化時，應優先核對？', opts: ['題目給定的狀態符號與溫度壓力條件', '選項排列順序', '字母大小寫', '頁碼'], ans: 0, exp: '物質狀態與條件會影響反應方向與數值判讀。' }
+        ]
+      },
+      cs: {
+        title: '數概閉環系統', subtitle: '旗立 3、8-2、10', scopeTag: '旗立｜3, 8-2, 10', passRate: 0.8,
+        tips: [
+          { num: 'Ch 3', label: '進位與編碼', desc: '先確認基底、位元數與正負號表示法。', tone: 'tip-blue' },
+          { num: '8-2', label: '流程與邏輯', desc: '逐行追蹤變數狀態與條件分支。', tone: 'tip-amber' },
+          { num: 'Ch 10', label: '綜合應用', desc: '釐清專有名詞定義與適用情境。', tone: 'tip-green' }
+        ],
+        balanceErrors: ['進位／編碼規則記混', '忽略題目指定位元數或正負號表示法', '跳過條件判斷直接看結尾'],
+        journals: [],
+        questions: [
+          { id: 'cs1', ch: '旗立 3', q: '處理進位或編碼相關題目時，首要確認的是？', opts: ['基底與位元數限制', '螢幕解析度', '字型大小', '檔案副檔名'], ans: 0, exp: '基底與位元數決定表示範圍與溢位條件。' },
+          { id: 'cs2', ch: '旗立 3', q: '二補數表示法中，最常見的失分點是？', opts: ['忘記最高位為正負號位', '數字寫太整齊', '從右往左算', '檢查溢位'], ans: 0, exp: '最高位元用來判別正負號，並決定表示範圍。' },
+          { id: 'cs3', ch: '旗立 8-2', q: '閱讀流程或邏輯題目時，最容易出錯的是？', opts: ['逐行追蹤變數狀態', '跳過條件判斷直接看結尾', '畫簡圖輔助', '核對終止條件'], ans: 1, exp: '漏看條件判斷或迴圈終止條件會導致結果偏移。' },
+          { id: 'cs4', ch: '旗立 10', q: '面對名詞辨析題，最穩的排除法是？', opts: ['抓核心功能與適用情境差異', '選沒看過的詞', '全選 B', '只看英文字母數量'], ans: 0, exp: '以功能定位與適用情境比對，較不易被干擾項誤導。' },
+          { id: 'cs5', ch: '旗立 10', q: '檢查題幹敘述是否正確時，應特別留意？', opts: ['「必定」「皆」「僅」等絕對字眼', '標點符號顏色', '行距', '字體'], ans: 0, exp: '絕對字眼常伴隨反例，是常見陷阱。' }
+        ]
+      },
+      geo: {
+        title: '地理閉環系統', subtitle: '龍騰 L1 ～ L4', scopeTag: '龍騰｜L1～L4', passRate: 0.8,
+        tips: [
+          { num: 'L1～L2', label: '空間與基礎', desc: '先抓位置、尺度與圖表線索。', tone: 'tip-blue' },
+          { num: 'L3～L4', label: '系統與區域', desc: '串聯成因、交互作用與特例。', tone: 'tip-green' },
+          { num: '圖表判讀', label: '單位與圖例', desc: '先看座標、圖例與極值再下結論。', tone: 'tip-amber' }
+        ],
+        balanceErrors: ['漏看地圖圖例、單位或座標方向', '把相關性當成單一因果', '忽略區域尺度差異'],
+        journals: [],
+        questions: [
+          { id: 'g1', ch: '龍騰 L1～L2', q: '判讀地理統計圖表時，第一步最應該看的是？', opts: ['圖名、座標軸單位與圖例', '顏色最鮮豔的區塊', '直接看 D 選項', '忽略最大值'], ans: 0, exp: '先確認尺度與單位，才不會誤判增減幅度。' },
+          { id: 'g2', ch: '龍騰 L1～L2', q: '判斷兩地氣候差異時，應優先確認？', opts: ['緯度、海陸位置、地形與洋流', '地名字數', '郵遞區號', '字體大小'], ans: 0, exp: '這四者是決定氣溫與降水的核心自然因子。' },
+          { id: 'g3', ch: '龍騰 L3～L4', q: '分析區域現象成因時，較嚴謹的做法是？', opts: ['考量自然與人文因素交互作用', '只用單一刻板印象解釋', '忽略地理位置', '套用無關口訣'], ans: 0, exp: '地理現象多為多重因子交織，需對照題幹線索。' },
+          { id: 'g4', ch: '龍騰 L3～L4', q: '比較兩個地點的差異時，最容易忽略的是？', opts: ['空間尺度與基準點是否一致', '頁碼順序', '選項排列', '題號大小'], ans: 0, exp: '基準點或尺度不同，比較結論會失真。' },
+          { id: 'g5', ch: '龍騰 L1～L4', q: '判讀等高線或分布圖時，線條愈密集通常代表？', opts: ['坡度愈陡或變化率愈大', '一定完全平坦', '無資料', '海拔為零'], ans: 0, exp: '密集代表單位距離內的數值變化幅度大。' }
+        ]
+      },
+      chi: {
+        title: '國文閉環系統', subtitle: '東大 課 L3、L6；閱讀文章 L5', scopeTag: '東大｜L3, L6, 閱L5', passRate: 0.8,
+        tips: [
+          { num: 'L3 / L6', label: '課文重點', desc: '掌握主旨、段意轉折與核心詞彙。', tone: 'tip-amber' },
+          { num: '閱 L5', label: '閱讀理解', desc: '先抓論點與證據，再比對選項語氣。', tone: 'tip-blue' },
+          { num: '語境檢核', label: '字義與代詞', desc: '回文脈確認指涉對象，避免望文生義。', tone: 'tip-green' }
+        ],
+        balanceErrors: ['望文生義、忽略上下文語境', '選項過度推論或偷換條件', '忽略轉折詞前後的態度變化'],
+        journals: [],
+        questions: [
+          { id: 'ch1', ch: '東大 L3、L6', q: '判斷文言或白話詞彙在句中的意義時，最可靠的是？', opts: ['只背單字表第一義', '結合前後文語境與詞性推敲', '看筆畫多寡', '排除常用字'], ans: 1, exp: '詞義須依語境與句法功能決定。' },
+          { id: 'ch2', ch: '東大 閱讀 L5', q: '作答閱讀測驗的「推論／主旨」題時，應優先？', opts: ['以文章明示或可合理推導者為準', '加入個人額外想像', '只挑語氣最強烈的選項', '略過轉折句'], ans: 0, exp: '選項必須有文本依據，過度延伸常是干擾項。' },
+          { id: 'ch3', ch: '東大 L3、L6', q: '遇到「然／而／雖／顧」等轉折詞時，應特別注意？', opts: ['前後語意重心與立場轉換', '標點符號顏色', '段落行數', '注音聲調'], ans: 0, exp: '轉折詞常標示作者真正強調的重點。' },
+          { id: 'ch4', ch: '東大 L3、L6', q: '判讀文言文省略主詞時，最有效的方法是？', opts: ['承前句動作主體與語氣推測', '一律填自己', '忽略前後句', '只看最後一個字'], ans: 0, exp: '連貫動作通常沿用前句主詞，直到明確更換。' },
+          { id: 'ch5', ch: '東大 閱讀 L5', q: '下列哪一種選項最常是閱讀題的干擾項？', opts: ['以偏概全或把局部細節說成全文主旨', '貼合文本脈絡', '保留原文條件限制', '中性客觀描述'], ans: 0, exp: '偷換範圍或以偏概全是最常見的錯誤選項。' }
+        ]
+      },
+      math: {
+        title: '數學閉環系統', subtitle: '龍騰 L3', scopeTag: '龍騰｜L3', passRate: 0.8,
+        tips: [
+          { num: '定義前提', label: '先看限制條件', desc: '代公式前先確認適用範圍、分母與正負號。', tone: 'tip-blue' },
+          { num: '結構拆解', label: '題型對應定理', desc: '先辨識已知條件與目標量，再選最短路徑。', tone: 'tip-amber' },
+          { num: '逆代驗算', label: '邊界與量級', desc: '算完用特例或反向代入檢查正負號。', tone: 'tip-green' }
+        ],
+        balanceErrors: ['忘記討論限制條件或定義域', '移項、去括號或正負號計算失誤', '看錯題幹問的是「解的個數」還是「總和」'],
+        journals: [],
+        questions: [
+          { id: 'm1', ch: '龍騰 L3', q: '套用公式或定理前，最該先確認的是？', opts: ['選項長度', '適用條件與變數限制範圍', '直接跳過化簡', '只看最後一個數字'], ans: 1, exp: '忽略前提條件最容易在邊界值或特例失分。' },
+          { id: 'm2', ch: '龍騰 L3', q: '算完答案後，哪種做法最能降低粗心扣分？', opts: ['直接跳下一題', '代回原式或檢查量級與正負號', '把所有數字改大', '只看過程不看題目'], ans: 1, exp: '反向代入與量級檢查能快速抓出移項或符號錯誤。' },
+          { id: 'm3', ch: '龍騰 L3', q: '遇到多步驟題目卡住時，較佳策略是？', opts: ['空白交卷', '先寫出已知條件與關聯式，再逐步消去', '亂猜最長選項', '重抄題目兩遍'], ans: 1, exp: '把已知與目標拆開列式，常能找出中間橋樑。' },
+          { id: 'm4', ch: '龍騰 L3', q: '解不等式或分式時，特別要注意什麼？', opts: ['同乘除負數要變號，且分母不得為零', '可以隨意約掉含未知數的因式', '忽略邊界等號', '只取正數解'], ans: 0, exp: '變號規則與分母限制是高頻扣分點。' },
+          { id: 'm5', ch: '龍騰 L3', q: '檢查多選或計算題時，常漏掉的動作是？', opts: ['回頭核對題幹到底問哪一個未知量', '多寫草稿', '字體放大', '重新畫框'], ans: 0, exp: '算對中間變數卻沒回答題問，是最可惜的失分。' }
+        ]
+      },
+      eng: {
+        title: '英文閉環系統', subtitle: '龍騰 L5、L6、2000單｜Live 115年12月', scopeTag: '龍騰 L5-L6 + Live 115/12', passRate: 0.8,
+        tips: [
+          { num: '2000 單', label: '詞性與搭配', desc: '連同介系詞片語與同義／反義一起記。', tone: 'tip-blue' },
+          { num: 'L5 / L6', label: '句型結構', desc: '先拆主詞動詞，再看子句連接詞與時態。', tone: 'tip-amber' },
+          { num: 'Live 12月', label: '雜誌時事', desc: '回顧文章主題句與高頻片語。', tone: 'tip-green' }
+        ],
+        balanceErrors: ['只背中文意思忽略詞性與搭配', '克漏字未看前後句時態一致', '關係代名詞與連接詞混用'],
+        journals: [],
+        questions: [
+          { id: 'e1', ch: '2000 單', q: '準備克漏字單字題時，除了中文意思還應確認？', opts: ['詞性與固定搭配介系詞', '單字長度', '母音個數', '字母排序'], ans: 0, exp: '常考空格所需的詞性與片語搭配。' },
+          { id: 'e2', ch: '龍騰 L5 / L6', q: '判斷動詞時態題時，最關鍵的線索是？', opts: ['時間副詞與前後句時態一致性', '主詞字母數', '句尾有沒有驚嘆號', '段落寬度'], ans: 0, exp: '先抓時間線與主從句時態呼應。' },
+          { id: 'e3', ch: '龍騰 L5 / L6', q: '遇到長難句看不懂時，建議先？', opts: ['圈出主要主詞與主要動詞，忽略修飾語', '從最後一個字倒讀', '只看形容詞', '跳過不看'], ans: 0, exp: '先抓骨架（S + V）就能釐清核心語意。' },
+          { id: 'e4', ch: 'Live 115年12月', q: '閱讀雜誌文章抓主旨時，通常最先看？', opts: ['標題、首段主題句與末段結論', '隨機挑一句', '只看頁碼', '數單字個數'], ans: 0, exp: '主題句與結論句最集中呈現文章核心。' },
+          { id: 'e5', ch: '2000 單 / 句型', q: '轉折連接詞（however / although）使用時要注意？', opts: ['詞性不同，不可在同一句重複疊加', '意思完全相反', '只能放句尾', '不需要逗號'], ans: 0, exp: 'although 引導副詞子句，however 是副詞，不可混用。' }
+        ]
+      },
+      buss: {
+        title: '商概閉環系統', subtitle: '旗立 4-3 ～ 5-2', scopeTag: '旗立｜4-3～5-2', passRate: 0.8,
+        tips: [
+          { num: '4-3', label: '核心單元', desc: '先掌握各制度／通路或機能的定義與運作流程。', tone: 'tip-blue' },
+          { num: '5-1～5-2', label: '延伸應用', desc: '對照優缺點、適用對象與跨章節專有名詞差異。', tone: 'tip-amber' },
+          { num: '題幹檢核', label: '排除干擾', desc: '注意「何者正確／何者錯誤」與條件限制字眼。', tone: 'tip-green' }
+        ],
+        balanceErrors: ['將 4-3 與 5-1、5-2 的相近專有名詞混淆', '把 A 制度的優缺點張冠李戴到 B 制度', '忽略題幹中的限制條件或例外情境', '只背課本標題，未對應到實務案例敘述'],
+        journals: [],
+        questions: [
+          { id: 'b1', ch: '旗立 4-3', q: '比較 4-3 相關制度或實務作法時，最應優先釐清的是？', opts: ['目的、功能與適用對象', '字數長短', '出現次數', '排版顏色'], ans: 0, exp: '先抓制度目的與功能定位，再比對選項差異最不容易被誤導。' },
+          { id: 'b2', ch: '旗立 4-3～5-1', q: '遇到跨小節比較題時，下列哪種做法最能避免失分？', opts: ['以互斥差異點做對照檢核', '全抄定義不分類', '只看第一個字', '跳過比較直接猜'], ans: 0, exp: '找出彼此的關鍵差異與限制條件，能快速排除干擾項。' },
+          { id: 'b3', ch: '旗立 5-1', q: '作答 5-1 案例敘述題時，較佳的解題順序是？', opts: ['先看題問關鍵字，再回案例找對應條件', '盲猜 C', '只看第一句', '忽略數據與條件'], ans: 0, exp: '帶著問題讀案例，能更快定位核心概念與判斷依據。' },
+          { id: 'b4', ch: '旗立 5-2', q: '下列哪種敘述最常是 5-2 選擇題的錯誤選項？', opts: ['把某一項的優點或限制張冠李戴到另一項', '忠實反映課本定義', '條件描述完整', '因果邏輯一致'], ans: 0, exp: '張冠李戴與混淆適用條件是商概高頻出題手法。' },
+          { id: 'b5', ch: '旗立 4-3～5-2', q: '考前複習 4-3 到 5-2 時，最建議的收斂方式是？', opts: ['整理易混名詞對照表並回刷錯題本', '只看目錄', '完全不訂正', '只背單一例句'], ans: 0, exp: '對照表搭配錯題訂正能最快補齊盲點。' }
+        ]
+      }
     };
 
-    function safeParse(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (_) {
-        return fallback;
-      }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function mergeBank(ext) {
+    function cleanId(id, fallback) {
+      const s = String(id || fallback || 'q').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return s || 'q';
+    }
+
+    function safeParse(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
+    }
+
+    let remoteBank = null;
+    let localEdits = safeParse(LOCAL_BANK_KEY, {}) || {};
+    let bank = {};
+
+    function mergeOne(base, over, allowEmptyQ) {
+      if (!over || typeof over !== 'object') return base;
+      const hasQ = Array.isArray(over.questions) && (allowEmptyQ || over.questions.length > 0);
+      return {
+        title: over.title || base.title,
+        subtitle: over.subtitle || base.subtitle,
+        scopeTag: over.scopeTag || over.scope || base.scopeTag,
+        passRate: typeof over.passRate === 'number' ? over.passRate : base.passRate,
+        tips: Array.isArray(over.tips) && over.tips.length ? over.tips : base.tips,
+        balanceErrors: Array.isArray(over.balanceErrors) && over.balanceErrors.length ? over.balanceErrors : base.balanceErrors,
+        journals: Array.isArray(over.journals) && over.journals.length ? over.journals : (base.journals || []),
+        questions: hasQ ? over.questions.map((q, i) => ({
+          id: cleanId(q.id, `q_${i}`),
+          ch: String(q.ch || ''),
+          q: String(q.q || ''),
+          opts: Array.isArray(q.opts) ? q.opts.map(String) : [],
+          ans: Number.isInteger(q.ans) ? q.ans : 0,
+          exp: String(q.exp || '')
+        })) : base.questions
+      };
+    }
+
+    function rebuildBank() {
       const out = {};
       SUBJ_ORDER.forEach(k => {
-        const base = DEFAULT_BANK[k] || {
+        let cur = DEFAULT_BANK[k] || {
           title: (SUBJ_NAMES[k] || k) + '閉環系統',
-          subtitle: '待補範圍',
-          scopeTag: SUBJ_NAMES[k] || k,
-          passRate: 0.8,
-          tips: [],
-          balanceErrors: [],
-          journals: [],
-          questions: []
+          subtitle: '待補範圍', scopeTag: SUBJ_NAMES[k] || k, passRate: 0.8,
+          tips: [], balanceErrors: [], journals: [], questions: []
         };
-        const item = (ext && typeof ext === 'object' && ext[k] && typeof ext[k] === 'object') ? ext[k] : {};
-        out[k] = {
-          title: item.title || base.title,
-          subtitle: item.subtitle || base.subtitle,
-          scopeTag: item.scopeTag || item.scope || base.scopeTag,
-          passRate: typeof item.passRate === 'number' ? item.passRate : base.passRate,
-          tips: Array.isArray(item.tips) && item.tips.length ? item.tips : base.tips,
-          balanceErrors: Array.isArray(item.balanceErrors) && item.balanceErrors.length ? item.balanceErrors : base.balanceErrors,
-          journals: Array.isArray(item.journals) && item.journals.length ? item.journals : (base.journals || []),
-          questions: Array.isArray(item.questions) ? item.questions : base.questions
-        };
+        if (remoteBank && remoteBank[k]) cur = mergeOne(cur, remoteBank[k], false);
+        if (localEdits && localEdits[k]) cur = mergeOne(cur, localEdits[k], true);
+        out[k] = cur;
       });
-      return out;
+      bank = out;
     }
 
-    let bank = mergeBank(safeParse(BANK_CACHE_KEY, null));
+    rebuildBank();
+
     let db = safeParse(DB_KEY, null);
     if (!db || typeof db !== 'object' || !SUBJ_ORDER.includes(db.current)) {
       db = { current: 'acct', stage: 'learn', subjects: {} };
@@ -335,22 +557,27 @@
     let remainSec = EXAM_SEC;
     let timerId = null;
     let pendingExamQuestions = [];
+    let checkFilter = 'ALL'; // ALL | UNANSWERED | WRONG
+    let wrongDrill = null;   // { ids: [], answers: {}, submitted: false, fixedNow: 0 }
+    let mockSession = null;  // { questions: [], answers: {}, submitted: false, score: 0 }
 
     function getSubjDB(id) {
       if (!db.subjects[id]) {
-        db.subjects[id] = { answers: {}, wrong: {}, best: 0, unlocked: false, submitted: false, filterCh: 'ALL', filterTag: 'ALL', filterStatus: 'UNFIXED' };
+        db.subjects[id] = {
+          answers: {}, wrong: {}, best: 0, mockBest: 0, unlocked: false, submitted: false,
+          filterCh: 'ALL', filterTag: 'ALL', filterStatus: 'UNFIXED'
+        };
       }
       return db.subjects[id];
     }
 
-    function saveDB() {
-      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {}
-    }
+    function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {} }
+    function saveLocalEdits() { try { localStorage.setItem(LOCAL_BANK_KEY, JSON.stringify(localEdits)); } catch (_) {} }
 
     function showFatal(err) {
       const app = document.getElementById('app');
       if (app) {
-        app.innerHTML = `<div class="card notice err"><strong>渲染發生例外：</strong>${String(err && err.message ? err.message : err)}<br><button class="btn" style="margin-top:8px;" onclick="localStorage.clear();location.reload();">清除快取並重載</button></div>`;
+        app.innerHTML = `<div class="card notice err"><strong>渲染發生例外：</strong>${esc(err && err.message ? err.message : err)}<br><button class="btn" style="margin-top:8px;" onclick="localStorage.removeItem('${DB_KEY}');localStorage.removeItem('${LOCAL_BANK_KEY}');location.reload();">清除快取並重載</button></div>`;
       }
     }
 
@@ -359,11 +586,11 @@
         const res = await fetch('./bank.json', { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
-        bank = mergeBank(data);
-        try { localStorage.setItem(BANK_CACHE_KEY, JSON.stringify(bank)); } catch (_) {}
-        const el = document.getElementById('bankSource');
-        if (el) el.textContent = '已同步 bank.json';
-        renderAll();
+        if (data && typeof data === 'object') {
+          remoteBank = data;
+          rebuildBank();
+          renderAll();
+        }
       } catch (_) {}
     }
 
@@ -373,17 +600,54 @@
       if (timerId) { clearInterval(timerId); timerId = null; btn.textContent = '開始'; return; }
       btn.textContent = '暫停';
       timerId = setInterval(() => {
-        if (remainSec > 0) { remainSec--; document.getElementById('timerText').textContent = fmt(remainSec); }
-        else { clearInterval(timerId); timerId = null; btn.textContent = '完成'; if (db.stage === 'check') gradeExam(true); }
+        if (remainSec > 0) {
+          remainSec--;
+          document.getElementById('timerText').textContent = fmt(remainSec);
+        } else {
+          clearInterval(timerId); timerId = null; btn.textContent = '完成';
+          if (db.stage === 'check') gradeCheck(true);
+          else if (db.stage === 'verify' && mockSession && !mockSession.submitted) gradeMock(true);
+        }
       }, 1000);
     }
-    function resetTimer() { clearInterval(timerId); timerId = null; remainSec = EXAM_SEC; document.getElementById('timerText').textContent = fmt(remainSec); document.getElementById('timerBtn').textContent = '開始'; }
+    function resetTimer() {
+      clearInterval(timerId); timerId = null; remainSec = EXAM_SEC;
+      document.getElementById('timerText').textContent = fmt(remainSec);
+      document.getElementById('timerBtn').textContent = '開始';
+    }
 
-    function switchSubj(id) { if (!SUBJ_ORDER.includes(id)) return; db.current = id; saveDB(); renderAll(); }
+    function switchSubj(id) {
+      if (!SUBJ_ORDER.includes(id)) return;
+      wrongDrill = null;
+      mockSession = null;
+      checkFilter = 'ALL';
+      db.current = id;
+      saveDB();
+      renderAll();
+    }
+
     function switchStage(st) {
       const sDB = getSubjDB(db.current);
       if (st === 'verify' && !sDB.unlocked) return;
-      db.stage = st; saveDB(); renderAll();
+      if (st !== 'check') wrongDrill = null;
+      db.stage = st;
+      saveDB();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateBankSourceLabel() {
+      const el = document.getElementById('bankSource');
+      const mBtn = document.getElementById('manageBtn');
+      const hasLocal = Object.keys(localEdits || {}).length > 0;
+      if (el) {
+        if (hasLocal) el.textContent = '含本機匯入題庫（記得同步）';
+        else if (remoteBank) el.textContent = '已同步 bank.json';
+        else el.textContent = '內建完整題庫';
+      }
+      if (mBtn) {
+        mBtn.innerHTML = hasLocal ? '備份／管理<span class="unsynced-dot" title="有未同步題庫"></span>' : '備份／管理';
+      }
     }
 
     function renderHeaderAndStepper() {
@@ -391,16 +655,18 @@
       const sDB = getSubjDB(db.current);
       const qs = s.questions || [];
       const pct = qs.length ? Math.min(100, Math.round((sDB.best / qs.length) * 100)) : 0;
+      const unlockedCount = SUBJ_ORDER.filter(id => getSubjDB(id).unlocked).length;
 
       document.getElementById('headerTitle').textContent = s.title;
-      document.getElementById('headerSub').textContent = s.subtitle;
+      document.getElementById('headerSub').textContent = `${s.subtitle}・已解鎖 ${unlockedCount}/${SUBJ_ORDER.length} 科`;
       document.getElementById('scopeTag').textContent = s.scopeTag;
       document.getElementById('progressText').textContent = `${pct}%`;
       document.getElementById('progressFill').style.width = `${pct}%`;
 
-      document.getElementById('subjPills').innerHTML = SUBJ_ORDER.map(id =>
-        `<button class="subj-pill ${db.current === id ? 'active' : ''}" onclick="switchSubj('${id}')">${SUBJ_NAMES[id]}</button>`
-      ).join('');
+      document.getElementById('subjPills').innerHTML = SUBJ_ORDER.map(id => {
+        const count = ((bank[id] && bank[id].questions) || []).length;
+        return `<button class="subj-pill ${db.current === id ? 'active' : ''}" type="button" onclick="switchSubj('${id}')">${count > 0 ? '<span class="dot-ok"></span>' : ''}${esc(SUBJ_NAMES[id])}</button>`;
+      }).join('');
 
       document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', b.dataset.stage === db.stage));
       const vBtn = document.getElementById('verifyStep');
@@ -409,22 +675,22 @@
 
       const unfixed = Object.values(sDB.wrong || {}).filter(w => !w.fixed).length;
       document.getElementById('wrongStep').textContent = `4. 錯題訂正 (${unfixed})`;
+      updateBankSourceLabel();
     }
 
     function renderMain() {
       const s = bank[db.current] || DEFAULT_BANK.acct;
       const sDB = getSubjDB(db.current);
-      const qs = s.questions || [];
-      const passNeed = Math.ceil(qs.length * (s.passRate || 0.8));
+      const allQs = s.questions || [];
       const app = document.getElementById('app');
 
       if (db.stage === 'learn') {
         const tips = (s.tips || []).length ? `
           <div class="card">
-            <span class="badge-tag">重點 1</span><h2 class="card-title">${SUBJ_NAMES[db.current]}核心判讀速查</h2>
-            <p class="muted">先對齊考題判讀規則，再進第 2 關檢核。</p>
+            <span class="badge-tag">重點 1</span><h2 class="card-title">${esc(SUBJ_NAMES[db.current])}核心判讀速查</h2>
+            <p class="muted">先對齊段考判讀規則，再進第 2 關檢核是否真的都會。</p>
             <div class="grid-3">
-              ${s.tips.map(t => `<div class="tip-box ${t.tone || 'tip-blue'}"><div class="tip-num">${t.num}</div><div style="font-weight:700;margin-bottom:4px;">${t.label}</div><div style="font-size:13px;color:#334155;">${t.desc}</div></div>`).join('')}
+              ${s.tips.map(t => `<div class="tip-box ${esc(t.tone || 'tip-blue')}"><div class="tip-num">${esc(t.num)}</div><div style="font-weight:700;margin-bottom:4px;">${esc(t.label)}</div><div style="font-size:13px;color:#334155;">${esc(t.desc)}</div></div>`).join('')}
             </div>
           </div>` : '';
 
@@ -432,7 +698,7 @@
           <div class="card">
             <span class="badge-tag rose">重點 2</span><h2 class="card-title">常見盲點與陷阱清單</h2>
             <div class="grid-2" style="margin-top:12px;">
-              ${s.balanceErrors.map((e, i) => `<div class="err-item"><div class="err-num">${i + 1}</div><div style="font-size:14px;">${e}</div></div>`).join('')}
+              ${s.balanceErrors.map((e, i) => `<div class="err-item"><div class="err-num">${i + 1}</div><div style="font-size:14px;">${esc(e)}</div></div>`).join('')}
             </div>
           </div>` : '';
 
@@ -441,101 +707,365 @@
             <span class="badge-tag">分錄排版</span><h2 class="card-title">標準借貸分錄對照</h2>
             <table class="journal">
               <thead><tr><th style="width:18%;">項目</th><th>會計科目</th><th class="amt" style="width:16%;">借方</th><th class="amt" style="width:16%;">貸方</th></tr></thead>
-              <tbody>${s.journals.map(r => `<tr><td>${r[0]}</td><td class="${r[4] ? 'cr' : ''}">${r[1]}</td><td class="amt">${r[2]}</td><td class="amt">${r[3]}</td></tr>`).join('')}</tbody>
+              <tbody>${s.journals.map(r => `<tr><td>${esc(r[0])}</td><td class="${r[4] ? 'cr' : ''}">${esc(r[1])}</td><td class="amt">${esc(r[2])}</td><td class="amt">${esc(r[3])}</td></tr>`).join('')}</tbody>
             </table>
           </div>` : '';
 
-        app.innerHTML = tips + errs + journal;
-      } else if (db.stage === 'check') {
-        if (!qs.length) {
-          app.innerHTML = `<div class="card"><h2>${SUBJ_NAMES[db.current]}</h2><p class="muted">此科尚無題目，可點上方「上傳考古題」或更新 <code>bank.json</code>。</p></div>`;
+        const nextBar = `
+          <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+            <div><strong>讀完本科重點了嗎？</strong><div class="muted" style="margin:3px 0 0;">本科目前共有 ${allQs.length} 題練習題，達 ${Math.round((s.passRate || 0.8) * 100)}% 即可解鎖第 3 關實戰驗證。</div></div>
+            <button class="btn primary" type="button" onclick="switchStage('check')">前往第 2 關：確認都會 →</button>
+          </div>`;
+
+        app.innerHTML = tips + errs + journal + nextBar;
+        return;
+      }
+
+      if (db.stage === 'check') {
+        const isDrill = !!wrongDrill;
+        const baseQs = isDrill
+          ? allQs.filter(q => wrongDrill.ids.includes(q.id))
+          : allQs;
+
+        if (!baseQs.length) {
+          app.innerHTML = `<div class="card"><h2>${esc(SUBJ_NAMES[db.current])}</h2><p class="muted">目前沒有題目可作答。</p><div class="filters"><button class="btn primary" type="button" onclick="openExamModal()">匯入考古題</button>${isDrill ? '<button class="btn" type="button" onclick="exitWrongDrill()">回全科題庫</button>' : ''}</div></div>`;
           return;
         }
-        const score = qs.reduce((acc, q) => acc + (sDB.answers[q.id] === q.ans ? 1 : 0), 0);
+
+        const ansMap = isDrill ? wrongDrill.answers : sDB.answers;
+        const isSubmitted = isDrill ? wrongDrill.submitted : sDB.submitted;
+        const answeredCount = baseQs.filter(q => ansMap[q.id] !== undefined).length;
+        const score = baseQs.reduce((acc, q) => acc + (ansMap[q.id] === q.ans ? 1 : 0), 0);
+        const passNeed = Math.ceil(baseQs.length * (s.passRate || 0.8));
+
+        let displayQs = baseQs;
+        if (!isDrill) {
+          if (checkFilter === 'UNANSWERED') displayQs = baseQs.filter(q => ansMap[q.id] === undefined);
+          else if (checkFilter === 'WRONG' && isSubmitted) displayQs = baseQs.filter(q => ansMap[q.id] !== q.ans);
+        }
+
         app.innerHTML = `
           <div class="card">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">
-              <div><span class="badge-tag">第 2 關</span><h2 class="card-title">確認都會（門檻 ${passNeed}/${qs.length}）</h2></div>
-              <div style="display:flex;gap:8px;align-items:center;">
-                <span class="muted" style="margin:0;">最佳：${sDB.best}/${qs.length}</span>
-                <button class="btn primary" onclick="gradeExam(false)">送出檢核</button>
-                <button class="btn" onclick="clearAnswers()">清空</button>
+              <div>
+                <span class="badge-tag ${isDrill ? 'rose' : ''}">${isDrill ? '錯題重練' : '第 2 關'}</span>
+                <h2 class="card-title">${isDrill ? `未訂正錯題小考（${baseQs.length} 題）` : `確認都會（門檻 ${passNeed}/${baseQs.length}）`}</h2>
+              </div>
+              <div class="filters">
+                ${isDrill ? '<button class="btn" type="button" onclick="exitWrongDrill()">回全科題庫</button>' : `<span class="muted" style="margin:0;">已答 ${answeredCount}/${baseQs.length}｜最佳 ${sDB.best}/${allQs.length}</span>`}
+                <button class="btn primary" type="button" onclick="gradeCheck(false)">送出檢核</button>
+                <button class="btn" type="button" onclick="clearCheckAnswers()">清空作答</button>
               </div>
             </div>
-            ${sDB.submitted ? `<div class="notice ${score >= passNeed ? 'ok' : 'warn'}">得分：<strong>${score}/${qs.length}</strong> — ${score >= passNeed ? '已解鎖第 3 關實戰驗證' : '錯題已自動收錄至第 4 關'}</div>` : ''}
-            ${qs.map((q, i) => `
-              <div class="q-block">
-                <div style="font-size:12px;color:var(--muted);">${q.ch || ''}</div>
-                <div style="font-weight:700;margin:4px 0 8px;">${i + 1}. ${q.q}</div>
-                ${(q.opts || []).map((o, oi) => `<label class="opt"><input type="radio" name="${q.id}" ${sDB.answers[q.id] === oi ? 'checked' : ''} onchange="pickAns('${q.id}',${oi})"><span>${String.fromCharCode(65 + oi)}. ${o}</span></label>`).join('')}
-                ${sDB.submitted && sDB.answers[q.id] !== undefined ? `<div class="notice ${sDB.answers[q.id] === q.ans ? 'ok' : 'err'}">${sDB.answers[q.id] === q.ans ? '正確' : `正解：${String.fromCharCode(65 + q.ans)}`} — ${q.exp || ''}</div>` : ''}
-              </div>`).join('')}
+
+            ${!isDrill ? `
+              <div class="filters" style="margin-top:12px;">
+                <button class="chip-btn ${checkFilter==='ALL'?'active':''}" type="button" onclick="setCheckFilter('ALL')">全部 (${baseQs.length})</button>
+                <button class="chip-btn ${checkFilter==='UNANSWERED'?'active':''}" type="button" onclick="setCheckFilter('UNANSWERED')">未作答 (${baseQs.length - answeredCount})</button>
+                ${isSubmitted ? `<button class="chip-btn ${checkFilter==='WRONG'?'active':''}" type="button" onclick="setCheckFilter('WRONG')">只看答錯 (${baseQs.length - score})</button>` : ''}
+              </div>` : ''}
+
+            ${isSubmitted ? `
+              <div class="notice ${score >= passNeed ? 'ok' : 'warn'}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+                <div>
+                  得分：<strong>${score}/${baseQs.length}</strong> —
+                  ${isDrill
+                    ? `本次重練已自動標記訂正 ${wrongDrill.fixedNow} 題。`
+                    : (score >= passNeed ? '恭喜達標！已解鎖第 3 關實戰驗證。' : '答錯題目已自動收入第 4 關錯題訂正本。')}
+                </div>
+                ${!isDrill && sDB.unlocked ? '<button class="btn ok sm" type="button" onclick="switchStage(\'verify\')">前往第 3 關實戰驗證 →</button>' : ''}
+                ${isDrill ? '<button class="btn sm" type="button" onclick="switchStage(\'wrong\')">回第 4 關錯題本</button>' : ''}
+              </div>` : ''}
+
+            ${displayQs.length ? displayQs.map(q => {
+              const qIdx = baseQs.indexOf(q) + 1;
+              return `
+                <div class="q-block">
+                  <div style="font-size:12px;color:var(--muted);">${esc(q.ch || SUBJ_NAMES[db.current])}</div>
+                  <div style="font-weight:700;margin:4px 0 8px;">${qIdx}. ${esc(q.q)}</div>
+                  ${(q.opts || []).map((o, oi) => `
+                    <label class="opt">
+                      <input type="radio" name="chk_${q.id}" ${ansMap[q.id] === oi ? 'checked' : ''} onchange="pickCheckAns('${q.id}',${oi})">
+                      <span>${String.fromCharCode(65 + oi)}. ${esc(o)}</span>
+                    </label>`).join('')}
+                  ${isSubmitted ? `
+                    <div class="notice ${ansMap[q.id] === q.ans ? 'ok' : 'err'}">
+                      ${ansMap[q.id] === q.ans ? '正確' : (ansMap[q.id] === undefined ? `未作答，正解：${String.fromCharCode(65 + q.ans)}` : `答錯，正解：${String.fromCharCode(65 + q.ans)}`)}
+                      ${q.exp ? ' — ' + esc(q.exp) : ''}
+                    </div>` : ''}
+                </div>`;
+            }).join('') : '<p class="muted" style="margin-top:14px;">這個篩選分類目前沒有題目。</p>'}
           </div>`;
-      } else if (db.stage === 'verify') {
-        app.innerHTML = `<div class="card"><span class="badge-tag">已解鎖</span><h2 class="card-title">第 3 關：實戰驗證</h2><p class="muted">最佳成績：<strong>${sDB.best}/${qs.length}</strong>。建議考前再刷一次第 4 關錯題訂正本。</p></div>`;
-      } else {
-        const chapters = [...new Set(qs.map(q => q.ch).filter(Boolean))];
-        const items = Object.values(sDB.wrong || {}).filter(w => {
-          if (sDB.filterCh !== 'ALL' && w.ch !== sDB.filterCh) return false;
-          if (sDB.filterTag !== 'ALL' && w.tag !== sDB.filterTag) return false;
-          if (sDB.filterStatus === 'UNFIXED' && w.fixed) return false;
-          if (sDB.filterStatus === 'FIXED' && !w.fixed) return false;
-          return true;
-        });
+        return;
+      }
+
+      if (db.stage === 'verify') {
+        if (!mockSession) {
+          const unfixedCount = Object.values(sDB.wrong || {}).filter(w => !w.fixed).length;
+          app.innerHTML = `
+            <div class="card">
+              <span class="badge-tag green">已解鎖</span><h2 class="card-title">第 3 關：限時實戰模擬考</h2>
+              <p class="muted">系統會將本科 ${allQs.length} 題的<strong>題目順序與選項順序全面打亂</strong>，避免背位置；交卷後答錯的題目會自動收入第 4 關錯題本。</p>
+              <div class="grid-3" style="margin:14px 0;">
+                <div class="mini-stat"><span class="muted" style="margin:0;">練習最佳</span><strong>${sDB.best} / ${allQs.length}</strong></div>
+                <div class="mini-stat"><span class="muted" style="margin:0;">實戰最高</span><strong>${sDB.mockBest || 0} / ${allQs.length}</strong></div>
+                <div class="mini-stat"><span class="muted" style="margin:0;">待訂正錯題</span><strong>${unfixedCount} 題</strong></div>
+              </div>
+              <div class="filters">
+                <button class="btn primary" type="button" ${allQs.length ? '' : 'disabled'} onclick="startMockExam()">開始隨機打亂實戰考（啟動 25 分鐘計時）</button>
+                ${unfixedCount ? `<button class="btn" type="button" onclick="startWrongDrill()">先做錯題重練 (${unfixedCount})</button>` : ''}
+              </div>
+            </div>`;
+          return;
+        }
+
+        const mQs = mockSession.questions;
+        const answered = mQs.filter(q => mockSession.answers[q.uid] !== undefined).length;
         app.innerHTML = `
           <div class="card">
-            <span class="badge-tag">第 4 關</span><h2 class="card-title">錯題訂正本</h2>
-            <div class="filters" style="margin-top:12px;">
-              <select onchange="setFilter('filterCh',this.value)"><option value="ALL">全部章節</option>${chapters.map(c => `<option ${sDB.filterCh===c?'selected':''}>${c}</option>`).join('')}</select>
-              <select onchange="setFilter('filterTag',this.value)"><option value="ALL">全部錯因</option>${['觀念混淆','借貸顛倒','科目背錯','計算失誤'].map(t => `<option ${sDB.filterTag===t?'selected':''}>${t}</option>`).join('')}</select>
-              <select onchange="setFilter('filterStatus',this.value)"><option value="UNFIXED" ${sDB.filterStatus==='UNFIXED'?'selected':''}>未訂正</option><option value="FIXED" ${sDB.filterStatus==='FIXED'?'selected':''}>已訂正</option><option value="ALL" ${sDB.filterStatus==='ALL'?'selected':''}>全部</option></select>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">
+              <div><span class="badge-tag green">實戰模擬中</span><h2 class="card-title">隨機題序＋選項重排（${answered}/${mQs.length}）</h2></div>
+              <div class="filters">
+                ${!mockSession.submitted ? '<button class="btn primary" type="button" onclick="gradeMock(false)">交卷計分</button>' : '<button class="btn primary" type="button" onclick="startMockExam()">再考一次（重新洗牌）</button>'}
+                <button class="btn" type="button" onclick="exitMockExam()">結束模擬</button>
+              </div>
             </div>
-            ${items.length ? items.map(w => `
+            ${mockSession.submitted ? `<div class="notice ${mockSession.score >= Math.ceil(mQs.length * 0.8) ? 'ok' : 'warn'}">實戰得分：<strong>${mockSession.score} / ${mQs.length}</strong>（${Math.round((mockSession.score / mQs.length) * 100)}%）${mockSession.score < mQs.length ? ' — 錯題已自動收錄至第 4 關' : ' — 滿分通關！'}</div>` : ''}
+            ${mQs.map((q, idx) => `
               <div class="q-block">
-                <div style="font-weight:700;">${w.q}</div>
-                <div class="notice ok">正解：${String.fromCharCode(65 + w.ans)} — ${w.exp || ''}</div>
-                <div class="filters" style="margin-top:8px;">
-                  <select onchange="setWrongMeta('${w.id}','tag',this.value)">${['觀念混淆','借貸顛倒','科目背錯','計算失誤'].map(t => `<option ${w.tag===t?'selected':''}>${t}</option>`).join('')}</select>
-                  <input type="text" placeholder="寫下訂正筆記..." value="${w.note || ''}" onchange="setWrongMeta('${w.id}','note',this.value)">
-                  <button class="btn primary" onclick="toggleFixed('${w.id}')">${w.fixed ? '改為未訂正' : '標記已訂正'}</button>
-                </div>
-              </div>`).join('') : '<p class="muted">目前篩選條件下沒有錯題。</p>'}
+                <div style="font-size:12px;color:var(--muted);">${esc(q.ch || SUBJ_NAMES[db.current])}</div>
+                <div style="font-weight:700;margin:4px 0 8px;">${idx + 1}. ${esc(q.q)}</div>
+                ${q.opts.map((o, oi) => `
+                  <label class="opt">
+                    <input type="radio" name="mock_${q.uid}" ${mockSession.answers[q.uid] === oi ? 'checked' : ''} ${mockSession.submitted ? 'disabled' : ''} onchange="pickMockAns('${q.uid}',${oi})">
+                    <span>${String.fromCharCode(65 + oi)}. ${esc(o)}</span>
+                  </label>`).join('')}
+                ${mockSession.submitted ? `
+                  <div class="notice ${mockSession.answers[q.uid] === q.ans ? 'ok' : 'err'}">
+                    ${mockSession.answers[q.uid] === q.ans ? '正確' : `正解：${String.fromCharCode(65 + q.ans)}`} ${q.exp ? '— ' + esc(q.exp) : ''}
+                  </div>` : ''}
+              </div>`).join('')}
           </div>`;
+        return;
       }
+
+      // Stage 4: wrong
+      const chapters = [...new Set(allQs.map(q => q.ch).filter(Boolean))];
+      const items = Object.values(sDB.wrong || {}).filter(w => {
+        if (sDB.filterCh !== 'ALL' && w.ch !== sDB.filterCh) return false;
+        if (sDB.filterTag !== 'ALL' && w.tag !== sDB.filterTag) return false;
+        if (sDB.filterStatus === 'UNFIXED' && w.fixed) return false;
+        if (sDB.filterStatus === 'FIXED' && !w.fixed) return false;
+        return true;
+      });
+      const unfixedCount = Object.values(sDB.wrong || {}).filter(w => !w.fixed).length;
+
+      app.innerHTML = `
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">
+            <div><span class="badge-tag">第 4 關</span><h2 class="card-title">錯題訂正本</h2></div>
+            <button class="btn primary" type="button" ${unfixedCount ? '' : 'disabled'} onclick="startWrongDrill()">一鍵錯題重練 (${unfixedCount})</button>
+          </div>
+          <div class="filters" style="margin-top:12px;">
+            <select onchange="setFilter('filterCh',this.value)"><option value="ALL">全部章節</option>${chapters.map(c => `<option value="${esc(c)}" ${sDB.filterCh===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+            <select onchange="setFilter('filterTag',this.value)"><option value="ALL">全部錯因</option>${['觀念混淆','借貸顛倒','科目背錯','計算失誤','粗心看錯題'].map(t => `<option value="${esc(t)}" ${sDB.filterTag===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+            <select onchange="setFilter('filterStatus',this.value)"><option value="UNFIXED" ${sDB.filterStatus==='UNFIXED'?'selected':''}>未訂正</option><option value="FIXED" ${sDB.filterStatus==='FIXED'?'selected':''}>已訂正</option><option value="ALL" ${sDB.filterStatus==='ALL'?'selected':''}>全部</option></select>
+          </div>
+          ${items.length ? items.map(w => `
+            <div class="q-block">
+              <div style="font-size:12px;color:var(--muted);">${esc(w.ch || SUBJ_NAMES[db.current])}</div>
+              <div style="font-weight:700;margin:4px 0;">${esc(w.q)}</div>
+              <div class="notice ok">正解：${String.fromCharCode(65 + (w.ans || 0))}${w.ansText ? '（' + esc(w.ansText) + '）' : ''}${w.exp ? ' — ' + esc(w.exp) : ''}</div>
+              <div class="filters" style="margin-top:8px;">
+                <select onchange="setWrongMeta('${w.id}','tag',this.value)">${['觀念混淆','借貸顛倒','科目背錯','計算失誤','粗心看錯題'].map(t => `<option value="${esc(t)}" ${w.tag===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+                <input type="text" placeholder="寫下自己的訂正筆記..." value="${esc(w.note || '')}" onchange="setWrongMeta('${w.id}','note',this.value)" style="flex:1;min-width:180px;">
+                <button class="btn ${w.fixed ? 'ok' : 'primary'}" type="button" onclick="toggleFixed('${w.id}')">${w.fixed ? '已訂正（點此還原）' : '標記已訂正'}</button>
+              </div>
+            </div>`).join('') : '<p class="muted" style="margin-top:14px;">目前篩選條件下沒有錯題。</p>'}
+        </div>`;
     }
 
-    function pickAns(qid, oi) { getSubjDB(db.current).answers[qid] = oi; saveDB(); }
-    function clearAnswers() { const sDB = getSubjDB(db.current); sDB.answers = {}; sDB.submitted = false; saveDB(); renderAll(); }
+    function setCheckFilter(f) { checkFilter = f; renderMain(); }
+
+    function startWrongDrill() {
+      const sDB = getSubjDB(db.current);
+      const ids = Object.values(sDB.wrong || {}).filter(w => !w.fixed).map(w => w.id);
+      if (!ids.length) return;
+      wrongDrill = { ids, answers: {}, submitted: false, fixedNow: 0 };
+      db.stage = 'check';
+      saveDB();
+      renderAll();
+    }
+
+    function exitWrongDrill() { wrongDrill = null; renderAll(); }
+
+    function pickCheckAns(qid, oi) {
+      if (wrongDrill) { wrongDrill.answers[qid] = oi; return; }
+      getSubjDB(db.current).answers[qid] = oi;
+      saveDB();
+      renderMain();
+    }
+
+    function clearCheckAnswers() {
+      if (wrongDrill) { wrongDrill.answers = {}; wrongDrill.submitted = false; wrongDrill.fixedNow = 0; renderAll(); return; }
+      const sDB = getSubjDB(db.current);
+      sDB.answers = {};
+      sDB.submitted = false;
+      checkFilter = 'ALL';
+      saveDB();
+      renderAll();
+    }
+
+    function logWrong(sDB, q) {
+      const prev = sDB.wrong[q.id];
+      sDB.wrong[q.id] = {
+        id: q.id, ch: q.ch || '', q: q.q, ans: q.ans,
+        ansText: (q.opts && q.opts[q.ans]) ? q.opts[q.ans] : '',
+        exp: q.exp || '',
+        tag: prev?.tag || '觀念混淆', note: prev?.note || '', fixed: false
+      };
+    }
+
+    function gradeCheck(auto) {
+      const s = bank[db.current] || DEFAULT_BANK.acct;
+      const sDB = getSubjDB(db.current);
+      const allQs = s.questions || [];
+      if (wrongDrill) {
+        const qs = allQs.filter(q => wrongDrill.ids.includes(q.id));
+        let score = 0, fixedNow = 0;
+        qs.forEach(q => {
+          if (wrongDrill.answers[q.id] === q.ans) {
+            score++;
+            if (sDB.wrong[q.id] && !sDB.wrong[q.id].fixed) { sDB.wrong[q.id].fixed = true; fixedNow++; }
+          } else {
+            logWrong(sDB, q);
+          }
+        });
+        wrongDrill.submitted = true;
+        wrongDrill.fixedNow = fixedNow;
+        saveDB();
+        renderAll();
+        if (auto) alert(`時間到，錯題重練得分：${score}/${qs.length}`);
+        return;
+      }
+
+      let score = 0;
+      allQs.forEach(q => {
+        if (sDB.answers[q.id] === q.ans) score++;
+        else logWrong(sDB, q);
+      });
+      sDB.submitted = true;
+      if (score > sDB.best) sDB.best = score;
+      if (allQs.length && score >= Math.ceil(allQs.length * (s.passRate || 0.8))) sDB.unlocked = true;
+      saveDB();
+      renderAll();
+      if (auto) alert(`時間到，自動計分：${score}/${allQs.length}`);
+    }
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startMockExam() {
+      const qs = (bank[db.current] && bank[db.current].questions) || [];
+      if (!qs.length) return;
+      const shuffled = shuffleArr(qs).map((q, idx) => {
+        const pairs = (q.opts || []).map((text, oi) => ({ text, isAns: oi === q.ans }));
+        const sp = shuffleArr(pairs);
+        return {
+          uid: `m_${idx}_${q.id}`,
+          origId: q.id,
+          ch: q.ch,
+          q: q.q,
+          opts: sp.map(x => x.text),
+          ans: Math.max(0, sp.findIndex(x => x.isAns)),
+          exp: q.exp
+        };
+      });
+      mockSession = { questions: shuffled, answers: {}, submitted: false, score: 0 };
+      resetTimer();
+      toggleTimer();
+      renderMain();
+    }
+
+    function pickMockAns(uid, oi) { if (mockSession && !mockSession.submitted) { mockSession.answers[uid] = oi; renderMain(); } }
+    function exitMockExam() { mockSession = null; resetTimer(); renderMain(); }
+
+    function gradeMock(auto) {
+      if (!mockSession || mockSession.submitted) return;
+      const s = bank[db.current] || DEFAULT_BANK.acct;
+      const sDB = getSubjDB(db.current);
+      const byId = new Map((s.questions || []).map(q => [q.id, q]));
+      let score = 0;
+      mockSession.questions.forEach(mq => {
+        if (mockSession.answers[mq.uid] === mq.ans) score++;
+        else {
+          const orig = byId.get(mq.origId);
+          if (orig) logWrong(sDB, orig);
+        }
+      });
+      mockSession.submitted = true;
+      mockSession.score = score;
+      if (score > (sDB.mockBest || 0)) sDB.mockBest = score;
+      if (timerId) toggleTimer();
+      saveDB();
+      renderAll();
+      if (auto) alert(`模擬考時間到！實戰得分：${score}/${mockSession.questions.length}`);
+    }
+
     function setFilter(k, v) { getSubjDB(db.current)[k] = v; saveDB(); renderMain(); }
     function setWrongMeta(id, k, v) { const w = getSubjDB(db.current).wrong[id]; if (w) { w[k] = v; saveDB(); } }
     function toggleFixed(id) { const w = getSubjDB(db.current).wrong[id]; if (w) { w.fixed = !w.fixed; saveDB(); renderAll(); } }
 
-    function gradeExam(auto) {
-      const s = bank[db.current] || DEFAULT_BANK.acct, sDB = getSubjDB(db.current), qs = s.questions || [];
-      let score = 0;
-      qs.forEach(q => {
-        if (sDB.answers[q.id] === q.ans) score++;
-        else {
-          const prev = sDB.wrong[q.id];
-          sDB.wrong[q.id] = { id: q.id, ch: q.ch || '', q: q.q, ans: q.ans, exp: q.exp, tag: prev?.tag || '觀念混淆', note: prev?.note || '', fixed: false };
-        }
-      });
-      sDB.submitted = true;
-      if (score > sDB.best) sDB.best = score;
-      if (score >= Math.ceil(qs.length * (s.passRate || 0.8))) sDB.unlocked = true;
-      saveDB(); renderAll();
-      if (auto) alert(`時間到，自動計分：${score}/${qs.length}`);
+    function openManageModal() {
+      const totalQ = SUBJ_ORDER.reduce((sum, id) => sum + ((bank[id] && bank[id].questions) || []).length, 0);
+      const unlocked = SUBJ_ORDER.filter(id => getSubjDB(id).unlocked).length;
+      const unfixed = SUBJ_ORDER.reduce((sum, id) => sum + Object.values(getSubjDB(id).wrong || {}).filter(w => !w.fixed).length, 0);
+      document.getElementById('overviewStats').innerHTML = `
+        <div class="mini-stat"><span class="muted" style="margin:0;">考科數</span><strong>${SUBJ_ORDER.length} 科</strong></div>
+        <div class="mini-stat"><span class="muted" style="margin:0;">總題數</span><strong>${totalQ} 題</strong></div>
+        <div class="mini-stat"><span class="muted" style="margin:0;">已解鎖</span><strong>${unlocked} 科</strong></div>
+        <div class="mini-stat"><span class="muted" style="margin:0;">未訂正</span><strong>${unfixed} 題</strong></div>`;
+
+      const localKeys = Object.keys(localEdits || {});
+      document.getElementById('unsyncedNotice').innerHTML = localKeys.length
+        ? `<div class="notice warn">目前有 <strong>${localKeys.map(k => esc(SUBJ_NAMES[k] || k)).join('、')}</strong> 的本機匯入題庫尚未同步至 GitHub；重整不會消失，如需跨裝置同步請下載 <code>bank.json</code> 覆蓋倉庫。</div>`
+        : '';
+      document.getElementById('clearLocalEditsBtn').disabled = !localKeys.length;
+      document.getElementById('resetConfirmChk').checked = false;
+      document.getElementById('resetRealBtn').disabled = true;
+      document.getElementById('manageModal').style.display = 'block';
+    }
+    function closeManageModal() { document.getElementById('manageModal').style.display = 'none'; }
+
+    function clearLocalBankEdits() {
+      if (!confirm('確定捨棄本機尚未同步的匯入題庫，恢復以 GitHub 的 bank.json 為準？')) return;
+      localEdits = {};
+      saveLocalEdits();
+      rebuildBank();
+      closeManageModal();
+      renderAll();
     }
 
     function resetSubj() {
-      if (!confirm('確定清除目前科目的作答與錯題？')) return;
-      delete db.subjects[db.current]; saveDB(); renderAll();
+      delete db.subjects[db.current];
+      wrongDrill = null;
+      mockSession = null;
+      saveDB();
+      closeManageModal();
+      renderAll();
     }
 
     function exportBackup() {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'backup', db }, null, 2)], { type: 'application/json' }));
-      a.download = 'study-loop-backup.json'; a.click();
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ type: 'backup', db }, null, 2)], { type: 'application/json' }));
+      a.href = url; a.download = 'study-loop-backup.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function handleBackupImport(e) {
@@ -544,71 +1074,71 @@
       r.onload = () => {
         try {
           const parsed = JSON.parse(r.result);
-          if (parsed && parsed.type === 'backup' && parsed.db) { db = parsed.db; saveDB(); renderAll(); alert('已還原進度備份。'); }
-          else alert('請選擇進度備份檔（或改用「上傳考古題」）。');
+          if (parsed && parsed.type === 'backup' && parsed.db) {
+            db = parsed.db; saveDB(); closeManageModal(); renderAll(); alert('已還原作答進度。');
+          } else {
+            alert('這不是進度備份檔（若要匯入題庫，請使用「匯入考古題」）。');
+          }
         } catch (_) { alert('JSON 格式錯誤。'); }
       };
-      r.readAsText(f);
-      e.target.value = '';
+      r.readAsText(f); e.target.value = '';
     }
 
-    function openExamImporter() {
+    function openExamModal() {
       const sel = document.getElementById('examTargetSubj');
-      sel.innerHTML = SUBJ_ORDER.map(id => `<option value="${id}" ${db.current === id ? 'selected' : ''}>${SUBJ_NAMES[id]}</option>`).join('');
+      sel.innerHTML = SUBJ_ORDER.map(id => `<option value="${id}" ${db.current === id ? 'selected' : ''}>${esc(SUBJ_NAMES[id])}</option>`).join('');
       document.getElementById('examModal').style.display = 'block';
     }
-    function closeExamImporter() { document.getElementById('examModal').style.display = 'none'; }
+    function closeExamModal() { document.getElementById('examModal').style.display = 'none'; }
     function setExamStatus(msg) { const el = document.getElementById('examStatus'); if (el) el.textContent = msg; }
 
     async function onExamFilePicked(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+      const file = e.target.files && e.target.files[0]; if (!file) return;
       const name = file.name.toLowerCase();
-      setExamStatus(`正在解析 ${file.name} ...`);
+      setExamStatus(`正在解析 ${file.name}...`);
       try {
         if (name.endsWith('.json')) {
           const data = JSON.parse(await file.text());
-          if (data && typeof data === 'object' && Object.keys(data).some(k => SUBJ_ORDER.includes(k))) {
-            bank = mergeBank({ ...bank, ...data });
-            try { localStorage.setItem(BANK_CACHE_KEY, JSON.stringify(bank)); } catch (_) {}
-            document.getElementById('bankSource').textContent = `已匯入：${file.name}`;
-            renderAll();
-            pendingExamQuestions = [];
-            renderExamPreview();
-            setExamStatus(`已直接合併整包題庫：${file.name}`);
-            return;
+          if (data && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).some(k => SUBJ_ORDER.includes(k))) {
+            Object.keys(data).forEach(k => { if (SUBJ_ORDER.includes(k)) localEdits[k] = data[k]; });
+            saveLocalEdits(); rebuildBank(); renderAll();
+            pendingExamQuestions = []; renderExamPreview();
+            setExamStatus(`已直接合併整包多科題庫：${file.name}`); return;
           }
-          if (Array.isArray(data.questions)) {
-            pendingExamQuestions = normalizeExamQuestions(data.questions, 'JSON匯入');
-            document.getElementById('examRawText').value = JSON.stringify(data.questions, null, 2);
-            renderExamPreview();
-            setExamStatus(`解析出 ${pendingExamQuestions.length} 題，請按「套用並更新系統」。`);
-            return;
-          }
+          const list = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+          pendingExamQuestions = normalizeExamQuestions(list, getDefaultCh());
+          document.getElementById('examRawText').value = JSON.stringify(list, null, 2);
+          renderExamPreview();
+          setExamStatus(`解析出 ${pendingExamQuestions.length} 題，請核對後按「確認套用」。`); return;
         }
-        if (name.endsWith('.docx') && window.mammoth) {
-          const buf = await file.arrayBuffer();
-          const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+
+        if (name.endsWith('.csv') || name.endsWith('.tsv')) {
+          const raw = await file.text();
+          document.getElementById('examRawText').value = raw;
+          pendingExamQuestions = parseCsvQuestions(raw, name.endsWith('.tsv') ? '\t' : ',');
+          renderExamPreview();
+          setExamStatus(`從表格解析出 ${pendingExamQuestions.length} 題，可微調後套用。`); return;
+        }
+
+        if (name.endsWith('.docx')) {
+          if (!window.mammoth) throw new Error('Word 解析元件未載入（請確認網路連線）');
+          const res = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
           document.getElementById('examRawText').value = res.value || '';
-          reparseExamText();
-          return;
+          reparseExamText(); return;
         }
+
         if (name.endsWith('.pdf')) {
-          const text = await extractPdfText(file);
-          if (text.trim().length > 30) {
-            document.getElementById('examRawText').value = text;
-            reparseExamText();
-            return;
-          }
-          setExamStatus('PDF 偏掃描圖檔，改用 OCR 辨識中...');
+          const text = await extractPdfTextOrOcr(file);
+          document.getElementById('examRawText').value = text;
+          reparseExamText(); return;
         }
-        if (name.endsWith('.pdf') || /\.(png|jpe?g|webp)$/.test(name)) {
-          if (!window.Tesseract) throw new Error('OCR 套件未載入');
-          const workerRes = await window.Tesseract.recognize(file, 'chi_tra+eng');
-          document.getElementById('examRawText').value = (workerRes && workerRes.data && workerRes.data.text) || '';
-          reparseExamText();
-          return;
+
+        if (/\.(png|jpe?g|webp)$/.test(name)) {
+          const text = await runOcrOnImage(file, '圖片 OCR');
+          document.getElementById('examRawText').value = text;
+          reparseExamText(); return;
         }
+
         document.getElementById('examRawText').value = await file.text();
         reparseExamText();
       } catch (err) {
@@ -618,18 +1148,96 @@
       }
     }
 
-    async function extractPdfText(file) {
+    async function runOcrOnImage(source, label) {
+      if (!window.Tesseract) throw new Error('OCR 元件未載入（請確認網路連線）');
+      const res = await window.Tesseract.recognize(source, 'chi_tra+eng', {
+        logger: m => {
+          if (m && m.status) {
+            const p = typeof m.progress === 'number' ? ` ${Math.round(m.progress * 100)}%` : '';
+            setExamStatus(`${label}：${m.status}${p}`);
+          }
+        }
+      });
+      return (res && res.data && res.data.text) || '';
+    }
+
+    async function extractPdfTextOrOcr(file) {
       const pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs');
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs';
-      const data = new Uint8Array(await file.arrayBuffer());
-      const doc = await pdfjsLib.getDocument({ data }).promise;
+      const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
       const pages = [];
       for (let i = 1; i <= doc.numPages; i++) {
         const page = await doc.getPage(i);
         const content = await page.getTextContent();
         pages.push(content.items.map(it => it.str).join(' '));
       }
-      return pages.join('\n\n');
+      const joined = pages.join('\n\n').trim();
+      if (joined.length >= 30) return joined;
+
+      // 掃描版 PDF：轉成 Canvas 再逐頁 OCR（最多前 5 頁避免瀏覽器卡住）
+      const maxPages = Math.min(doc.numPages, 5);
+      const ocrPages = [];
+      for (let i = 1; i <= maxPages; i++) {
+        setExamStatus(`偵測為掃描版 PDF，正在辨識第 ${i}/${maxPages} 頁...`);
+        const page = await doc.getPage(i);
+        const viewport = page.getViewport({ scale: 2.0 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        ocrPages.push(await runOcrOnImage(canvas, `PDF 第 ${i}/${maxPages} 頁 OCR`));
+      }
+      return ocrPages.join('\n\n');
+    }
+
+    function getDefaultCh() {
+      const v = (document.getElementById('examDefaultCh').value || '').trim();
+      return v || '考古題';
+    }
+
+    function splitCsvLine(line, sep) {
+      const cols = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQ) {
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === sep) { cols.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    function parseCsvQuestions(raw, sep) {
+      const subj = document.getElementById('examTargetSubj').value || db.current;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return [];
+      const startIdx = /^(?:ch|chapter|章節)/i.test(lines[0]) ? 1 : 0;
+      const mapAns = { A: 0, B: 1, C: 2, D: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+      const out = [];
+      for (let i = startIdx; i < lines.length; i++) {
+        const cols = splitCsvLine(lines[i], sep);
+        if (cols.length < 6) continue;
+        const opts = [cols[2], cols[3], cols[4], cols[5]].filter(Boolean);
+        if (!cols[1] || opts.length < 2) continue;
+        const ansKey = String(cols[6] || 'A').trim().toUpperCase();
+        out.push({
+          selected: true,
+          id: cleanId(`${subj}_csv_${Date.now()}_${i}`),
+          ch: cols[0] || getDefaultCh(),
+          q: cols[1],
+          opts,
+          ans: mapAns[ansKey] ?? 0,
+          exp: cols[7] || ''
+        });
+      }
+      return out;
     }
 
     function reparseExamText() {
@@ -638,14 +1246,23 @@
       if (raw.startsWith('[') || raw.startsWith('{')) {
         try {
           const parsed = JSON.parse(raw);
-          pendingExamQuestions = normalizeExamQuestions(Array.isArray(parsed) ? parsed : (parsed.questions || []), 'JSON');
-        } catch (_) {
-          pendingExamQuestions = parseBlocksToQuestions(raw);
-        }
-      } else {
-        pendingExamQuestions = parseBlocksToQuestions(raw);
+          const list = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+          pendingExamQuestions = normalizeExamQuestions(list, getDefaultCh());
+          setExamStatus(`JSON 解析出 ${pendingExamQuestions.length} 題，可核對後套用。`);
+          renderExamPreview(); return;
+        } catch (_) {}
       }
-      setExamStatus(`目前拆出 ${pendingExamQuestions.length} 題，可微調答案後套用。`);
+      const firstLine = raw.split(/\r?\n/)[0] || '';
+      if ((firstLine.match(/,/g) || []).length >= 5) {
+        const csvRes = parseCsvQuestions(raw, ',');
+        if (csvRes.length) {
+          pendingExamQuestions = csvRes;
+          setExamStatus(`CSV 解析出 ${pendingExamQuestions.length} 題，可核對後套用。`);
+          renderExamPreview(); return;
+        }
+      }
+      pendingExamQuestions = parseSmartTextQuestions(raw);
+      setExamStatus(`文字拆出 ${pendingExamQuestions.length} 題（若 OCR 有錯字可直接修改下方欄位）。`);
       renderExamPreview();
     }
 
@@ -654,84 +1271,156 @@
       return (Array.isArray(list) ? list : [])
         .filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length >= 2)
         .map((q, idx) => ({
-          id: String(q.id || `${subj}_imp_${Date.now()}_${idx}`),
+          selected: true,
+          id: cleanId(q.id, `${subj}_imp_${Date.now()}_${idx}`),
           ch: String(q.ch || defaultCh),
           q: String(q.q).trim(),
-          opts: q.opts.slice(0, 4).map(String),
-          ans: Number.isInteger(q.ans) ? q.ans : 0,
-          exp: String(q.exp || '')
+          opts: q.opts.slice(0, 4).map(x => String(x).trim()),
+          ans: Number.isInteger(q.ans) ? Math.min(Math.max(q.ans, 0), 3) : 0,
+          exp: String(q.exp || '').trim()
         }));
     }
 
-    function parseBlocksToQuestions(raw) {
+    function parseSmartTextQuestions(raw) {
       const subj = document.getElementById('examTargetSubj').value || db.current;
+      const defaultCh = getDefaultCh();
       const mapAns = { A: 0, B: 1, C: 2, D: 3 };
-      const blocks = raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+      const normalized = raw.replace(/\r\n/g, '\n').replace(/[（]/g, '(').replace(/[）]/g, ')');
+      // 同時支援空行分段，或題號起頭分段（如 1. / (B) 1.）
+      let blocks = normalized.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+      if (blocks.length <= 1) {
+        blocks = normalized.split(/\n(?=\s*(?:\([A-D]\)\s*)?\d+[\.、\)])/).map(s => s.trim()).filter(Boolean);
+      }
+
       const out = [];
       blocks.forEach((blk, idx) => {
-        const lines = blk.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        if (lines.length < 3) return;
-        const q = lines[0].replace(/^\d+[\.、\)]\s*/, '');
+        const lines = blk.split('\n').map(s => s.trim()).filter(Boolean);
+        if (!lines.length) return;
+        let qText = lines[0];
+        let ans = 0;
+        let exp = '';
         const opts = [];
-        let ans = 0, exp = '';
-        for (let i = 1; i < lines.length; i++) {
-          const mOpt = lines[i].match(/^[\(\[]?([A-D])[\)\]\.、:\s]+(.+)$/i);
-          const mAns = lines[i].match(/^(?:ans|答案|正解)[:：]\s*([A-D])/i);
-          const mExp = lines[i].match(/^(?:exp|解析|詳解)[:：]\s*(.+)$/i);
-          if (mOpt && !mAns) opts.push(mOpt[2].trim());
-          else if (mAns) ans = mapAns[mAns[1].toUpperCase()] ?? 0;
-          else if (mExp) exp = mExp[1].trim();
+
+        // 偵測題頭內嵌答案，例如 "(B) 1. 試算表..." 或 "1. (B) 試算表..."
+        const leadAns1 = qText.match(/^\(\s*([A-D])\s*\)\s*\d*[\.、\)]?\s*(.+)$/i);
+        const leadAns2 = qText.match(/^\d+[\.、\)]\s*\(\s*([A-D])\s*\)\s*(.+)$/i);
+        if (leadAns1) { ans = mapAns[leadAns1[1].toUpperCase()] ?? 0; qText = leadAns1[2]; }
+        else if (leadAns2) { ans = mapAns[leadAns2[1].toUpperCase()] ?? 0; qText = leadAns2[2]; }
+        else { qText = qText.replace(/^\d+[\.、\)]\s*/, ''); }
+
+        const bodyLines = lines.slice(1);
+        // 若第一行尾端直接帶 (A)...(B)... 也拆出來
+        const inlineStart = qText.search(/\(\s*A\s*\)/i);
+        if (inlineStart > 0) {
+          bodyLines.unshift(qText.slice(inlineStart));
+          qText = qText.slice(0, inlineStart).trim();
         }
-        if (q && opts.length >= 2) out.push({ id: `${subj}_u_${Date.now()}_${idx}`, ch: '考古題', q, opts, ans, exp });
+
+        bodyLines.forEach(line => {
+          const mAns = line.match(/^(?:ans|答案|正解)[:：]\s*\(?([A-D])\)?/i);
+          const mExp = line.match(/^(?:exp|解析|詳解)[:：]\s*(.+)$/i);
+          if (mAns) { ans = mapAns[mAns[1].toUpperCase()] ?? ans; return; }
+          if (mExp) { exp = mExp[1].trim(); return; }
+
+          // 支援單行多選項 "(A) xxx (B) yyy (C) zzz (D) www"
+          const inlineMatches = [...line.matchAll(/\(\s*([A-D])\s*\)\s*([^\(\n]+?)(?=\s*\(\s*[A-D]\s*\)|$)/gi)];
+          if (inlineMatches.length >= 2) {
+            inlineMatches.forEach(m => opts.push(m[2].trim()));
+            return;
+          }
+          const mOpt = line.match(/^[\(\[]?([A-D])[\)\]\.、:\s]+(.+)$/i);
+          if (mOpt) { opts.push(mOpt[2].trim()); return; }
+          if (!opts.length) qText += ' ' + line;
+        });
+
+        if (qText && opts.length >= 2) {
+          out.push({
+            selected: true,
+            id: cleanId(`${subj}_u_${Date.now()}_${idx}`),
+            ch: defaultCh,
+            q: qText.trim(),
+            opts: opts.slice(0, 4),
+            ans: Math.min(ans, opts.length - 1),
+            exp
+          });
+        }
       });
       return out;
     }
 
+    function toggleAllPending(flag) { pendingExamQuestions.forEach(q => q.selected = flag); renderExamPreview(); }
+
     function renderExamPreview() {
       const box = document.getElementById('examPreview');
-      if (!pendingExamQuestions.length) { box.innerHTML = '<div class="muted">尚無可預覽題目。</div>'; return; }
+      if (!pendingExamQuestions.length) {
+        box.innerHTML = '<div class="muted">尚無可預覽題目（上傳檔案或貼上文字後會顯示在這裡）。</div>';
+        return;
+      }
       box.innerHTML = pendingExamQuestions.map((q, i) => `
-        <div style="padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px;">
-          <div><strong>${i + 1}. ${q.q}</strong></div>
-          <div class="muted" style="margin:4px 0;">選項：${q.opts.map((o, oi) => `${String.fromCharCode(65 + oi)}. ${o}`).join(' / ')}</div>
-          <div class="filters">
-            <label>正解：
-              <select onchange="pendingExamQuestions[${i}].ans=Number(this.value)">
-                ${[0, 1, 2, 3].map(n => `<option value="${n}" ${q.ans === n ? 'selected' : ''}>${String.fromCharCode(65 + n)}</option>`).join('')}
-              </select>
-            </label>
-            <input type="text" value="${q.exp || ''}" placeholder="解析" onchange="pendingExamQuestions[${i}].exp=this.value" style="flex:1;">
+        <div class="preview-item">
+          <div style="display:flex;gap:8px;align-items:flex-start;">
+            <input type="checkbox" style="margin-top:6px;" ${q.selected ? 'checked' : ''} onchange="pendingExamQuestions[${i}].selected=this.checked">
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+              <input type="text" value="${esc(q.q)}" onchange="pendingExamQuestions[${i}].q=this.value" placeholder="題目文字">
+              <div class="grid-2" style="gap:6px;">
+                ${q.opts.map((o, oi) => `<input type="text" value="${esc(o)}" onchange="pendingExamQuestions[${i}].opts[${oi}]=this.value" placeholder="選項 ${String.fromCharCode(65 + oi)}">`).join('')}
+              </div>
+              <div class="filters">
+                <label>正解：
+                  <select onchange="pendingExamQuestions[${i}].ans=Number(this.value)">
+                    ${q.opts.map((_, n) => `<option value="${n}" ${q.ans === n ? 'selected' : ''}>${String.fromCharCode(65 + n)}</option>`).join('')}
+                  </select>
+                </label>
+                <input type="text" value="${esc(q.ch || '')}" placeholder="章節" onchange="pendingExamQuestions[${i}].ch=this.value" style="width:140px;">
+                <input type="text" value="${esc(q.exp || '')}" placeholder="解析（選填）" onchange="pendingExamQuestions[${i}].exp=this.value" style="flex:1;min-width:160px;">
+              </div>
+            </div>
           </div>
         </div>`).join('');
     }
 
     function applyImportedExam() {
-      if (!pendingExamQuestions.length) { alert('沒有可套用的題目。'); return; }
+      const chosen = pendingExamQuestions.filter(q => q.selected).map(({ selected, ...rest }) => rest);
+      if (!chosen.length) { alert('請至少勾選一題。'); return; }
       const subj = document.getElementById('examTargetSubj').value;
       const mode = document.getElementById('examImportMode').value;
-      const base = mode === 'merge' ? (bank[subj].questions || []) : [];
+      const base = mode === 'merge' ? ((bank[subj] && bank[subj].questions) || []) : [];
       const map = new Map(base.map(q => [q.id, q]));
-      pendingExamQuestions.forEach(q => map.set(q.id, q));
-      bank[subj].questions = Array.from(map.values());
-      try { localStorage.setItem(BANK_CACHE_KEY, JSON.stringify(bank)); } catch (_) {}
-      document.getElementById('bankSource').textContent = `已更新 ${SUBJ_NAMES[subj]} 題庫`;
+      chosen.forEach(q => map.set(q.id, q));
+
+      localEdits[subj] = { ...(bank[subj] || {}), questions: Array.from(map.values()) };
+      saveLocalEdits();
+      rebuildBank();
+
+      wrongDrill = null;
+      mockSession = null;
       db.current = subj;
       db.stage = 'check';
       saveDB();
       renderAll();
-      closeExamImporter();
-      alert(`已更新 ${SUBJ_NAMES[subj]}（共 ${bank[subj].questions.length} 題）。`);
+      closeExamModal();
+      alert(`已寫入 ${chosen.length} 題至「${SUBJ_NAMES[subj]}」（目前共 ${bank[subj].questions.length} 題）。若要跨裝置同步，請在「備份／管理」下載 bank.json。`);
     }
 
     function downloadBankJson() {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(bank, null, 2)], { type: 'application/json' }));
-      a.download = 'bank.json'; a.click();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(bank, null, 2)], { type: 'application/json' }));
+      a.href = url; a.download = 'bank.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeExamModal(); closeManageModal(); }
+    });
     document.querySelectorAll('.step-btn').forEach(b => b.onclick = () => switchStage(b.dataset.stage));
+
     function renderAll() {
-      try { renderHeaderAndStepper(); renderMain(); } catch (err) { showFatal(err); }
+      try {
+        renderHeaderAndStepper();
+        renderMain();
+      } catch (err) {
+        showFatal(err);
+      }
     }
     renderAll();
     loadExternalBank();
