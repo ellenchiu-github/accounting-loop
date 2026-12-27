@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>段考閉環學習系統（AI 自適應完整版）</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <style>
     :root {
       --bg: #f5f7fb;
@@ -225,16 +226,47 @@
     .amt { text-align: right; white-space: nowrap; }
     .q-block { border-top: 1px solid var(--border); padding: 16px 0; }
     .q-block:first-child { border-top: 0; }
-    .opt { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+    .q-stem { font-weight: 700; margin: 4px 0 8px; line-height: 1.65; }
+    .q-figure {
+      margin: 10px 0 12px;
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: inline-block;
+      max-width: 100%;
+    }
+    .q-figure svg {
+      max-width: 460px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .missing-fig {
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid #fde68a;
+      color: var(--warn);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .opt { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 9px; cursor: pointer; line-height: 1.6; }
     .opt:hover { background: #f8fafc; }
-    .opt input { margin-top: 3px; }
-    .notice { padding: 12px 14px; border-radius: 10px; margin-top: 10px; font-size: 14px; line-height: 1.5; }
+    .opt input { margin-top: 5px; }
+    .katex { font-size: 1.04em; }
+    .notice { padding: 12px 14px; border-radius: 10px; margin-top: 10px; font-size: 14px; line-height: 1.6; }
     .notice.ok { background: var(--ok-bg); color: var(--ok); }
     .notice.warn { background: var(--warn-bg); color: var(--warn); }
     .notice.err { background: var(--err-bg); color: var(--err); }
     .audit-box {
       margin-top: 10px; padding: 12px 14px; border-radius: 10px;
-      background: #f8fafc; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.55;
+      background: #f8fafc; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.6;
     }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .chip-btn {
@@ -363,7 +395,7 @@
         <button class="btn" type="button" onclick="closeAiModal()">關閉</button>
       </div>
       <p class="muted" style="margin:8px 0 12px;">
-        啟用後可直接在介面進行：<strong>考古題 PDF/截圖/Word 智慧解析與驗算</strong>、<strong>依答題表現動態調整難度出題</strong>、以及<strong>單題驗算抓錯修正</strong>。
+        啟用後可直接在介面進行：<strong>考古題 PDF/截圖/Word 智慧解析與驗算</strong>、<strong>依答題表現動態調整難度出題（含附圖繪製）</strong>、以及<strong>單題驗算抓錯修正</strong>。
       </p>
 
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -524,6 +556,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
@@ -584,8 +617,8 @@
         balanceErrors: ['未先平衡化學反應式就列比例', '質量比直接當莫耳比計算', '未確認限量試劑', '4-1、4-3、4-4 條件與例外混淆'],
         journals: [],
         questions: [
-          { id: 'c1', ch: '4-1 化學計量', diff: 'basic', source: '系統內建', q: '在反應 2H₂ + O₂ → 2H₂O 中，若 4 莫耳 H₂ 與 3 莫耳 O₂ 完全反應，限量試劑為何？', opts: ['H₂', 'O₂', 'H₂O', '兩者同時用完'], ans: 0, exp: '4 莫耳 H₂ 僅需 2 莫耳 O₂，因此 H₂ 先用完為限量試劑，O₂ 剩餘 1 莫耳。' },
-          { id: 'c2', ch: '4-1 化學計量', diff: 'exam', source: '系統內建', q: '承上題，此反應最多可生成幾克水？（分子量 H₂O = 18）', opts: ['36 克', '54 克', '72 克', '108 克'], ans: 2, exp: '由限量試劑 H₂ 決定生成 4 莫耳 H₂O，質量 = 4 × 18 = 72 克。' },
+          { id: 'c1', ch: '4-1 化學計量', diff: 'basic', source: '系統內建', q: '在反應 $2\\text{H}_2 + \\text{O}_2 \\to 2\\text{H}_2\\text{O}$ 中，若 4 莫耳 $\\text{H}_2$ 與 3 莫耳 $\\text{O}_2$ 完全反應，限量試劑為何？', opts: ['$\\text{H}_2$', '$\\text{O}_2$', '$\\text{H}_2\\text{O}$', '兩者同時用完'], ans: 0, exp: '4 莫耳 $\\text{H}_2$ 僅需 2 莫耳 $\\text{O}_2$，因此 $\\text{H}_2$ 先用完為限量試劑，$\\text{O}_2$ 剩餘 1 莫耳。' },
+          { id: 'c2', ch: '4-1 化學計量', diff: 'exam', source: '系統內建', q: '承上題，此反應最多可生成幾克水？（分子量 $\\text{H}_2\\text{O} = 18$）', opts: ['36 克', '54 克', '72 克', '108 克'], ans: 2, exp: '由限量試劑決定生成 4 莫耳水，質量 $= 4 \\times 18 = 72$ 克。' },
           { id: 'c3', ch: '2-4', diff: 'basic', source: '系統內建', q: '化學反應前後，下列何者必定守恆？', opts: ['分子總數', '原子種類與數目', '氣體總體積', '物質顏色'], ans: 1, exp: '化學反應遵守質量守恆與原子守恆。' }
         ]
       },
@@ -599,8 +632,8 @@
         balanceErrors: ['進位／編碼規則記混', '忽略題目指定位元數或正負號表示法', '跳過條件判斷直接看結尾'],
         journals: [],
         questions: [
-          { id: 'cs1', ch: '旗立 3', diff: 'basic', source: '系統內建', q: '十進位數 25 轉換為二進位數為何？', opts: ['11001', '10101', '11011', '10011'], ans: 0, exp: '25 = 16 + 8 + 1 = (11001)₂。' },
-          { id: 'cs2', ch: '旗立 3', diff: 'exam', source: '系統內建', q: '以 8 位元二補數表示法儲存有號整數，可表示的範圍為？', opts: ['-127 ～ +127', '-128 ～ +127', '0 ～ 255', '-256 ～ +255'], ans: 1, exp: 'n 位元二補數範圍為 -2^(n-1) ～ 2^(n-1)-1，8 位元即 -128 ～ +127。' }
+          { id: 'cs1', ch: '旗立 3', diff: 'basic', source: '系統內建', q: '十進位數 $25$ 轉換為二進位數為何？', opts: ['11001', '10101', '11011', '10011'], ans: 0, exp: '$25 = 16 + 8 + 1 = (11001)_2$。' },
+          { id: 'cs2', ch: '旗立 3', diff: 'exam', source: '系統內建', q: '以 8 位元二補數表示法儲存有號整數，可表示的範圍為？', opts: ['$-127 \\sim +127$', '$-128 \\sim +127$', '$0 \\sim 255$', '$-256 \\sim +255$'], ans: 1, exp: '$n$ 位元二補數範圍為 $-2^{n-1} \\sim 2^{n-1}-1$，8 位元即 $-128 \\sim +127$。' }
         ]
       },
       geo: {
@@ -640,7 +673,7 @@
         balanceErrors: ['忘記討論限制條件或定義域', '移項、去括號或正負號計算失誤', '看錯題幹問的是「解的個數」還是「總和」'],
         journals: [],
         questions: [
-          { id: 'm1', ch: '龍騰 L3', diff: 'basic', source: '系統內建', q: '解不等式 -2x + 6 > 0 時，x 的解範圍為何？', opts: ['x > 3', 'x < 3', 'x > -3', 'x < -3'], ans: 1, exp: '-2x > -6，兩邊同除以 -2 須變號得 x < 3。' }
+          { id: 'm1', ch: '龍騰 L3', diff: 'basic', source: '系統內建', q: '解不等式 $-2x + 6 > 0$ 時，$x$ 的解範圍為何？', opts: ['$x > 3$', '$x < 3$', '$x > -3$', '$x < -3$'], ans: 1, exp: '$-2x > -6$，兩邊同除以 $-2$ 須變號得 $x < 3$。' }
         ]
       },
       eng: {
@@ -676,6 +709,156 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+
+    // ===== 智慧數學公式渲染（KaTeX + 會計金額保護 + 裸 LaTeX 支援） =====
+    const LATEX_CMD_RE = /\\(?:frac|dfrac|tfrac|sqrt|vec|overrightarrow|log|ln|sin|cos|tan|cot|sec|csc|theta|alpha|beta|gamma|delta|Delta|pi|sigma|Sigma|omega|times|div|pm|mp|cdot|le|ge|leq|geq|neq|approx|equiv|infty|angle|triangle|perp|parallel|overline|underline|sum|prod|int|lim|to|rightarrow|Rightarrow|left|right|binom|text|mathrm|mathbf|sim|circ)\b/;
+
+    function katexSafe(tex, displayMode) {
+      if (!window.katex) return esc(tex);
+      try {
+        return window.katex.renderToString(tex, { displayMode: !!displayMode, throwOnError: false, strict: false });
+      } catch (_) {
+        return esc(tex);
+      }
+    }
+
+    function renderTextWithBareLatex(seg) {
+      if (!seg) return '';
+      if (window.katex && LATEX_CMD_RE.test(seg)) {
+        // 整段無中文字且含 LaTeX 指令（如選項 "-\frac{31}{15}"、"\frac{25}{9}"）
+        if (!/[\u4e00-\u9fff]/.test(seg)) {
+          return katexSafe(seg.trim(), false);
+        }
+        // 中英混排卻漏寫 $ 時，抽取含指令的算式片段
+        const runRe = /[+\-0-9a-zA-Z()\[\]{}^_=.,<>|/ ]*\\[a-zA-Z]+(?:[^{}\s]*\{[^{}]*\})*[+\-0-9a-zA-Z()\[\]{}^_=.,<>|/\\ ]*/g;
+        let out = '', last = 0, m;
+        while ((m = runRe.exec(seg)) !== null) {
+          out += esc(seg.slice(last, m.index));
+          const chunk = m[0];
+          if (LATEX_CMD_RE.test(chunk)) {
+            const lead = (chunk.match(/^\s*/) || [''])[0];
+            const trail = (chunk.match(/\s*$/) || [''])[0];
+            out += esc(lead) + katexSafe(chunk.trim(), false) + esc(trail);
+          } else {
+            out += esc(chunk);
+          }
+          last = m.index + chunk.length;
+        }
+        out += esc(seg.slice(last));
+        return out;
+      }
+      return esc(seg);
+    }
+
+    function isLikelyCurrencySpan(inner) {
+      if (!inner || /[\u4e00-\u9fff\n]/.test(inner)) return true;
+      if (/^\s|\s$/.test(inner)) return true;
+      if (/^\d{1,3}(?:,\d{3})+/.test(inner)) return true;
+      return false;
+    }
+
+    function renderRichText(raw) {
+      if (raw == null) return '';
+      // 修補偶發未雙重跳脫的 \frac（\f）
+      const str = String(raw).replace(/\x0crac(?=\{)/g, '\\frac');
+      if (!window.katex) return esc(str).replace(/\n/g, '<br>');
+
+      let out = '', buf = '', i = 0;
+      const flushBuf = () => { if (buf) { out += renderTextWithBareLatex(buf).replace(/\n/g, '<br>'); buf = ''; } };
+
+      while (i < str.length) {
+        if (str[i] === '\\' && str[i + 1] === '$') { buf += '$'; i += 2; continue; }
+        if (str.startsWith('$$', i)) {
+          const end = str.indexOf('$$', i + 2);
+          if (end > i + 2) {
+            flushBuf();
+            out += katexSafe(str.slice(i + 2, end).trim(), true);
+            i = end + 2;
+            continue;
+          }
+        }
+        if (str.startsWith('\\[', i)) {
+          const end = str.indexOf('\\]', i + 2);
+          if (end > i + 2) {
+            flushBuf();
+            out += katexSafe(str.slice(i + 2, end).trim(), true);
+            i = end + 2;
+            continue;
+          }
+        }
+        if (str.startsWith('\\(', i)) {
+          const end = str.indexOf('\\)', i + 2);
+          if (end > i + 2) {
+            flushBuf();
+            out += katexSafe(str.slice(i + 2, end).trim(), false);
+            i = end + 2;
+            continue;
+          }
+        }
+        if (str[i] === '$') {
+          let end = i + 1;
+          while (end < str.length) {
+            if (str[end] === '$' && str[end - 1] !== '\\') break;
+            end++;
+          }
+          if (end < str.length) {
+            const inner = str.slice(i + 1, end);
+            if (!isLikelyCurrencySpan(inner)) {
+              flushBuf();
+              out += katexSafe(inner, false);
+              i = end + 1;
+              continue;
+            }
+          }
+        }
+        buf += str[i++];
+      }
+      flushBuf();
+      return out;
+    }
+
+    // ===== 安全 SVG 淨化器 =====
+    function sanitizeSvg(svgRaw) {
+      if (!svgRaw || typeof svgRaw !== 'string') return '';
+      const trimmed = svgRaw.trim();
+      if (!trimmed.toLowerCase().includes('<svg')) return '';
+      try {
+        const doc = new DOMParser().parseFromString(trimmed, 'image/svg+xml');
+        if (doc.querySelector('parsererror')) return '';
+        const svg = doc.documentElement;
+        if (!svg || svg.tagName.toLowerCase() !== 'svg') return '';
+
+        const blocked = new Set(['script', 'foreignobject', 'iframe', 'object', 'embed', 'link', 'meta', 'animate', 'set']);
+        svg.querySelectorAll('*').forEach(el => {
+          if (blocked.has(el.tagName.toLowerCase())) { el.remove(); return; }
+          [...el.attributes].forEach(attr => {
+            const n = attr.name.toLowerCase();
+            const v = (attr.value || '').trim().toLowerCase();
+            if (n.startsWith('on') || ((n === 'href' || n === 'xlink:href') && (v.startsWith('javascript:') || v.startsWith('http')))) {
+              el.removeAttribute(attr.name);
+            }
+          });
+        });
+        [...svg.attributes].forEach(attr => {
+          if (attr.name.toLowerCase().startsWith('on')) svg.removeAttribute(attr.name);
+        });
+        if (!svg.getAttribute('viewBox')) {
+          const w = parseFloat(svg.getAttribute('width')) || 380;
+          const h = parseFloat(svg.getAttribute('height')) || 240;
+          svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        }
+        svg.setAttribute('width', '100%');
+        svg.removeAttribute('height');
+        return svg.outerHTML;
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function needsFigure(q) {
+      return !!(q && !q.svg && /(附圖|如圖|下圖|上圖|左圖|右圖|附表|下表)/.test(q.q || ''));
+    }
+
     function cleanId(id, fallback) {
       return String(id || fallback || 'q').replace(/[^a-zA-Z0-9_-]/g, '_') || 'q';
     }
@@ -696,6 +879,7 @@
         diff,
         source: String(q.source || '題庫'),
         q: String(q.q || ''),
+        svg: sanitizeSvg(q.svg || ''),
         opts: Array.isArray(q.opts) ? q.opts.slice(0, 4).map(String) : [],
         ans: Number.isInteger(q.ans) ? q.ans : 0,
         exp: String(q.exp || '')
@@ -746,6 +930,7 @@
     let wrongDrill = null;
     let mockSession = null;
     let auditState = {};
+    let figLoading = {};
     let quickGenLoading = false;
 
     function getSubjDB(id) {
@@ -767,31 +952,14 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
     }
 
-    function toggleSettingsMenu(e) {
-      e.stopPropagation();
-      document.getElementById('settingsMenu').classList.toggle('open');
-    }
-    function closeSettingsMenu() {
-      const m = document.getElementById('settingsMenu');
-      if (m) m.classList.remove('open');
-    }
-
-    function initGuideBanner() {
-      const seen = localStorage.getItem(GUIDE_KEY);
-      document.getElementById('guideBanner').style.display = seen ? 'none' : 'flex';
-    }
-    function dismissGuideBanner() {
-      try { localStorage.setItem(GUIDE_KEY, '1'); } catch (_) {}
-      document.getElementById('guideBanner').style.display = 'none';
-    }
-    function showGuideBanner() {
-      try { localStorage.removeItem(GUIDE_KEY); } catch (_) {}
-      document.getElementById('guideBanner').style.display = 'flex';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    function toggleSettingsMenu(e) { e.stopPropagation(); document.getElementById('settingsMenu').classList.toggle('open'); }
+    function closeSettingsMenu() { const m = document.getElementById('settingsMenu'); if (m) m.classList.remove('open'); }
+    function initGuideBanner() { document.getElementById('guideBanner').style.display = localStorage.getItem(GUIDE_KEY) ? 'none' : 'flex'; }
+    function dismissGuideBanner() { try { localStorage.setItem(GUIDE_KEY, '1'); } catch (_) {} document.getElementById('guideBanner').style.display = 'none'; }
+    function showGuideBanner() { try { localStorage.removeItem(GUIDE_KEY); } catch (_) {} document.getElementById('guideBanner').style.display = 'flex'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
     function showFatal(err) {
       const app = document.getElementById('app');
@@ -805,11 +973,7 @@
         const res = await fetch('./bank.json', { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
-        if (data && typeof data === 'object') {
-          remoteBank = data;
-          rebuildBank();
-          renderAll();
-        }
+        if (data && typeof data === 'object') { remoteBank = data; rebuildBank(); renderAll(); }
       } catch (_) {}
     }
 
@@ -824,11 +988,7 @@
       };
       if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
 
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         const msg = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
@@ -845,11 +1005,7 @@
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const r = new FileReader();
-        r.onload = () => {
-          const s = String(r.result || '');
-          const idx = s.indexOf(',');
-          resolve(idx >= 0 ? s.slice(idx + 1) : s);
-        };
+        r.onload = () => { const s = String(r.result || ''); const idx = s.indexOf(','); resolve(idx >= 0 ? s.slice(idx + 1) : s); };
         r.onerror = () => reject(new Error('讀取檔案失敗'));
         r.readAsDataURL(file);
       });
@@ -859,22 +1015,17 @@
     function openAiModal() {
       document.getElementById('aiKeyInput').value = aiCfg.apiKey || '';
       const sel = document.getElementById('aiModelSelect');
-      const known = ['gemini-2.5-flash', 'gemini-2.5-pro'];
-      if (known.includes(aiCfg.model)) {
-        sel.value = aiCfg.model;
-        document.getElementById('customModelWrap').style.display = 'none';
+      if (['gemini-2.5-flash', 'gemini-2.5-pro'].includes(aiCfg.model)) {
+        sel.value = aiCfg.model; document.getElementById('customModelWrap').style.display = 'none';
       } else {
-        sel.value = 'custom';
-        document.getElementById('customModelWrap').style.display = 'block';
+        sel.value = 'custom'; document.getElementById('customModelWrap').style.display = 'block';
         document.getElementById('aiCustomModel').value = aiCfg.model || '';
       }
       document.getElementById('aiCfgStatus').textContent = hasAiKey() ? '目前狀態：已設定本機 API Key。' : '目前狀態：尚未設定 API Key（僅使用離線模式）。';
       document.getElementById('aiModal').style.display = 'block';
     }
     function closeAiModal() { document.getElementById('aiModal').style.display = 'none'; }
-    function onModelSelectChange() {
-      document.getElementById('customModelWrap').style.display = document.getElementById('aiModelSelect').value === 'custom' ? 'block' : 'none';
-    }
+    function onModelSelectChange() { document.getElementById('customModelWrap').style.display = document.getElementById('aiModelSelect').value === 'custom' ? 'block' : 'none'; }
     function saveAiConfig() {
       const key = document.getElementById('aiKeyInput').value.trim();
       const sel = document.getElementById('aiModelSelect').value;
@@ -893,42 +1044,29 @@
     }
     async function testAiConnection() {
       saveAiConfig();
-      const btn = document.getElementById('testAiBtn');
-      const st = document.getElementById('aiCfgStatus');
-      btn.disabled = true;
-      st.textContent = '正在測試與 Gemini API 的連線...';
+      const btn = document.getElementById('testAiBtn'), st = document.getElementById('aiCfgStatus');
+      btn.disabled = true; st.textContent = '正在測試與 Gemini API 的連線...';
       try {
         const res = await callGeminiJson([{ text: '請回傳 JSON：{"ok": true, "msg": "連線成功"}' }]);
         st.textContent = `✅ ${res.msg || '連線成功'}（模型：${aiCfg.model}）`;
-      } catch (err) {
-        st.textContent = `❌ ${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
+      } catch (err) { st.textContent = `❌ ${err.message}`; }
+      finally { btn.disabled = false; }
     }
 
     // ===== 自適應難度評估與出題 =====
     function getAdaptiveRecommendation(subjId) {
-      const s = bank[subjId] || DEFAULT_BANK.acct;
-      const sDB = getSubjDB(subjId);
+      const s = bank[subjId] || DEFAULT_BANK.acct, sDB = getSubjDB(subjId);
       const total = (s.questions || []).length;
       const unfixed = Object.values(sDB.wrong || {}).filter(w => !w.fixed).length;
-      if (!sDB.submitted && sDB.best === 0) {
-        return { level: 'exam', label: '段考標準題', rate: null, unfixed, reason: '尚無本科作答紀錄，先出段考標準題建立基準。' };
-      }
+      if (!sDB.submitted && sDB.best === 0) return { level: 'exam', label: '段考標準題', rate: null, unfixed, reason: '尚無本科作答紀錄，先出段考標準題建立基準。' };
       const rate = total ? (sDB.best / total) : 0;
-      if (rate < 0.6 || unfixed >= 4) {
-        return { level: 'basic', label: '基礎觀念拆解', rate, unfixed, reason: `目前最高答對率 ${Math.round(rate * 100)}%（未訂正 ${unfixed} 題），系統建議先降難度打通基礎觀念。` };
-      }
-      if (rate <= 0.85) {
-        return { level: 'exam', label: '段考標準變體', rate, unfixed, reason: `目前最高答對率 ${Math.round(rate * 100)}%，建議換數字與問法強化段考熟練度。` };
-      }
+      if (rate < 0.6 || unfixed >= 4) return { level: 'basic', label: '基礎觀念拆解', rate, unfixed, reason: `目前最高答對率 ${Math.round(rate * 100)}%（未訂正 ${unfixed} 題），系統建議先降難度打通基礎觀念。` };
+      if (rate <= 0.85) return { level: 'exam', label: '段考標準變體', rate, unfixed, reason: `目前最高答對率 ${Math.round(rate * 100)}%，建議換數字與問法強化段考熟練度。` };
       return { level: 'hard', label: '進階跨章陷阱題', rate, unfixed, reason: `目前最高答對率 ${Math.round(rate * 100)}%！系統建議升級挑戰高頻陷阱與整合題。` };
     }
 
     async function generateQuestionsCore(subj, targetLevel, count, focus, useWrong) {
-      const s = bank[subj] || DEFAULT_BANK.acct;
-      const sDB = getSubjDB(subj);
+      const s = bank[subj] || DEFAULT_BANK.acct, sDB = getSubjDB(subj);
       const unfixedWrongs = Object.values(sDB.wrong || {}).filter(w => !w.fixed).slice(0, 6);
       const existingTitles = (s.questions || []).slice(-12).map(q => q.q);
 
@@ -938,8 +1076,12 @@
         hard: '進階跨章節與高頻陷阱題（容易看錯條件、方向顛倒或雙重觀念綜合）'
       }[targetLevel];
 
-      const sysPrompt = `你是台灣高一商科與高中段考命題專家，嚴格要求「每題答案必須百分之百正確、經獨立驗算無誤、四個選項只有唯一正解」。一律使用繁體中文（台灣課綱用語與會計科目名稱）。`;
-      const userPrompt = `請為以下科目命製 ${count} 題單選題：
+      const sysPrompt = `你是台灣高一商科與高中段考命題專家，嚴格要求：
+1. 每題答案必須百分之百正確、經獨立驗算無誤、四個選項只有唯一正解。
+2. 數學公式、變數、分數、向量、希臘字母一律以 $...$ 包覆（含選項，例如 "$a > b$"、"$-\frac{31}{15}$"），在 JSON 裡反斜線必須雙重跳脫（例如 "\\\\frac{31}{15}"）。金額請寫「120,000 元」避免與公式符號混淆。
+3. 【嚴格防無圖規則】嚴禁在沒有配圖時寫「附圖／如圖／下圖／附表」！若題目不需圖表，請純以文字與數據敘述，不要提「附圖」；若題目真的需要圖表（例如地理氣候圖、等高線圖、幾何圖形），必須在該題的 "svg" 欄位附上完整清晰、含座標與繁中標籤的 <svg viewBox="0 0 380 240">...</svg>，否則不要寫「附圖」。`;
+
+      const userPrompt = `請為以下科目命製 ${count} 題單選題（繁體中文、台灣課綱）：
 - 科目：${SUBJ_NAMES[subj]}
 - 出版社與段考範圍：${s.subtitle}（${s.scopeTag}）
 - 目標難度：${targetLevel}（${levelDesc}）
@@ -947,15 +1089,14 @@ ${focus ? `- 使用者指定加強焦點：${focus}` : ''}
 ${useWrong && unfixedWrongs.length ? `- 學生目前未訂正錯題（請針對同考點出不同數字／情境的變體題，勿直接照抄）：\n${unfixedWrongs.map((w, i) => `${i + 1}. [${w.ch}] ${w.q}（錯因：${w.tag}）`).join('\n')}` : ''}
 ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${existingTitles.map(t => '- ' + t.slice(0, 45)).join('\n')}` : ''}
 
-嚴格要求：
-1. 每題計算或觀念你必須先在腦中完整驗算，確保 ans（0~3）與 opts[ans] 及 exp 完全一致。
-2. 嚴格回傳 JSON 格式：
+嚴格回傳 JSON 格式：
 {
   "questions": [
     {
       "ch": "章節標籤",
       "diff": "${targetLevel}",
-      "q": "題目內容",
+      "q": "題目內容（數學公式用 $...$；無 svg 時絕不可寫附圖／如圖）",
+      "svg": "若本題需要配圖請給完整 <svg viewBox='0 0 380 240' xmlns='http://www.w3.org/2000/svg'>...</svg>，不需圖請留空字串",
       "opts": ["選項A", "選項B", "選項C", "選項D"],
       "ans": 0,
       "exp": "清楚的逐步算式或觀念解析"
@@ -977,50 +1118,86 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
 
       const merged = [...(bank[subj].questions || []), ...valid];
       localEdits[subj] = { ...(bank[subj] || {}), questions: merged };
-      saveLocalEdits();
-      rebuildBank();
-
-      wrongDrill = null;
-      checkFilter = 'UNANSWERED';
-      db.stage = 'check';
-      saveDB();
+      saveLocalEdits(); rebuildBank();
+      wrongDrill = null; checkFilter = 'UNANSWERED'; db.stage = 'check'; saveDB();
       return valid.length;
     }
 
-    async function quickAiFive() {
+    // ===== 舊題一鍵 AI 補畫附圖 =====
+    async function generateFigureForQuestion(qid) {
       if (!hasAiKey()) {
-        if (confirm('尚未設定 Gemini API Key，要現在前往設定嗎？')) openAiModal();
+        if (confirm('需要設定 Gemini API Key 才能讓 AI 補畫附圖，現在前往設定嗎？')) openAiModal();
         return;
       }
-      if (quickGenLoading) return;
-      quickGenLoading = true;
-      renderMain();
       const subj = db.current;
-      const rec = getAdaptiveRecommendation(subj);
+      const q = (bank[subj].questions || []).find(item => item.id === qid);
+      if (!q || figLoading[qid]) return;
+      figLoading[qid] = true;
+      renderMain();
+
+      const sysPrompt = `你是台灣高一教材繪圖設計師。請根據題目內容畫出一張精準、清晰、像教科書一樣乾淨的 SVG 圖表（viewBox="0 0 380 240"）。
+規則：
+- 必須有白色背景 <rect width="380" height="240" fill="#ffffff"/>。
+- 字體使用 sans-serif，字級 11～13px，標籤不要重疊，座標軸、刻度、單位與圖例要清楚。
+- 若為地理氣候圖：橫軸 1～12 月，左縱軸氣溫（°C，紅色折線 #dc2626 與圓點），右縱軸雨量（mm，藍色柱狀圖 #3b82f6），數據必須完全符合題目描述與正解特徵！
+- 若為數學／物理／地理等高線圖：線條對比清楚、數值標記準確。
+- 嚴禁使用 <script> 或外部圖片連結。`;
+      const prompt = `科目：${SUBJ_NAMES[subj]}（${bank[subj].subtitle}）
+題目：${q.q}
+選項：${q.opts.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`).join(' / ')}
+正解：${String.fromCharCode(65 + q.ans)}（${q.opts[q.ans] || ''}）
+解析：${q.exp || ''}
+
+請回傳嚴格 JSON：
+{
+  "svg": "<svg viewBox=\\"0 0 380 240\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>"
+}`;
       try {
-        const added = await generateQuestionsCore(subj, rec.level, 5, '', rec.unfixed > 0);
-        quickGenLoading = false;
-        renderAll();
-        showToast(`✅ 已為「${SUBJ_NAMES[subj]}」新增 ${added} 題【${DIFF_META[rec.level].label}】練習題！`);
+        const res = await callGeminiJson([{ text: prompt }], sysPrompt);
+        const clean = sanitizeSvg(res.svg || '');
+        if (!clean) throw new Error('AI 產出的圖表格式無效，請再試一次。');
+        const qs = (bank[subj].questions || []).map(item => item.id === qid ? { ...item, svg: clean } : item);
+        localEdits[subj] = { ...(bank[subj] || {}), questions: qs };
+        saveLocalEdits(); rebuildBank();
+        showToast('✅ 已為本題補畫附圖！');
       } catch (err) {
-        quickGenLoading = false;
-        renderMain();
-        alert(`出題失敗：${err.message}`);
+        alert(`補畫附圖失敗：${err.message}`);
+      } finally {
+        figLoading[qid] = false;
+        renderAll();
       }
     }
 
+    function deleteQuestion(qid) {
+      if (!confirm('確定刪除此題？')) return;
+      const subj = db.current;
+      const qs = (bank[subj].questions || []).filter(item => item.id !== qid);
+      localEdits[subj] = { ...(bank[subj] || {}), questions: qs };
+      saveLocalEdits(); rebuildBank();
+      const sDB = getSubjDB(subj);
+      delete sDB.answers[qid];
+      delete sDB.wrong[qid];
+      saveDB();
+      renderAll();
+      showToast('已刪除此題');
+    }
+
+    async function quickAiFive() {
+      if (!hasAiKey()) { if (confirm('尚未設定 Gemini API Key，要現在前往設定嗎？')) openAiModal(); return; }
+      if (quickGenLoading) return;
+      quickGenLoading = true; renderMain();
+      const subj = db.current, rec = getAdaptiveRecommendation(subj);
+      try {
+        const added = await generateQuestionsCore(subj, rec.level, 5, '', rec.unfixed > 0);
+        quickGenLoading = false; renderAll();
+        showToast(`✅ 已為「${SUBJ_NAMES[subj]}」新增 ${added} 題【${DIFF_META[rec.level].label}】練習題！`);
+      } catch (err) { quickGenLoading = false; renderMain(); alert(`出題失敗：${err.message}`); }
+    }
+
     function openAdaptiveModal(preferWrong) {
-      if (!hasAiKey()) {
-        if (confirm('需要設定 Gemini API Key 才能啟用 AI 自適應出題，現在前往設定嗎？')) openAiModal();
-        return;
-      }
-      const s = bank[db.current] || DEFAULT_BANK.acct;
-      const rec = getAdaptiveRecommendation(db.current);
-      document.getElementById('adaptiveSummary').innerHTML = `
-        <div class="notice ok" style="margin:0;">
-          <strong>目前科目：${esc(SUBJ_NAMES[db.current])}（${esc(s.scopeTag)}）</strong><br>
-          系統建議難度：<strong>${esc(rec.label)}</strong> — ${esc(rec.reason)}
-        </div>`;
+      if (!hasAiKey()) { if (confirm('需要設定 Gemini API Key 才能啟用 AI 自適應出題，現在前往設定嗎？')) openAiModal(); return; }
+      const s = bank[db.current] || DEFAULT_BANK.acct, rec = getAdaptiveRecommendation(db.current);
+      document.getElementById('adaptiveSummary').innerHTML = `<div class="notice ok" style="margin:0;"><strong>目前科目：${esc(SUBJ_NAMES[db.current])}（${esc(s.scopeTag)}）</strong><br>系統建議難度：<strong>${esc(rec.label)}</strong> — ${esc(rec.reason)}</div>`;
       document.getElementById('adaptiveLevel').value = 'auto';
       document.getElementById('adaptiveTargetWrong').checked = preferWrong !== false && rec.unfixed > 0;
       document.getElementById('adaptiveStatus').textContent = '';
@@ -1029,44 +1206,32 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
     function closeAdaptiveModal() { document.getElementById('adaptiveModal').style.display = 'none'; }
 
     async function runAdaptiveGeneration() {
-      const btn = document.getElementById('runAdaptiveBtn');
-      const st = document.getElementById('adaptiveStatus');
-      const subj = db.current;
-      const rec = getAdaptiveRecommendation(subj);
+      const btn = document.getElementById('runAdaptiveBtn'), st = document.getElementById('adaptiveStatus');
+      const subj = db.current, rec = getAdaptiveRecommendation(subj);
       const pickedLevel = document.getElementById('adaptiveLevel').value;
       const targetLevel = pickedLevel === 'auto' ? rec.level : pickedLevel;
       const count = Number(document.getElementById('adaptiveCount').value) || 5;
       const focus = document.getElementById('adaptiveFocus').value.trim();
       const useWrong = document.getElementById('adaptiveTargetWrong').checked;
 
-      btn.disabled = true;
-      st.textContent = `正在呼叫 ${aiCfg.model} 命題並進行答案驗算（約需 5～15 秒）...`;
+      btn.disabled = true; st.textContent = `正在呼叫 ${aiCfg.model} 命題並進行答案驗算（約需 5～15 秒）...`;
       try {
         const added = await generateQuestionsCore(subj, targetLevel, count, focus, useWrong);
-        closeAdaptiveModal();
-        renderAll();
+        closeAdaptiveModal(); renderAll();
         showToast(`✅ 已新增 ${added} 題【${DIFF_META[targetLevel].label}】新題！`);
-      } catch (err) {
-        st.textContent = `❌ ${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
+      } catch (err) { st.textContent = `❌ ${err.message}`; }
+      finally { btn.disabled = false; }
     }
 
     // ===== 單題 AI 獨立驗算與修正 =====
     async function auditQuestion(qid) {
-      if (!hasAiKey()) {
-        if (confirm('需要設定 Gemini API Key 才能使用單題驗算，現在前往設定嗎？')) openAiModal();
-        return;
-      }
+      if (!hasAiKey()) { if (confirm('需要設定 Gemini API Key 才能使用單題驗算，現在前往設定嗎？')) openAiModal(); return; }
       const s = bank[db.current] || DEFAULT_BANK.acct;
       const q = (s.questions || []).find(item => item.id === qid);
       if (!q) return;
 
-      auditState[qid] = { loading: true };
-      renderMain();
-
-      const sysPrompt = `你是台灣高一教材審題老師。請「獨立從零解題驗算」，再與題庫原本紀錄的答案比對。若原題答案正確就明確確認；若原題答案錯誤、詳解有誤或選項有瑕疵，請誠實指出並給出正確的 ans 索引（0~3）與詳解。`;
+      auditState[qid] = { loading: true }; renderMain();
+      const sysPrompt = `你是台灣高一教材審題老師。請「獨立從零解題驗算」，再與題庫原本紀錄的答案比對。數學公式請以 $...$ 包覆（JSON 反斜線雙重跳脫）。若原題答案正確就明確確認；若原題答案錯誤、詳解有誤或選項有瑕疵，請誠實指出並給出正確的 ans 索引（0~3）與詳解。`;
       const prompt = `科目：${SUBJ_NAMES[db.current]}（${s.subtitle}）
 題目：${q.q}
 選項：
@@ -1095,9 +1260,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
           suggestedExp: String(res.suggestedExp || q.exp || ''),
           applied: false
         };
-      } catch (err) {
-        auditState[qid] = { loading: false, error: err.message };
-      }
+      } catch (err) { auditState[qid] = { loading: false, error: err.message }; }
       renderMain();
     }
 
@@ -1105,13 +1268,9 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       const st = auditState[qid];
       if (!st || st.loading || st.error) return;
       const subj = db.current;
-      const qs = (bank[subj].questions || []).map(q => {
-        if (q.id !== qid) return q;
-        return { ...q, ans: st.suggestedAns, exp: st.suggestedExp || q.exp };
-      });
+      const qs = (bank[subj].questions || []).map(q => q.id !== qid ? q : { ...q, ans: st.suggestedAns, exp: st.suggestedExp || q.exp });
       localEdits[subj] = { ...(bank[subj] || {}), questions: qs };
-      saveLocalEdits();
-      rebuildBank();
+      saveLocalEdits(); rebuildBank();
 
       const sDB = getSubjDB(subj);
       if (sDB.wrong && sDB.wrong[qid]) {
@@ -1120,10 +1279,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         sDB.wrong[qid].ansText = updated?.opts?.[st.suggestedAns] || '';
         sDB.wrong[qid].exp = st.suggestedExp || sDB.wrong[qid].exp;
       }
-      saveDB();
-      st.applied = true;
-      st.isCorrect = true;
-      renderAll();
+      saveDB(); st.applied = true; st.isCorrect = true; renderAll();
       showToast('✅ 已套用 AI 修正並更新題庫');
     }
 
@@ -1135,9 +1291,25 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       return `
         <div class="audit-box" style="border-color:${st.isCorrect ? '#bbf7d0' : '#fde68a'};background:${st.isCorrect ? '#f0fdf4' : '#fffbeb'};">
           <div><strong>${st.applied ? '✅ 已套用 AI 修正並更新題庫' : (st.isCorrect ? '✅ AI 獨立驗算確認原答案正確' : `⚠️ AI 驗算認為正解應為 ${String.fromCharCode(65 + st.suggestedAns)}`)}</strong></div>
-          <div style="margin-top:4px;white-space:pre-wrap;">${esc(st.reasoning)}</div>
+          <div style="margin-top:4px;">${renderRichText(st.reasoning)}</div>
           ${!st.applied ? `<div class="filters" style="margin-top:8px;"><button class="btn primary sm" type="button" onclick="applyAuditFix('${qid}')">${st.isCorrect ? '更新為更完整詳解' : '套用 AI 修正並更新題庫'}</button></div>` : ''}
         </div>`;
+    }
+
+    function renderFigureArea(q, allowActions) {
+      if (q.svg) return `<div class="q-figure">${q.svg}</div>`;
+      if (allowActions && needsFigure(q)) {
+        const busy = !!figLoading[q.id];
+        return `
+          <div class="missing-fig">
+            <span>⚠️ 本題提到附圖／附表，但目前尚未配圖。</span>
+            <div class="filters">
+              <button class="btn ai sm" type="button" ${busy ? 'disabled' : ''} onclick="generateFigureForQuestion('${q.id}')">${busy ? '⏳ AI 繪圖中...' : '🎨 AI 立即補畫附圖'}</button>
+              <button class="btn danger sm" type="button" onclick="deleteQuestion('${q.id}')">🗑️ 刪除此題</button>
+            </div>
+          </div>`;
+      }
+      return '';
     }
 
     // ===== 計時器與導覽 =====
@@ -1167,8 +1339,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       db.current = id; saveDB(); renderAll();
     }
     function switchStage(st) {
-      const s = bank[db.current] || DEFAULT_BANK.acct;
-      const sDB = getSubjDB(db.current);
+      const s = bank[db.current] || DEFAULT_BANK.acct, sDB = getSubjDB(db.current);
       if (st === 'verify' && !sDB.unlocked) {
         const qs = s.questions || [];
         const pct = qs.length ? Math.round((sDB.best / qs.length) * 100) : 0;
@@ -1182,8 +1353,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
     }
 
     function renderHeaderAndStepper() {
-      const s = bank[db.current] || DEFAULT_BANK.acct;
-      const sDB = getSubjDB(db.current);
+      const s = bank[db.current] || DEFAULT_BANK.acct, sDB = getSubjDB(db.current);
       const qs = s.questions || [];
       const pct = qs.length ? Math.min(100, Math.round((sDB.best / qs.length) * 100)) : 0;
       const unlockedCount = SUBJ_ORDER.filter(id => getSubjDB(id).unlocked).length;
@@ -1220,8 +1390,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
     }
 
     function renderMain() {
-      const s = bank[db.current] || DEFAULT_BANK.acct;
-      const sDB = getSubjDB(db.current);
+      const s = bank[db.current] || DEFAULT_BANK.acct, sDB = getSubjDB(db.current);
       const allQs = s.questions || [];
       const app = document.getElementById('app');
 
@@ -1231,7 +1400,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
             <span class="badge-tag">重點 1</span><h2 class="card-title">${esc(SUBJ_NAMES[db.current])}核心判讀速查</h2>
             <p class="muted">先對齊段考判讀規則，再進第 2 關檢核是否真的都會。</p>
             <div class="grid-3">
-              ${s.tips.map(t => `<div class="tip-box ${esc(t.tone || 'tip-blue')}"><div class="tip-num">${esc(t.num)}</div><div style="font-weight:700;margin-bottom:4px;">${esc(t.label)}</div><div style="font-size:13px;color:#334155;">${esc(t.desc)}</div></div>`).join('')}
+              ${s.tips.map(t => `<div class="tip-box ${esc(t.tone || 'tip-blue')}"><div class="tip-num">${esc(t.num)}</div><div style="font-weight:700;margin-bottom:4px;">${esc(t.label)}</div><div style="font-size:13px;color:#334155;">${renderRichText(t.desc)}</div></div>`).join('')}
             </div>
           </div>` : '';
 
@@ -1239,7 +1408,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
           <div class="card">
             <span class="badge-tag rose">重點 2</span><h2 class="card-title">常見盲點與陷阱清單</h2>
             <div class="grid-2" style="margin-top:12px;">
-              ${s.balanceErrors.map((e, i) => `<div class="err-item"><div class="err-num">${i + 1}</div><div style="font-size:14px;">${esc(e)}</div></div>`).join('')}
+              ${s.balanceErrors.map((e, i) => `<div class="err-item"><div class="err-num">${i + 1}</div><div style="font-size:14px;">${renderRichText(e)}</div></div>`).join('')}
             </div>
           </div>` : '';
 
@@ -1360,17 +1529,18 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
                     ${renderDiffBadges(q)}
                     <span style="font-size:12px;color:var(--muted);">${esc(q.ch || SUBJ_NAMES[db.current])}</span>
                   </div>
-                  <div style="font-weight:700;margin:4px 0 8px;">${qIdx}. ${esc(q.q)}</div>
+                  <div class="q-stem">${qIdx}. ${renderRichText(q.q)}</div>
+                  ${renderFigureArea(q, true)}
                   ${(q.opts || []).map((o, oi) => `
                     <label class="opt">
                       <input type="radio" name="chk_${q.id}" ${ansMap[q.id] === oi ? 'checked' : ''} onchange="pickCheckAns('${q.id}',${oi})">
-                      <span>${String.fromCharCode(65 + oi)}. ${esc(o)}</span>
+                      <span>${String.fromCharCode(65 + oi)}. ${renderRichText(o)}</span>
                     </label>`).join('')}
                   ${isSubmitted ? `
                     <div class="notice ${ansMap[q.id] === q.ans ? 'ok' : 'err'}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
                       <div>
                         ${ansMap[q.id] === q.ans ? '正確' : (ansMap[q.id] === undefined ? `未作答，正解：${String.fromCharCode(65 + q.ans)}` : `答錯，正解：${String.fromCharCode(65 + q.ans)}`)}
-                        ${q.exp ? ' — ' + esc(q.exp) : ''}
+                        ${q.exp ? ' — ' + renderRichText(q.exp) : ''}
                       </div>
                       <button class="btn sm" type="button" onclick="auditQuestion('${q.id}')">🔍 懷疑有誤？AI 驗算</button>
                     </div>
@@ -1416,19 +1586,21 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
             ${mQs.map((q, idx) => `
               <div class="q-block">
                 <div style="margin-bottom:4px;">${renderDiffBadges(q)}<span style="font-size:12px;color:var(--muted);">${esc(q.ch || SUBJ_NAMES[db.current])}</span></div>
-                <div style="font-weight:700;margin:4px 0 8px;">${idx + 1}. ${esc(q.q)}</div>
+                <div class="q-stem">${idx + 1}. ${renderRichText(q.q)}</div>
+                ${q.svg ? `<div class="q-figure">${q.svg}</div>` : ''}
                 ${q.opts.map((o, oi) => `
                   <label class="opt">
                     <input type="radio" name="mock_${q.uid}" ${mockSession.answers[q.uid] === oi ? 'checked' : ''} ${mockSession.submitted ? 'disabled' : ''} onchange="pickMockAns('${q.uid}',${oi})">
-                    <span>${String.fromCharCode(65 + oi)}. ${esc(o)}</span>
+                    <span>${String.fromCharCode(65 + oi)}. ${renderRichText(o)}</span>
                   </label>`).join('')}
-                ${mockSession.submitted ? `<div class="notice ${mockSession.answers[q.uid] === q.ans ? 'ok' : 'err'}">${mockSession.answers[q.uid] === q.ans ? '正確' : `正解：${String.fromCharCode(65 + q.ans)}`} ${q.exp ? '— ' + esc(q.exp) : ''}</div>` : ''}
+                ${mockSession.submitted ? `<div class="notice ${mockSession.answers[q.uid] === q.ans ? 'ok' : 'err'}">${mockSession.answers[q.uid] === q.ans ? '正確' : `正解：${String.fromCharCode(65 + q.ans)}`} ${q.exp ? '— ' + renderRichText(q.exp) : ''}</div>` : ''}
               </div>`).join('')}
           </div>`;
         return;
       }
 
       // Stage 4: wrong
+      const qById = new Map(allQs.map(q => [q.id, q]));
       const chapters = [...new Set(allQs.map(q => q.ch).filter(Boolean))];
       const items = Object.values(sDB.wrong || {}).filter(w => {
         if (sDB.filterCh !== 'ALL' && w.ch !== sDB.filterCh) return false;
@@ -1453,21 +1625,25 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
             <select onchange="setFilter('filterTag',this.value)"><option value="ALL">全部錯因</option>${['觀念混淆','借貸顛倒','科目背錯','計算失誤','粗心看錯題'].map(t => `<option value="${esc(t)}" ${sDB.filterTag===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
             <select onchange="setFilter('filterStatus',this.value)"><option value="UNFIXED" ${sDB.filterStatus==='UNFIXED'?'selected':''}>未訂正</option><option value="FIXED" ${sDB.filterStatus==='FIXED'?'selected':''}>已訂正</option><option value="ALL" ${sDB.filterStatus==='ALL'?'selected':''}>全部</option></select>
           </div>
-          ${items.length ? items.map(w => `
-            <div class="q-block">
-              <div style="font-size:12px;color:var(--muted);">${esc(w.ch || SUBJ_NAMES[db.current])}</div>
-              <div style="font-weight:700;margin:4px 0;">${esc(w.q)}</div>
-              <div class="notice ok" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-                <div>正解：${String.fromCharCode(65 + (w.ans || 0))}${w.ansText ? '（' + esc(w.ansText) + '）' : ''}${w.exp ? ' — ' + esc(w.exp) : ''}</div>
-                <button class="btn sm" type="button" onclick="auditQuestion('${w.id}')">🔍 AI 驗算修正</button>
-              </div>
-              ${renderAuditBox(w.id)}
-              <div class="filters" style="margin-top:8px;">
-                <select onchange="setWrongMeta('${w.id}','tag',this.value)">${['觀念混淆','借貸顛倒','科目背錯','計算失誤','粗心看錯題'].map(t => `<option value="${esc(t)}" ${w.tag===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
-                <input type="text" placeholder="寫下自己的訂正筆記..." value="${esc(w.note || '')}" onchange="setWrongMeta('${w.id}','note',this.value)" style="flex:1;min-width:180px;">
-                <button class="btn ${w.fixed ? 'ok' : 'primary'}" type="button" onclick="toggleFixed('${w.id}')">${w.fixed ? '已訂正（點此還原）' : '標記已訂正'}</button>
-              </div>
-            </div>`).join('') : '<p class="muted" style="margin-top:14px;">目前篩選條件下沒有錯題。</p>'}
+          ${items.length ? items.map(w => {
+            const origQ = qById.get(w.id) || w;
+            return `
+              <div class="q-block">
+                <div style="font-size:12px;color:var(--muted);">${esc(w.ch || SUBJ_NAMES[db.current])}</div>
+                <div class="q-stem">${renderRichText(w.q)}</div>
+                ${renderFigureArea(origQ, true)}
+                <div class="notice ok" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>正解：${String.fromCharCode(65 + (w.ans || 0))}${w.ansText ? '（' + renderRichText(w.ansText) + '）' : ''}${w.exp ? ' — ' + renderRichText(w.exp) : ''}</div>
+                  <button class="btn sm" type="button" onclick="auditQuestion('${w.id}')">🔍 AI 驗算修正</button>
+                </div>
+                ${renderAuditBox(w.id)}
+                <div class="filters" style="margin-top:8px;">
+                  <select onchange="setWrongMeta('${w.id}','tag',this.value)">${['觀念混淆','借貸顛倒','科目背錯','計算失誤','粗心看錯題'].map(t => `<option value="${esc(t)}" ${w.tag===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+                  <input type="text" placeholder="寫下自己的訂正筆記..." value="${esc(w.note || '')}" onchange="setWrongMeta('${w.id}','note',this.value)" style="flex:1;min-width:180px;">
+                  <button class="btn ${w.fixed ? 'ok' : 'primary'}" type="button" onclick="toggleFixed('${w.id}')">${w.fixed ? '已訂正（點此還原）' : '標記已訂正'}</button>
+                </div>
+              </div>`;
+          }).join('') : '<p class="muted" style="margin-top:14px;">目前篩選條件下沒有錯題。</p>'}
         </div>`;
     }
 
@@ -1536,7 +1712,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         const sp = shuffleArr(pairs);
         return {
           uid: `m_${idx}_${q.id}`, origId: q.id, ch: q.ch, diff: q.diff, source: q.source,
-          q: q.q, opts: sp.map(x => x.text), ans: Math.max(0, sp.findIndex(x => x.isAns)), exp: q.exp
+          q: q.q, svg: q.svg || '', opts: sp.map(x => x.text), ans: Math.max(0, sp.findIndex(x => x.isAns)), exp: q.exp
         };
       });
       mockSession = { questions: shuffled, answers: {}, submitted: false, score: 0 };
@@ -1633,16 +1809,20 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       const subj = document.getElementById('examTargetSubj').value || db.current;
       const defaultCh = getDefaultCh();
       const s = bank[subj] || DEFAULT_BANK.acct;
-      const sysPrompt = `你是台灣高一專業考古題數位化與審題助理。請完整抽取所有選擇題，並對每一題「獨立驗算核對正解」。若原卷解答與你的驗算不符、或原題缺漏選項，請在 warning 欄位寫明原因，並在 ans 填入你驗算後的正確索引（0~3）。`;
+      const sysPrompt = `你是台灣高一專業考古題數位化與審題助理。請完整抽取所有選擇題，並對每一題「獨立驗算核對正解」。
+- 數學公式、分數、向量一律用 $...$ 包覆（JSON 內反斜線需雙重跳脫）。
+- 若原卷該題附有圖表，請盡量在 svg 欄位以簡潔清晰的 <svg viewBox="0 0 380 240">...</svg> 重繪該圖；若無法重繪則將圖表資訊完整轉述於題幹文字中，避免出現看無圖的題目。
+- 若原卷解答與你的驗算不符，請在 warning 寫明原因，並在 ans 填入驗算後的正確索引（0~3）。`;
       const instruction = `目標科目：${SUBJ_NAMES[subj]}（${s.subtitle}）
 預設章節標籤：${defaultCh}
-請從附上的考卷檔案／文字中抽取單選題，並為每題標註難度（basic / exam / hard）與詳解，嚴格回傳 JSON：
+嚴格回傳 JSON：
 {
   "questions": [
     {
       "ch": "章節",
       "diff": "basic 或 exam 或 hard",
-      "q": "完整題目文字（含借貸或條件）",
+      "q": "完整題目文字",
+      "svg": "需要附圖時填入 <svg viewBox='0 0 380 240' xmlns='http://www.w3.org/2000/svg'>...</svg>，否則留空字串",
       "opts": ["選項A", "選項B", "選項C", "選項D"],
       "ans": 0,
       "exp": "清楚詳解",
@@ -1674,9 +1854,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         pendingExamQuestions = await aiExtractQuestionsFromParts([{ text: raw }], '考古題(AI驗算)');
         setExamStatus(`✅ AI 完成解析與驗算，共 ${pendingExamQuestions.length} 題，請核對後套用。`);
         renderExamPreview();
-      } catch (err) {
-        setExamStatus(`❌ AI 解析失敗：${err.message}`);
-      }
+      } catch (err) { setExamStatus(`❌ AI 解析失敗：${err.message}`); }
     }
 
     async function onExamFilePicked(e) {
@@ -1744,11 +1922,8 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         document.getElementById('examRawText').value = raw;
         if (hasAiKey() && raw.trim()) { await aiParseFromTextarea(); return; }
         reparseExamText();
-      } catch (err) {
-        setExamStatus(`❌ 解析失敗：${err && err.message ? err.message : err}`);
-      } finally {
-        e.target.value = '';
-      }
+      } catch (err) { setExamStatus(`❌ 解析失敗：${err && err.message ? err.message : err}`); }
+      finally { e.target.value = ''; }
     }
 
     async function runOfflineOcr(source, label) {
@@ -1885,6 +2060,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
             <input type="checkbox" style="margin-top:6px;" ${q.selected ? 'checked' : ''} onchange="pendingExamQuestions[${i}].selected=this.checked">
             <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
               ${q.warning ? `<div class="notice warn" style="margin:0;padding:6px 10px;font-size:12px;">⚠️ AI 審題提醒：${esc(q.warning)}</div>` : ''}
+              ${q.svg ? `<div class="q-figure" style="margin:4px 0;">${q.svg}</div>` : ''}
               <input type="text" value="${esc(q.q)}" onchange="pendingExamQuestions[${i}].q=this.value" placeholder="題目文字">
               <div class="grid-2" style="gap:6px;">
                 ${q.opts.map((o, oi) => `<input type="text" value="${esc(o)}" onchange="pendingExamQuestions[${i}].opts[${oi}]=this.value" placeholder="選項 ${String.fromCharCode(65 + oi)}">`).join('')}
