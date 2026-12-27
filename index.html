@@ -289,7 +289,16 @@
     function mergeBank(ext) {
       const out = {};
       SUBJ_ORDER.forEach(k => {
-        const base = DEFAULT_BANK[k];
+        const base = DEFAULT_BANK[k] || {
+          title: (SUBJ_NAMES[k] || k) + '閉環系統',
+          subtitle: '待補範圍',
+          scopeTag: SUBJ_NAMES[k] || k,
+          passRate: 0.8,
+          tips: [],
+          balanceErrors: [],
+          journals: [],
+          questions: []
+        };
         const item = (ext && typeof ext === 'object' && ext[k] && typeof ext[k] === 'object') ? ext[k] : {};
         out[k] = {
           title: item.title || base.title,
