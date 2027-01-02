@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>段考閉環學習系統（AI 自適應完整版）</title>
+  <title>段考閉環學習系統（AI 雲端同步版）</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <style>
     :root {
@@ -19,14 +19,14 @@
     .brand-icon { width:40px; height:40px; border-radius:12px; background:var(--primary-soft); color:var(--primary); display:grid; place-items:center; font-weight:800; font-size:18px; }
     .brand-title { font-size:17px; font-weight:800; line-height:1.25; }
     .brand-sub { font-size:12px; color:var(--muted); }
-    .progress-wrap { flex:1; min-width:190px; max-width:340px; }
+    .progress-wrap { flex:1; min-width:180px; max-width:320px; }
     .progress-meta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:5px; }
     .progress-bar { height:7px; border-radius:999px; background:#e2e8f0; overflow:hidden; }
     .progress-fill { height:100%; width:0%; background:var(--primary); transition:width .25s ease; }
     .header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
     .timer-pill { background:#f8fafc; border:1px solid var(--border); border-radius:999px; padding:5px 10px; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:6px; }
     .menu-wrap { position:relative; }
-    .dropdown-menu { display:none; position:absolute; right:0; top:calc(100% + 8px); width:245px; background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 30px rgba(15,23,42,.12); padding:6px; z-index:60; }
+    .dropdown-menu { display:none; position:absolute; right:0; top:calc(100% + 8px); width:250px; background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 30px rgba(15,23,42,.12); padding:6px; z-index:60; }
     .dropdown-menu.open { display:block; }
     .menu-item { width:100%; border:0; background:transparent; color:var(--text); padding:10px 12px; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; }
     .menu-item:hover { background:#f8fafc; }
@@ -52,6 +52,7 @@
     .dot { width:7px; height:7px; border-radius:999px; display:inline-block; }
     .dot.ok { background:#22c55e; }
     .dot.warn { background:#f59e0b; }
+    .dot.err { background:#ef4444; }
     .subj-pill.active .dot.ok { background:#bbf7d0; }
     .scope-tag { background:var(--primary-soft); color:var(--primary); padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; }
     .stepper { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; background:#fff; border:1px solid var(--border); border-radius:14px; padding:8px; margin-bottom:18px; }
@@ -147,7 +148,7 @@
         <div class="brand-icon">📘</div>
         <div>
           <div class="brand-title" id="headerTitle">段考閉環學習系統</div>
-          <div class="brand-sub" id="headerSub">多科段考閉環・本機自動存檔</div>
+          <div class="brand-sub" id="headerSub">多科段考閉環・雲端即時同步</div>
         </div>
       </div>
       <div class="progress-wrap">
@@ -161,13 +162,16 @@
           <button class="btn sm" id="timerBtn" type="button" onclick="toggleTimer()">開始</button>
           <button class="btn sm" type="button" onclick="resetTimer()">重設</button>
         </div>
+        <button class="btn" id="cloudBtn" type="button" onclick="openSyncModal()">☁️ 未同步</button>
         <div class="menu-wrap">
           <button class="btn" id="settingsMenuBtn" type="button" onclick="toggleSettingsMenu(event)">⚙️ 設定</button>
           <div id="settingsMenu" class="dropdown-menu">
+            <button class="menu-item" type="button" onclick="closeSettingsMenu();openSyncModal()"><span>☁️ 家庭雲端同步</span><span id="menuCloudLabel" style="font-size:11px;color:var(--muted);"></span></button>
             <button class="menu-item" type="button" onclick="closeSettingsMenu();openAiModal()"><span>✨ AI 引擎設定</span><span id="menuAiLabel" style="font-size:11px;color:var(--muted);"></span></button>
+            <div class="menu-sep"></div>
             <button class="menu-item" type="button" onclick="closeSettingsMenu();openExamModal('graded')"><span>🎯 拍平時考錯題診斷</span><span style="font-size:11px;color:#e11d48;">只抓錯題</span></button>
             <button class="menu-item" type="button" onclick="closeSettingsMenu();openExamModal('blank')"><span>📄 上傳考古題（多檔）</span><span style="font-size:11px;color:var(--muted);">全卷分科</span></button>
-            <button class="menu-item" type="button" onclick="closeSettingsMenu();openManageModal()"><span>💾 備份與同步</span><span id="menuManageLabel" style="font-size:11px;color:var(--muted);"></span></button>
+            <button class="menu-item" type="button" onclick="closeSettingsMenu();openManageModal()"><span>💾 進度總覽與備份</span><span id="menuManageLabel" style="font-size:11px;color:var(--muted);"></span></button>
             <div class="menu-sep"></div>
             <button class="menu-item" type="button" onclick="closeSettingsMenu();showGuideBanner()"><span>💡 顯示新手 3 步小抄</span></button>
           </div>
@@ -204,6 +208,57 @@
 
   <div id="toastBox"></div>
 
+  <!-- 家庭跨裝置雲端同步視窗 -->
+  <div id="syncModal" class="modal-backdrop" onclick="if(event.target===this)closeSyncModal()">
+    <div class="modal-box" style="max-width:680px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:17px;">☁️ 家庭跨裝置即時同步（Firebase）</strong>
+        <button class="btn" type="button" onclick="closeSyncModal()">關閉</button>
+      </div>
+      <p class="muted" style="margin:8px 0 12px;">
+        綁定後，<strong>電腦、媽媽手機、女兒手機</strong>的「題庫、上傳的考古題、作答成績、錯題訂正本」都會自動雙向即時同步。
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:5px;">Firebase Realtime Database 網址</label>
+          <input id="syncUrlInput" type="text" placeholder="https://你的專案-default-rtdb.asia-southeast1.firebasedatabase.app" style="width:100%;">
+        </div>
+        <div class="grid-2">
+          <div>
+            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:5px;">家庭同步碼（自訂密碼，至少 4 碼）</label>
+            <input id="syncCodeInput" type="password" placeholder="例如：chiu2027study" style="width:100%;">
+          </div>
+          <div>
+            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:5px;">這台裝置名稱（選填）</label>
+            <input id="syncDeviceInput" type="text" placeholder="例如：媽媽電腦 / 女兒手機" style="width:100%;">
+          </div>
+        </div>
+
+        <div class="filters">
+          <button class="btn primary" id="saveSyncBtn" type="button" onclick="saveAndConnectCloud()">儲存並啟動即時同步</button>
+          <button class="btn" id="manualSyncBtn" type="button" onclick="manualCloudSync()">立即手動同步</button>
+          <button class="btn ok" id="copyPairBtn" type="button" onclick="copyPairingCode()">📋 複製綁定碼（傳 LINE 給另一台）</button>
+          <button class="btn danger" id="disconnectSyncBtn" type="button" onclick="disconnectCloud()">中斷雲端</button>
+        </div>
+
+        <div id="syncModalStatus" class="status-box">尚未設定雲端同步。</div>
+
+        <details style="margin-top:4px;">
+          <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--primary);">📲 第二台裝置快速綁定？點此貼上 LINE 收到的綁定碼</summary>
+          <div class="filters" style="margin-top:8px;">
+            <input id="pastePairInput" type="text" placeholder="貼上 SYNC:... 綁定碼" style="flex:1;min-width:200px;">
+            <button class="btn primary sm" type="button" onclick="applyPairingCode()">一鍵套用並連線</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="notice ok" style="margin-top:14px;font-size:13px;">
+        <strong>隱私與獨立分頁說明：</strong>家庭同步碼會經 SHA-256 雜湊成專屬房間路徑，外人無法猜測；各裝置切換不同科目畫面時不會互相干擾。Gemini API Key 僅存本機，不會上傳至雲端。
+      </div>
+    </div>
+  </div>
+
   <!-- AI 設定視窗 -->
   <div id="aiModal" class="modal-backdrop" onclick="if(event.target===this)closeAiModal()">
     <div class="modal-box" style="max-width:640px;">
@@ -238,7 +293,7 @@
         </div>
         <div id="aiCfgStatus" class="muted" style="margin:0;"></div>
       </div>
-      <div class="notice ok" style="margin-top:14px;font-size:13px;"><strong>隱私保證：</strong>你的 API Key 只存在這台裝置的瀏覽器（<code>localStorage</code>），絕不會上傳至 GitHub，也不會被匯出到 <code>bank.json</code> 或進度備份檔中。</div>
+      <div class="notice ok" style="margin-top:14px;font-size:13px;"><strong>隱私保證：</strong>你的 API Key 只存在這台裝置的瀏覽器（<code>localStorage</code>），絕不會上傳至 GitHub 或 Firebase 雲端。</div>
     </div>
   </div>
 
@@ -290,7 +345,7 @@
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
         <div>
           <strong style="font-size:17px;">考卷上傳・錯題診斷與自動分科</strong>
-          <div class="muted" style="margin:3px 0 0;">先選擇上傳的是<strong>「已批改的小考卷」</strong>還是<strong>「空白考古題」</strong>，支援一次多選圖檔、PDF 或 Word。</div>
+          <div class="muted" style="margin:3px 0 0;">先選擇上傳的是<strong>「已批改的小考卷」</strong>還是<strong>「空白考古題」</strong>，支援一次多選圖檔、PDF 或 Word；寫入後會自動同步到所有裝置。</div>
         </div>
         <button class="btn" type="button" onclick="closeExamModal()">關閉</button>
       </div>
@@ -360,27 +415,27 @@
   <div id="manageModal" class="modal-backdrop" onclick="if(event.target===this)closeManageModal()">
     <div class="modal-box" style="max-width:720px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong style="font-size:17px;">進度總覽、備份與 GitHub 同步</strong>
+        <strong style="font-size:17px;">進度總覽、離線備份與重置</strong>
         <button class="btn" type="button" onclick="closeManageModal()">關閉</button>
       </div>
       <div class="grid-4" style="margin-top:14px;" id="overviewStats"></div>
       <div id="unsyncedNotice"></div>
       <div class="card" style="margin-top:14px;padding:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-          <strong>同步題庫與進度備份</strong>
+          <strong>離線檔案備份（選用）</strong>
           <span id="manageBankSource" style="font-size:12px;color:var(--muted);"></span>
         </div>
-        <p class="muted" style="margin:6px 0 10px;">AI 生成的新題與上傳的考卷會自動保存於此裝置；若要讓其他裝置也能看到，請下載 <code>bank.json</code> 覆蓋 GitHub 根目錄（不含 API Key）。</p>
+        <p class="muted" style="margin:6px 0 10px;">若已開啟「☁️ 家庭雲端同步」，系統會自動跨裝置同步；此處提供額外的 JSON 檔案備份下載。</p>
         <div class="filters">
           <button class="btn primary" type="button" onclick="downloadBankJson()">下載 bank.json</button>
           <button class="btn" type="button" onclick="exportBackup()">匯出作答進度</button>
           <label class="btn" style="cursor:pointer;">還原作答進度<input type="file" accept=".json" style="display:none" onchange="handleBackupImport(event)"></label>
-          <button class="btn" id="clearLocalEditsBtn" type="button" onclick="clearLocalBankEdits()">捨棄本機題庫、重抓 GitHub</button>
+          <button class="btn" id="clearLocalEditsBtn" type="button" onclick="clearLocalBankEdits()">清空新增題庫、恢復預設</button>
         </div>
       </div>
       <div class="card" style="padding:16px;border-color:#fecaca;background:#fffafa;margin-bottom:0;">
         <strong style="color:var(--err);">危險操作：清除目前科目作答紀錄</strong>
-        <p class="muted" style="margin:6px 0 10px;">只會清除目前科目的作答、成績與錯題（不影響其他科，也不會刪除題庫或 API Key）。</p>
+        <p class="muted" style="margin:6px 0 10px;">只會清除目前科目的作答、成績與錯題（若已連線雲端，也會同步清除）。</p>
         <div class="filters">
           <label style="font-size:13px;"><input type="checkbox" id="resetConfirmChk" onchange="document.getElementById('resetRealBtn').disabled=!this.checked"> 我確定要清除目前科目紀錄</label>
           <button class="btn danger" id="resetRealBtn" type="button" disabled onclick="resetSubj()">清除本科紀錄</button>
@@ -396,6 +451,7 @@
     const DB_KEY = 'shs_loop_v8_db';
     const LOCAL_BANK_KEY = 'shs_loop_v8_local_bank';
     const AI_CFG_KEY = 'shs_loop_v8_ai_cfg';
+    const CLOUD_CFG_KEY = 'shs_loop_v8_cloud_cfg';
     const GUIDE_KEY = 'shs_loop_v8_guide_seen';
     const EXAM_SEC = 25 * 60;
     const SUBJ_ORDER = ['acct', 'chem', 'cs', 'geo', 'chi', 'math', 'eng', 'buss'];
@@ -544,7 +600,6 @@
         .replace(/\x0d(ight|ightarrow|ho)/g, '\\r$1');
     }
 
-    // ===== 強化版 AI JSON 解析器（自動修復未雙重跳脫的 LaTeX 反斜線） =====
     function repairJsonBackslashes(str) {
       let out = '', inStr = false;
       for (let i = 0; i < str.length; i++) {
@@ -584,15 +639,13 @@
       }
     }
 
-    // ===== 智慧數學公式渲染（KaTeX + 會計金額保護 + 裸 LaTeX 支援） =====
+    // ===== 智慧數學公式渲染 =====
     const LATEX_CMD_RE = /\\(?:frac|dfrac|tfrac|sqrt|vec|overrightarrow|log|ln|sin|cos|tan|cot|sec|csc|theta|alpha|beta|gamma|delta|Delta|pi|sigma|Sigma|omega|times|div|pm|mp|cdot|le|ge|leq|geq|neq|approx|equiv|infty|angle|triangle|perp|parallel|overline|underline|sum|prod|int|lim|to|rightarrow|Rightarrow|left|right|binom|text|mathrm|mathbf|sim|circ)\b/;
-
     function katexSafe(tex, displayMode) {
       if (!window.katex) return esc(tex);
       try { return window.katex.renderToString(tex, { displayMode:!!displayMode, throwOnError:false, strict:false }); }
       catch (_) { return esc(tex); }
     }
-
     function renderTextWithBareLatex(seg) {
       if (!seg) return '';
       if (window.katex && LATEX_CMD_RE.test(seg)) {
@@ -603,8 +656,7 @@
           out += esc(seg.slice(last, m.index));
           const chunk = m[0];
           if (LATEX_CMD_RE.test(chunk)) {
-            const lead = (chunk.match(/^\s*/) || [''])[0];
-            const trail = (chunk.match(/\s*$/) || [''])[0];
+            const lead = (chunk.match(/^\s*/) || [''])[0], trail = (chunk.match(/\s*$/) || [''])[0];
             out += esc(lead) + katexSafe(chunk.trim(), false) + esc(trail);
           } else out += esc(chunk);
           last = m.index + chunk.length;
@@ -613,14 +665,9 @@
       }
       return esc(seg);
     }
-
     function isLikelyCurrencySpan(inner) {
-      if (!inner || /[\u4e00-\u9fff\n]/.test(inner)) return true;
-      if (/^\s|\s$/.test(inner)) return true;
-      if (/^\d{1,3}(?:,\d{3})+/.test(inner)) return true;
-      return false;
+      return !inner || /[\u4e00-\u9fff\n]/.test(inner) || /^\s|\s$/.test(inner) || /^\d{1,3}(?:,\d{3})+/.test(inner);
     }
-
     function renderRichText(raw) {
       if (raw == null) return '';
       const str = fixBrokenLatexControls(raw);
@@ -633,27 +680,20 @@
         if (str.startsWith('\\[', i)) { const e = str.indexOf('\\]', i + 2); if (e > i + 2) { flushBuf(); out += katexSafe(str.slice(i + 2, e).trim(), true); i = e + 2; continue; } }
         if (str.startsWith('\\(', i)) { const e = str.indexOf('\\)', i + 2); if (e > i + 2) { flushBuf(); out += katexSafe(str.slice(i + 2, e).trim(), false); i = e + 2; continue; } }
         if (str[i] === '$') {
-          let e = i + 1;
-          while (e < str.length) { if (str[e] === '$' && str[e - 1] !== '\\') break; e++; }
-          if (e < str.length) {
-            const inner = str.slice(i + 1, e);
-            if (!isLikelyCurrencySpan(inner)) { flushBuf(); out += katexSafe(inner, false); i = e + 1; continue; }
-          }
+          let e = i + 1; while (e < str.length) { if (str[e] === '$' && str[e - 1] !== '\\') break; e++; }
+          if (e < str.length) { const inner = str.slice(i + 1, e); if (!isLikelyCurrencySpan(inner)) { flushBuf(); out += katexSafe(inner, false); i = e + 1; continue; } }
         }
         buf += str[i++];
       }
-      flushBuf();
-      return out;
+      flushBuf(); return out;
     }
 
-    // ===== 安全 SVG 淨化器 =====
     function sanitizeSvg(svgRaw) {
       if (!svgRaw || typeof svgRaw !== 'string' || !svgRaw.toLowerCase().includes('<svg')) return '';
       try {
         const doc = new DOMParser().parseFromString(svgRaw.trim(), 'image/svg+xml');
         if (doc.querySelector('parsererror')) return '';
-        const svg = doc.documentElement;
-        if (!svg || svg.tagName.toLowerCase() !== 'svg') return '';
+        const svg = doc.documentElement; if (!svg || svg.tagName.toLowerCase() !== 'svg') return '';
         const blocked = new Set(['script','foreignobject','iframe','object','embed','link','meta','animate','set']);
         svg.querySelectorAll('*').forEach(el => {
           if (blocked.has(el.tagName.toLowerCase())) { el.remove(); return; }
@@ -676,19 +716,17 @@
     let remoteBank = null;
     let localEdits = safeParse(LOCAL_BANK_KEY, {}) || {};
     let aiCfg = safeParse(AI_CFG_KEY, { apiKey:'', model:'gemini-2.5-flash' }) || { apiKey:'', model:'gemini-2.5-flash' };
+    let cloudCfg = safeParse(CLOUD_CFG_KEY, { dbUrl:'', syncCode:'', deviceName:'' }) || { dbUrl:'', syncCode:'', deviceName:'' };
     let bank = {};
 
     function normalizeQObj(q, fb) {
       return {
-        id: cleanId(q.id, fb),
-        ch: String(q.ch || ''),
+        id: cleanId(q.id, fb), ch: String(q.ch || ''),
         diff: ['basic','exam','hard'].includes(q.diff) ? q.diff : 'exam',
-        source: String(q.source || '題庫'),
-        q: fixBrokenLatexControls(q.q || ''),
+        source: String(q.source || '題庫'), q: fixBrokenLatexControls(q.q || ''),
         svg: sanitizeSvg(q.svg || ''),
         opts: Array.isArray(q.opts) ? q.opts.slice(0, 4).map(fixBrokenLatexControls) : [],
-        ans: Number.isInteger(q.ans) ? q.ans : 0,
-        exp: fixBrokenLatexControls(q.exp || '')
+        ans: Number.isInteger(q.ans) ? q.ans : 0, exp: fixBrokenLatexControls(q.exp || '')
       };
     }
 
@@ -697,8 +735,7 @@
       const hasQ = Array.isArray(over.questions) && (allowEmptyQ || over.questions.length > 0);
       const mergedCtx = [...new Set([...(base.aiExamContext || []), ...(Array.isArray(over.aiExamContext) ? over.aiExamContext : [])])].slice(-12);
       return {
-        title: over.title || base.title,
-        subtitle: over.subtitle || base.subtitle,
+        title: over.title || base.title, subtitle: over.subtitle || base.subtitle,
         scopeTag: over.scopeTag || over.scope || base.scopeTag,
         passRate: typeof over.passRate === 'number' ? over.passRate : base.passRate,
         tips: Array.isArray(over.tips) && over.tips.length ? over.tips : base.tips,
@@ -726,17 +763,450 @@
     if (!db.subjects || typeof db.subjects !== 'object') db.subjects = {};
 
     let remainSec = EXAM_SEC, timerId = null, toastTimer = null;
-    let examUploadMode = 'graded';
-    let pendingExamQuestions = [], pendingExamContextBySubj = {};
+    let examUploadMode = 'graded', pendingExamQuestions = [], pendingExamContextBySubj = {};
     let checkFilter = 'ALL', wrongDrill = null, mockSession = null;
     let auditState = {}, figLoading = {}, quickGenLoading = false;
 
+    // ===== 雲端即時同步引擎（Firebase Realtime Database REST + SSE） =====
+    const CLIENT_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
+    let cloudRoomId = '';
+    let cloudStatus = 'off'; // 'off' | 'syncing' | 'ok' | 'err'
+    let cloudLastMsg = '';
+    let cloudStream = null;
+    let cloudPollTimer = null;
+    const pushTimers = {};
+    let pendingRemoteRender = false;
+
+    function normalizeDbUrl(url) { return String(url || '').trim().replace(/\/+$/, ''); }
+    function hasCloudCfg() { return /^https:\/\/[a-zA-Z0-9.-]+/.test(normalizeDbUrl(cloudCfg.dbUrl)) && String(cloudCfg.syncCode || '').trim().length >= 4; }
+
+    async function computeRoomId(code) {
+      const text = 'study-loop-room-v1:' + String(code || '').trim();
+      try {
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return 'fam_' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 28);
+        }
+      } catch (_) {}
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      return 'fam_' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function updateCloudIndicator() {
+      const btn = document.getElementById('cloudBtn');
+      const menuLbl = document.getElementById('menuCloudLabel');
+      const modalSt = document.getElementById('syncModalStatus');
+      if (btn) {
+        if (cloudStatus === 'ok') btn.innerHTML = `<span class="dot ok"></span>☁️ 已同步`;
+        else if (cloudStatus === 'syncing') btn.innerHTML = `<span class="dot warn"></span>☁️ 同步中`;
+        else if (cloudStatus === 'err') btn.innerHTML = `<span class="dot err"></span>☁️ 同步異常`;
+        else btn.innerHTML = `☁️ 未同步`;
+      }
+      if (menuLbl) {
+        menuLbl.innerHTML = cloudStatus === 'ok' ? '<span style="color:var(--ok);">● 即時同步中</span>'
+          : cloudStatus === 'err' ? '<span style="color:var(--err);">● 異常</span>'
+          : cloudStatus === 'syncing' ? '<span style="color:var(--warn);">● 同步中</span>'
+          : '<span style="color:var(--muted);">● 未設定</span>';
+      }
+      if (modalSt && cloudLastMsg) {
+        modalSt.className = 'status-box ' + (cloudStatus === 'ok' ? 'ok' : cloudStatus === 'err' ? 'err' : cloudStatus === 'syncing' ? 'warn' : '');
+        modalSt.textContent = cloudLastMsg;
+      }
+    }
+
+    function isUserEditingField() {
+      const el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return true;
+      return ['examModal','aiModal','adaptiveModal','syncModal','manageModal'].some(id => {
+        const m = document.getElementById(id); return m && m.style.display === 'block';
+      });
+    }
+
+    function scheduleSafeRenderFromCloud(toastText) {
+      if (isUserEditingField()) {
+        pendingRemoteRender = true;
+        if (toastText) showToast(toastText);
+      } else {
+        renderAll();
+        if (toastText) showToast(toastText);
+      }
+    }
+
+    async function cloudFetchJson(subPath, method, payload) {
+      if (!hasCloudCfg() || !cloudRoomId) return null;
+      const url = `${normalizeDbUrl(cloudCfg.dbUrl)}/rooms/${cloudRoomId}${subPath}.json`;
+      const opts = { method: method || 'GET', headers: {} };
+      if (payload !== undefined) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(payload);
+      }
+      const res = await fetch(url, opts);
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (_) {}
+        if (res.status === 401 || res.status === 403) throw new Error(`權限不足，請確認 Firebase「規則」已貼上 rooms 規則並按發布（${msg}）`);
+        if (res.status === 404) throw new Error(`找不到資料庫，請檢查 Firebase 網址是否正確`);
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    function normalizeProgressPayload(p) {
+      if (!p || typeof p !== 'object') return null;
+      return {
+        answers: (p.answers && typeof p.answers === 'object') ? p.answers : {},
+        wrong: (p.wrong && typeof p.wrong === 'object') ? p.wrong : {},
+        best: Number(p.best) || 0,
+        mockBest: Number(p.mockBest) || 0,
+        unlocked: !!p.unlocked,
+        submitted: !!p.submitted,
+        filterCh: p.filterCh || 'ALL',
+        filterTag: p.filterTag || 'ALL',
+        filterStatus: p.filterStatus || 'UNFIXED',
+        updatedAt: Number(p.updatedAt) || 0,
+        resetAt: Number(p.resetAt) || 0,
+        _by: p._by || ''
+      };
+    }
+
+    function mergeBankSubjectsInitial(localSubj, remoteSubj) {
+      if (!localSubj) return remoteSubj;
+      if (!remoteSubj) return localSubj;
+      const map = new Map();
+      (remoteSubj.questions || []).forEach(q => map.set(q.id, q));
+      (localSubj.questions || []).forEach(q => map.set(q.id, q));
+      const mergedCtx = [...new Set([...(remoteSubj.aiExamContext || []), ...(localSubj.aiExamContext || [])])].slice(-12);
+      const base = (remoteSubj._updatedAt || 0) >= (localSubj._updatedAt || 0) ? remoteSubj : localSubj;
+      return { ...base, aiExamContext: mergedCtx, questions: Array.from(map.values()), _updatedAt: Date.now(), _by: CLIENT_ID };
+    }
+
+    function queuePushProgress(subjId) {
+      if (!hasCloudCfg() || !cloudRoomId || !SUBJ_ORDER.includes(subjId)) return;
+      clearTimeout(pushTimers['p_' + subjId]);
+      pushTimers['p_' + subjId] = setTimeout(async () => {
+        try {
+          cloudStatus = 'syncing'; updateCloudIndicator();
+          const sDB = getSubjDB(subjId);
+          const payload = { ...sDB, updatedAt: sDB.updatedAt || Date.now(), _by: CLIENT_ID, _device: cloudCfg.deviceName || '' };
+          await cloudFetchJson(`/progress/${subjId}`, 'PUT', payload);
+          cloudStatus = 'ok';
+          cloudLastMsg = `✅ 已即時同步（${new Date().toLocaleTimeString()}）`;
+          updateCloudIndicator();
+        } catch (err) {
+          cloudStatus = 'err'; cloudLastMsg = `❌ 上傳進度失敗：${err.message}`; updateCloudIndicator();
+        }
+      }, 450);
+    }
+
+    function queuePushBank(subjIds) {
+      if (!hasCloudCfg() || !cloudRoomId) return;
+      const list = Array.isArray(subjIds) ? subjIds : [subjIds];
+      list.filter(sid => SUBJ_ORDER.includes(sid)).forEach(sid => {
+        clearTimeout(pushTimers['b_' + sid]);
+        pushTimers['b_' + sid] = setTimeout(async () => {
+          try {
+            cloudStatus = 'syncing'; updateCloudIndicator();
+            const item = localEdits[sid];
+            if (item) {
+              const payload = { ...item, _updatedAt: item._updatedAt || Date.now(), _by: CLIENT_ID, _device: cloudCfg.deviceName || '' };
+              await cloudFetchJson(`/bank/${sid}`, 'PUT', payload);
+            } else {
+              await cloudFetchJson(`/bank/${sid}`, 'DELETE');
+            }
+            cloudStatus = 'ok';
+            cloudLastMsg = `✅ 題庫已同步至雲端（${new Date().toLocaleTimeString()}）`;
+            updateCloudIndicator();
+          } catch (err) {
+            cloudStatus = 'err'; cloudLastMsg = `❌ 上傳題庫失敗：${err.message}`; updateCloudIndicator();
+          }
+        }, 300);
+      });
+    }
+
+    function applyCloudSnapshot(data, isInitial) {
+      let bankChanged = false, progChanged = false;
+      const toPushBank = [], toPushProg = [];
+      const rBank = (data && data.bank && typeof data.bank === 'object') ? data.bank : {};
+      const rProg = (data && data.progress && typeof data.progress === 'object') ? data.progress : {};
+
+      SUBJ_ORDER.forEach(sid => {
+        const rb = rBank[sid], lb = localEdits[sid];
+        if (rb && typeof rb === 'object') {
+          if (rb._by !== CLIENT_ID) {
+            if (isInitial && lb && (lb.questions || []).length) {
+              const merged = mergeBankSubjectsInitial(lb, rb);
+              localEdits[sid] = merged; bankChanged = true;
+              if (merged.questions.length !== (rb.questions || []).length) toPushBank.push(sid);
+            } else if (!lb || (Number(rb._updatedAt) || 0) > (Number(lb._updatedAt) || 0)) {
+              localEdits[sid] = rb; bankChanged = true;
+            }
+          }
+        } else if (isInitial && lb) {
+          toPushBank.push(sid);
+        }
+
+        const rp = normalizeProgressPayload(rProg[sid]), lp = db.subjects[sid] ? normalizeProgressPayload(db.subjects[sid]) : null;
+        if (rp) {
+          if (rp._by !== CLIENT_ID) {
+            if (!lp || rp.updatedAt > lp.updatedAt) {
+              db.subjects[sid] = rp; progChanged = true;
+            } else if (isInitial && lp.updatedAt > rp.updatedAt) {
+              toPushProg.push(sid);
+            }
+          }
+        } else if (isInitial && lp && (lp.best > 0 || Object.keys(lp.answers).length || Object.keys(lp.wrong).length)) {
+          toPushProg.push(sid);
+        }
+      });
+
+      if (bankChanged) { try { localStorage.setItem(LOCAL_BANK_KEY, JSON.stringify(localEdits)); } catch (_) {} rebuildBank(); }
+      if (progChanged) { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {} }
+      if (toPushBank.length) queuePushBank(toPushBank);
+      toPushProg.forEach(sid => queuePushProgress(sid));
+      return { bankChanged, progChanged };
+    }
+
+    function applyCloudEvent(path, data) {
+      if (!path) return;
+      if (path === '/') {
+        const res = applyCloudSnapshot(data || {}, false);
+        if (res.bankChanged || res.progChanged) scheduleSafeRenderFromCloud('☁️ 已從雲端同步最新資料');
+        return;
+      }
+      const mBank = path.match(/^\/bank\/([a-z]+)$/);
+      if (mBank && SUBJ_ORDER.includes(mBank[1])) {
+        const sid = mBank[1];
+        if (data === null) {
+          if (localEdits[sid]) { delete localEdits[sid]; try { localStorage.setItem(LOCAL_BANK_KEY, JSON.stringify(localEdits)); } catch (_) {} rebuildBank(); scheduleSafeRenderFromCloud(`☁️ 已同步「${SUBJ_NAMES[sid]}」題庫更新`); }
+          return;
+        }
+        if (data && data._by === CLIENT_ID) return;
+        const curTs = Number(localEdits[sid]?._updatedAt) || 0;
+        if (!localEdits[sid] || (Number(data?._updatedAt) || 0) >= curTs) {
+          localEdits[sid] = data;
+          try { localStorage.setItem(LOCAL_BANK_KEY, JSON.stringify(localEdits)); } catch (_) {}
+          rebuildBank();
+          scheduleSafeRenderFromCloud(`☁️ 收到新題目：${SUBJ_NAMES[sid]}（共 ${(bank[sid].questions || []).length} 題）`);
+        }
+        return;
+      }
+      const mProg = path.match(/^\/progress\/([a-z]+)$/);
+      if (mProg && SUBJ_ORDER.includes(mProg[1])) {
+        const sid = mProg[1];
+        const rp = normalizeProgressPayload(data);
+        if (!rp || rp._by === CLIENT_ID) return;
+        const curTs = Number(db.subjects[sid]?.updatedAt) || 0;
+        if (!db.subjects[sid] || rp.updatedAt >= curTs) {
+          db.subjects[sid] = rp;
+          try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {}
+          scheduleSafeRenderFromCloud(`☁️ 已同步「${SUBJ_NAMES[sid]}」最新作答與錯題`);
+        }
+        return;
+      }
+      if (path === '/bank' && data && typeof data === 'object') {
+        const res = applyCloudSnapshot({ bank: data }, false);
+        if (res.bankChanged) scheduleSafeRenderFromCloud('☁️ 已同步雲端題庫');
+      } else if (path === '/progress' && data && typeof data === 'object') {
+        const res = applyCloudSnapshot({ progress: data }, false);
+        if (res.progChanged) scheduleSafeRenderFromCloud('☁️ 已同步雲端作答進度');
+      }
+    }
+
+    function stopCloudStream() {
+      if (cloudStream) { try { cloudStream.close(); } catch (_) {} cloudStream = null; }
+      if (cloudPollTimer) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
+    }
+
+    function startCloudStream() {
+      stopCloudStream();
+      if (!hasCloudCfg() || !cloudRoomId) return;
+      if (window.EventSource) {
+        try {
+          const url = `${normalizeDbUrl(cloudCfg.dbUrl)}/rooms/${cloudRoomId}.json`;
+          const es = new EventSource(url);
+          es.addEventListener('put', e => {
+            try {
+              const p = JSON.parse(e.data);
+              cloudStatus = 'ok';
+              cloudLastMsg = `✅ 即時連線中（最後更新 ${new Date().toLocaleTimeString()}）`;
+              updateCloudIndicator();
+              applyCloudEvent(p.path, p.data);
+            } catch (_) {}
+          });
+          es.addEventListener('patch', e => {
+            try {
+              const p = JSON.parse(e.data);
+              cloudStatus = 'ok';
+              cloudLastMsg = `✅ 即時連線中（最後更新 ${new Date().toLocaleTimeString()}）`;
+              updateCloudIndicator();
+              applyCloudEvent(p.path, p.data);
+            } catch (_) {}
+          });
+          es.onerror = () => {
+            // EventSource 會自動重連，僅在背景重連時溫和提示
+            if (cloudStatus === 'ok') { cloudStatus = 'syncing'; updateCloudIndicator(); }
+          };
+          cloudStream = es;
+        } catch (_) {}
+      }
+      // 備援定時同步（防止手機休眠中斷 SSE）
+      cloudPollTimer = setInterval(() => { if (!document.hidden && hasCloudCfg()) pullFromCloud(false, true); }, 60000);
+    }
+
+    async function pullFromCloud(isInitial, silent) {
+      if (!hasCloudCfg()) return false;
+      cloudRoomId = await computeRoomId(cloudCfg.syncCode);
+      if (!silent) { cloudStatus = 'syncing'; cloudLastMsg = '⏳ 正在與 Firebase 雲端同步...'; updateCloudIndicator(); }
+      try {
+        const data = await cloudFetchJson('', 'GET');
+        if (data === null) {
+          // 全新房間：把本機現有題庫與進度初始化上傳
+          const initBank = {}, initProg = {};
+          SUBJ_ORDER.forEach(sid => {
+            if (localEdits[sid]) initBank[sid] = { ...localEdits[sid], _updatedAt: localEdits[sid]._updatedAt || Date.now(), _by: CLIENT_ID };
+            if (db.subjects[sid]) initProg[sid] = { ...db.subjects[sid], updatedAt: db.subjects[sid].updatedAt || Date.now(), _by: CLIENT_ID };
+          });
+          await cloudFetchJson('', 'PUT', { bank: initBank, progress: initProg, createdAt: Date.now() });
+          cloudStatus = 'ok';
+          cloudLastMsg = `✅ 已建立家庭雲端空間並上傳本機資料（${new Date().toLocaleTimeString()}）`;
+        } else {
+          const res = applyCloudSnapshot(data, isInitial);
+          cloudStatus = 'ok';
+          cloudLastMsg = `✅ 雲端同步成功（${new Date().toLocaleTimeString()}）`;
+          if (res.bankChanged || res.progChanged) renderAll();
+        }
+        updateCloudIndicator();
+        if (!cloudStream) startCloudStream();
+        return true;
+      } catch (err) {
+        cloudStatus = 'err';
+        cloudLastMsg = `❌ 同步失敗：${err.message}`;
+        updateCloudIndicator();
+        return false;
+      }
+    }
+
+    function openSyncModal() {
+      document.getElementById('syncUrlInput').value = cloudCfg.dbUrl || '';
+      document.getElementById('syncCodeInput').value = cloudCfg.syncCode || '';
+      document.getElementById('syncDeviceInput').value = cloudCfg.deviceName || '';
+      document.getElementById('pastePairInput').value = '';
+      const active = hasCloudCfg();
+      document.getElementById('manualSyncBtn').disabled = !active;
+      document.getElementById('copyPairBtn').disabled = !active;
+      document.getElementById('disconnectSyncBtn').disabled = !active;
+      if (!cloudLastMsg) cloudLastMsg = active ? '✅ 已設定雲端同步。' : '尚未設定雲端同步。請貼上 Firebase 資料庫網址並自訂一組家庭同步碼。';
+      updateCloudIndicator();
+      document.getElementById('syncModal').style.display = 'block';
+    }
+    function closeSyncModal() {
+      document.getElementById('syncModal').style.display = 'none';
+      if (pendingRemoteRender) { pendingRemoteRender = false; renderAll(); }
+    }
+
+    async function saveAndConnectCloud() {
+      const dbUrl = normalizeDbUrl(document.getElementById('syncUrlInput').value);
+      const syncCode = document.getElementById('syncCodeInput').value.trim();
+      const deviceName = document.getElementById('syncDeviceInput').value.trim();
+      if (!/^https:\/\/[a-zA-Z0-9.-]+/.test(dbUrl)) { alert('請填入完整的 Firebase 資料庫網址（必須是 https:// 開頭）。'); return; }
+      if (syncCode.length < 4) { alert('家庭同步碼至少需要 4 個字元。'); return; }
+      cloudCfg = { dbUrl, syncCode, deviceName };
+      try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch (_) {}
+      stopCloudStream();
+      const btn = document.getElementById('saveSyncBtn');
+      btn.disabled = true;
+      const ok = await pullFromCloud(true, false);
+      btn.disabled = false;
+      document.getElementById('manualSyncBtn').disabled = !ok;
+      document.getElementById('copyPairBtn').disabled = !ok;
+      document.getElementById('disconnectSyncBtn').disabled = false;
+      if (ok) showToast('✅ 家庭雲端同步已啟動！可點「複製綁定碼」傳給另一台裝置');
+    }
+
+    async function manualCloudSync() {
+      if (!hasCloudCfg()) return;
+      const ok = await pullFromCloud(true, false);
+      if (ok) showToast('✅ 已與雲端完成同步');
+    }
+
+    function copyPairingCode() {
+      if (!hasCloudCfg()) return;
+      const payload = JSON.stringify({ u: normalizeDbUrl(cloudCfg.dbUrl), c: cloudCfg.syncCode.trim() });
+      const b64 = btoa(unescape(encodeURIComponent(payload)));
+      const code = 'SYNC:' + b64;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast('📋 已複製綁定碼！直接貼到 LINE 傳給另一台裝置即可')).catch(() => prompt('請複製以下綁定碼傳給另一台裝置：', code));
+      } else {
+        prompt('請複製以下綁定碼傳給另一台裝置：', code);
+      }
+    }
+
+    async function applyPairingCode() {
+      const raw = (document.getElementById('pastePairInput').value || '').trim();
+      if (!raw.startsWith('SYNC:')) { alert('綁定碼格式不正確，應為 SYNC: 開頭。'); return; }
+      try {
+        const json = JSON.parse(decodeURIComponent(escape(atob(raw.slice(5).trim()))));
+        if (!json.u || !json.c) throw new Error('內容不完整');
+        document.getElementById('syncUrlInput').value = json.u;
+        document.getElementById('syncCodeInput').value = json.c;
+        await saveAndConnectCloud();
+      } catch (_) {
+        alert('無法解讀綁定碼，請確認有完整複製。');
+      }
+    }
+
+    function disconnectCloud() {
+      if (!confirm('確定中斷雲端同步？（不會刪除本機資料，也不會刪除雲端資料）')) return;
+      stopCloudStream();
+      cloudCfg = { dbUrl:'', syncCode:'', deviceName:'' };
+      cloudRoomId = ''; cloudStatus = 'off'; cloudLastMsg = '已中斷雲端同步（目前為本機模式）。';
+      try { localStorage.removeItem(CLOUD_CFG_KEY); } catch (_) {}
+      document.getElementById('syncUrlInput').value = '';
+      document.getElementById('syncCodeInput').value = '';
+      document.getElementById('manualSyncBtn').disabled = true;
+      document.getElementById('copyPairBtn').disabled = true;
+      document.getElementById('disconnectSyncBtn').disabled = true;
+      updateCloudIndicator();
+      showToast('已中斷雲端同步');
+    }
+
+    // ===== 本機與雲端儲存封裝 =====
     function getSubjDB(id) {
-      if (!db.subjects[id]) db.subjects[id] = { answers:{}, wrong:{}, best:0, mockBest:0, unlocked:false, submitted:false, filterCh:'ALL', filterTag:'ALL', filterStatus:'UNFIXED' };
+      if (!db.subjects[id]) db.subjects[id] = { answers:{}, wrong:{}, best:0, mockBest:0, unlocked:false, submitted:false, filterCh:'ALL', filterTag:'ALL', filterStatus:'UNFIXED', updatedAt:0, resetAt:0 };
       return db.subjects[id];
     }
-    function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {} }
-    function saveLocalEdits() { try { localStorage.setItem(LOCAL_BANK_KEY, JSON.stringify(localEdits)); } catch (_) { alert('本機儲存空間接近上限，請先到「設定 → 備份與同步」下載 bank.json 保存。'); } }
+    function saveDB(syncSubjIds) {
+      if (syncSubjIds) {
+        const list = Array.isArray(syncSubjIds) ? syncSubjIds : [syncSubjIds];
+        list.forEach(sid => {
+          if (SUBJ_ORDER.includes(sid) && db.subjects[sid]) {
+            db.subjects[sid].updatedAt = Date.now();
+            db.subjects[sid]._by = CLIENT_ID;
+            queuePushProgress(sid);
+          }
+        });
+      }
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {}
+    }
+    function saveLocalEdits(syncSubjIds) {
+      if (syncSubjIds) {
+        const list = Array.isArray(syncSubjIds) ? syncSubjIds : [syncSubjIds];
+        list.forEach(sid => {
+          if (SUBJ_ORDER.includes(sid) && localEdits[sid]) {
+            localEdits[sid]._updatedAt = Date.now();
+            localEdits[sid]._by = CLIENT_ID;
+          }
+        });
+        queuePushBank(list);
+      }
+      try { localStorage.setItem(LOCAL_BANK_KEY, JSON.stringify(localEdits)); }
+      catch (_) { alert('本機儲存空間接近上限，請先備份或清空不需要的舊題。'); }
+    }
     function hasAiKey() { return !!(aiCfg && aiCfg.apiKey && aiCfg.apiKey.trim().length > 10); }
 
     function showToast(msg) {
@@ -835,7 +1305,7 @@
       document.getElementById('aiCfgStatus').textContent = hasAiKey() ? '目前狀態：已設定本機 API Key。' : '目前狀態：尚未設定 API Key（僅使用離線模式）。';
       document.getElementById('aiModal').style.display = 'block';
     }
-    function closeAiModal() { document.getElementById('aiModal').style.display = 'none'; }
+    function closeAiModal() { document.getElementById('aiModal').style.display = 'none'; if (pendingRemoteRender) { pendingRemoteRender = false; renderAll(); } }
     function onModelSelectChange() { document.getElementById('customModelWrap').style.display = document.getElementById('aiModelSelect').value === 'custom' ? 'block' : 'none'; }
     function saveAiConfig() {
       const key = document.getElementById('aiKeyInput').value.trim();
@@ -919,7 +1389,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       }));
       if (!valid.length) throw new Error('AI 未產出有效題目，請再試一次。');
       localEdits[subj] = { ...(bank[subj] || {}), questions:[...(bank[subj].questions || []), ...valid] };
-      saveLocalEdits(); rebuildBank();
+      saveLocalEdits(subj); rebuildBank();
       wrongDrill = null; checkFilter = 'UNANSWERED'; db.current = subj; db.stage = 'check'; saveDB();
       return valid.length;
     }
@@ -936,7 +1406,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         const clean = sanitizeSvg(res.svg || '');
         if (!clean) throw new Error('AI 產出的圖表格式無效，請再試一次。');
         localEdits[subj] = { ...(bank[subj] || {}), questions:(bank[subj].questions || []).map(item => item.id === qid ? { ...item, svg:clean } : item) };
-        saveLocalEdits(); rebuildBank(); showToast('✅ 已為本題補畫附圖！');
+        saveLocalEdits(subj); rebuildBank(); showToast('✅ 已為本題補畫附圖並同步！');
       } catch (err) { alert(`補畫附圖失敗：${err.message}`); }
       finally { figLoading[qid] = false; renderAll(); }
     }
@@ -945,9 +1415,9 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       if (!confirm('確定刪除此題？')) return;
       const subj = db.current;
       localEdits[subj] = { ...(bank[subj] || {}), questions:(bank[subj].questions || []).filter(item => item.id !== qid) };
-      saveLocalEdits(); rebuildBank();
+      saveLocalEdits(subj); rebuildBank();
       const sDB = getSubjDB(subj); delete sDB.answers[qid]; delete sDB.wrong[qid];
-      saveDB(); renderAll(); showToast('已刪除此題');
+      saveDB(subj); renderAll(); showToast('已刪除此題');
     }
 
     async function quickAiFive() {
@@ -972,7 +1442,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       document.getElementById('adaptiveStatus').textContent = '';
       document.getElementById('adaptiveModal').style.display = 'block';
     }
-    function closeAdaptiveModal() { document.getElementById('adaptiveModal').style.display = 'none'; }
+    function closeAdaptiveModal() { document.getElementById('adaptiveModal').style.display = 'none'; if (pendingRemoteRender) { pendingRemoteRender = false; renderAll(); } }
 
     async function runAdaptiveGeneration() {
       const btn = document.getElementById('runAdaptiveBtn'), st = document.getElementById('adaptiveStatus');
@@ -1011,7 +1481,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       const subj = db.current;
       const qs = (bank[subj].questions || []).map(q => q.id !== qid ? q : { ...q, ans:st.suggestedAns, exp:st.suggestedExp || q.exp });
       localEdits[subj] = { ...(bank[subj] || {}), questions:qs };
-      saveLocalEdits(); rebuildBank();
+      saveLocalEdits(subj); rebuildBank();
       const sDB = getSubjDB(subj);
       if (sDB.wrong && sDB.wrong[qid]) {
         const updated = qs.find(x => x.id === qid);
@@ -1019,7 +1489,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         sDB.wrong[qid].ansText = updated?.opts?.[st.suggestedAns] || '';
         sDB.wrong[qid].exp = st.suggestedExp || sDB.wrong[qid].exp;
       }
-      saveDB(); st.applied = true; st.isCorrect = true; renderAll(); showToast('✅ 已套用 AI 修正並更新題庫');
+      saveDB(subj); st.applied = true; st.isCorrect = true; renderAll(); showToast('✅ 已套用 AI 修正並同步至雲端');
     }
 
     function renderAuditBox(qid) {
@@ -1085,9 +1555,10 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       vBtn.textContent = sDB.unlocked ? '3. 實戰驗證 ✓' : '3. 實戰驗證 🔒 達80%開';
       document.getElementById('wrongStep').textContent = `4. 錯題訂正 (${Object.values(sDB.wrong || {}).filter(w => !w.fixed).length})`;
       const hasLocal = Object.keys(localEdits || {}).length > 0, aiOk = hasAiKey();
-      document.getElementById('settingsMenuBtn').innerHTML = `⚙️ 設定${(!aiOk || hasLocal) ? '<span class="dot warn"></span>' : '<span class="dot ok"></span>'}`;
+      document.getElementById('settingsMenuBtn').innerHTML = `⚙️ 設定${(!aiOk) ? '<span class="dot warn"></span>' : '<span class="dot ok"></span>'}`;
       document.getElementById('menuAiLabel').innerHTML = aiOk ? '<span style="color:var(--ok);">● 已啟用</span>' : '<span style="color:var(--warn);">● 未設定</span>';
-      document.getElementById('menuManageLabel').innerHTML = hasLocal ? '<span style="color:var(--warn);">● 有新題</span>' : '';
+      document.getElementById('menuManageLabel').innerHTML = (hasLocal && !hasCloudCfg()) ? '<span style="color:var(--warn);">● 未同步</span>' : '';
+      updateCloudIndicator();
     }
 
     function renderDiffBadges(q) {
@@ -1236,8 +1707,8 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
     function setCheckFilter(f) { checkFilter = f; renderMain(); }
     function startWrongDrill() { const ids = Object.values(getSubjDB(db.current).wrong||{}).filter(w=>!w.fixed).map(w=>w.id); if (!ids.length) return; wrongDrill = { ids, answers:{}, submitted:false, fixedNow:0 }; db.stage = 'check'; saveDB(); renderAll(); }
     function exitWrongDrill() { wrongDrill = null; renderAll(); }
-    function pickCheckAns(qid, oi) { if (wrongDrill) { wrongDrill.answers[qid] = oi; return; } getSubjDB(db.current).answers[qid] = oi; saveDB(); renderMain(); }
-    function clearCheckAnswers() { if (wrongDrill) { wrongDrill.answers={}; wrongDrill.submitted=false; wrongDrill.fixedNow=0; renderAll(); return; } const sDB = getSubjDB(db.current); sDB.answers={}; sDB.submitted=false; checkFilter='ALL'; saveDB(); renderAll(); }
+    function pickCheckAns(qid, oi) { if (wrongDrill) { wrongDrill.answers[qid] = oi; return; } getSubjDB(db.current).answers[qid] = oi; saveDB(db.current); renderMain(); }
+    function clearCheckAnswers() { if (wrongDrill) { wrongDrill.answers={}; wrongDrill.submitted=false; wrongDrill.fixedNow=0; renderAll(); return; } const sDB = getSubjDB(db.current); sDB.answers={}; sDB.submitted=false; checkFilter='ALL'; saveDB(db.current); renderAll(); }
     function logWrong(sDB, q, extra) {
       const prev = sDB.wrong[q.id];
       sDB.wrong[q.id] = { id:q.id, ch:q.ch||'', q:q.q, ans:q.ans, ansText:(q.opts&&q.opts[q.ans])?q.opts[q.ans]:'', exp:q.exp||'', tag:(extra&&extra.tag)||prev?.tag||'觀念混淆', note:(extra&&extra.note)||prev?.note||'', fromQuiz:(extra&&extra.fromQuiz)||prev?.fromQuiz||false, studentChoice:(extra&&extra.studentChoice)||prev?.studentChoice||'', fixed:false };
@@ -1247,13 +1718,13 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       if (wrongDrill) {
         const qs = allQs.filter(q => wrongDrill.ids.includes(q.id)); let score = 0, fixedNow = 0;
         qs.forEach(q => { if (wrongDrill.answers[q.id] === q.ans) { score++; if (sDB.wrong[q.id] && !sDB.wrong[q.id].fixed) { sDB.wrong[q.id].fixed = true; fixedNow++; } } else logWrong(sDB, q); });
-        wrongDrill.submitted = true; wrongDrill.fixedNow = fixedNow; saveDB(); renderAll();
+        wrongDrill.submitted = true; wrongDrill.fixedNow = fixedNow; saveDB(db.current); renderAll();
         if (auto) alert(`時間到，錯題重練得分：${score}/${qs.length}`); return;
       }
       let score = 0; allQs.forEach(q => { if (sDB.answers[q.id] === q.ans) score++; else logWrong(sDB, q); });
       sDB.submitted = true; if (score > sDB.best) sDB.best = score;
       if (allQs.length && score >= Math.ceil(allQs.length * (s.passRate || 0.8))) sDB.unlocked = true;
-      saveDB(); renderAll(); if (auto) alert(`時間到，自動計分：${score}/${allQs.length}`);
+      saveDB(db.current); renderAll(); if (auto) alert(`時間到，自動計分：${score}/${allQs.length}`);
     }
 
     function shuffleArr(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -1270,12 +1741,12 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       let score = 0;
       mockSession.questions.forEach(mq => { if (mockSession.answers[mq.uid] === mq.ans) score++; else { const orig = byId.get(mq.origId); if (orig) logWrong(sDB, orig); } });
       mockSession.submitted = true; mockSession.score = score; if (score > (sDB.mockBest || 0)) sDB.mockBest = score;
-      if (timerId) toggleTimer(); saveDB(); renderAll();
+      if (timerId) toggleTimer(); saveDB(db.current); renderAll();
       if (auto) alert(`模擬考時間到！實戰得分：${score}/${mockSession.questions.length}`);
     }
     function setFilter(k, v) { getSubjDB(db.current)[k] = v; saveDB(); renderMain(); }
-    function setWrongMeta(id, k, v) { const w = getSubjDB(db.current).wrong[id]; if (w) { w[k] = v; saveDB(); } }
-    function toggleFixed(id) { const w = getSubjDB(db.current).wrong[id]; if (w) { w.fixed = !w.fixed; saveDB(); renderAll(); } }
+    function setWrongMeta(id, k, v) { const w = getSubjDB(db.current).wrong[id]; if (w) { w[k] = v; saveDB(db.current); } }
+    function toggleFixed(id) { const w = getSubjDB(db.current).wrong[id]; if (w) { w.fixed = !w.fixed; saveDB(db.current); renderAll(); } }
 
     // ===== 備份與管理 =====
     function openManageModal() {
@@ -1284,20 +1755,37 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       const unfixed = SUBJ_ORDER.reduce((sum, id) => sum + Object.values(getSubjDB(id).wrong || {}).filter(w => !w.fixed).length, 0);
       document.getElementById('overviewStats').innerHTML = `<div class="mini-stat"><span class="muted" style="margin:0;">考科數</span><strong>${SUBJ_ORDER.length} 科</strong></div><div class="mini-stat"><span class="muted" style="margin:0;">總題數</span><strong>${totalQ} 題</strong></div><div class="mini-stat"><span class="muted" style="margin:0;">已解鎖</span><strong>${unlocked} 科</strong></div><div class="mini-stat"><span class="muted" style="margin:0;">未訂正</span><strong>${unfixed} 題</strong></div>`;
       const localKeys = Object.keys(localEdits || {});
-      document.getElementById('manageBankSource').textContent = localKeys.length ? '來源：含本機新增題庫' : (remoteBank ? '來源：GitHub bank.json' : '來源：內建題庫');
-      document.getElementById('unsyncedNotice').innerHTML = localKeys.length ? `<div class="notice warn">目前有 <strong>${localKeys.map(k => esc(SUBJ_NAMES[k]||k)).join('、')}</strong> 的本機新題尚未同步至 GitHub；重整不會消失，如需跨裝置同步請下載 <code>bank.json</code> 覆蓋倉庫。</div>` : '';
+      document.getElementById('manageBankSource').textContent = hasCloudCfg() ? '來源：Firebase 家庭雲端同步中' : (localKeys.length ? '來源：本機新增題庫' : (remoteBank ? '來源：GitHub bank.json' : '來源：內建題庫'));
+      document.getElementById('unsyncedNotice').innerHTML = (!hasCloudCfg() && localKeys.length) ? `<div class="notice warn">目前尚未啟用雲端同步，<strong>${localKeys.map(k => esc(SUBJ_NAMES[k]||k)).join('、')}</strong> 的新題僅存於這台裝置。建議點右上角「☁️ 未同步」開啟家庭雲端同步。</div>` : '';
       document.getElementById('clearLocalEditsBtn').disabled = !localKeys.length;
       document.getElementById('resetConfirmChk').checked = false;
       document.getElementById('resetRealBtn').disabled = true;
       document.getElementById('manageModal').style.display = 'block';
     }
-    function closeManageModal() { document.getElementById('manageModal').style.display = 'none'; }
-    function clearLocalBankEdits() { if (!confirm('確定捨棄本機尚未同步的新題，恢復以 GitHub 的 bank.json 為準？')) return; localEdits = {}; saveLocalEdits(); rebuildBank(); closeManageModal(); renderAll(); showToast('已恢復為 GitHub 題庫'); }
-    function resetSubj() { delete db.subjects[db.current]; wrongDrill = null; mockSession = null; saveDB(); closeManageModal(); renderAll(); showToast(`已清除「${SUBJ_NAMES[db.current]}」作答紀錄`); }
+    function closeManageModal() { document.getElementById('manageModal').style.display = 'none'; if (pendingRemoteRender) { pendingRemoteRender = false; renderAll(); } }
+    function clearLocalBankEdits() {
+      if (!confirm('確定清空所有新增題庫，恢復為系統預設題庫？（若已連線雲端，也會一併清空雲端新增題庫）')) return;
+      const oldKeys = Object.keys(localEdits || {});
+      localEdits = {}; saveLocalEdits(oldKeys); rebuildBank(); closeManageModal(); renderAll(); showToast('已恢復為預設題庫');
+    }
+    function resetSubj() {
+      const sid = db.current;
+      db.subjects[sid] = { answers:{}, wrong:{}, best:0, mockBest:0, unlocked:false, submitted:false, filterCh:'ALL', filterTag:'ALL', filterStatus:'UNFIXED', updatedAt:Date.now(), resetAt:Date.now() };
+      wrongDrill = null; mockSession = null; saveDB(sid); closeManageModal(); renderAll(); showToast(`已清除「${SUBJ_NAMES[sid]}」作答紀錄`);
+    }
     function exportBackup() { const url = URL.createObjectURL(new Blob([JSON.stringify({ type:'backup', db }, null, 2)], { type:'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'study-loop-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
     function handleBackupImport(e) {
       const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-      r.onload = () => { try { const p = JSON.parse(r.result); if (p && p.type === 'backup' && p.db) { db = p.db; saveDB(); closeManageModal(); renderAll(); showToast('✅ 已還原作答進度'); } else alert('這不是進度備份檔。'); } catch (_) { alert('JSON 格式錯誤。'); } };
+      r.onload = () => {
+        try {
+          const p = JSON.parse(r.result);
+          if (p && p.type === 'backup' && p.db) {
+            db = p.db;
+            const sids = Object.keys(db.subjects || {}).filter(k => SUBJ_ORDER.includes(k));
+            saveDB(sids); closeManageModal(); renderAll(); showToast('✅ 已還原作答進度並同步');
+          } else alert('這不是進度備份檔。');
+        } catch (_) { alert('JSON 格式錯誤。'); }
+      };
       r.readAsText(f); e.target.value = '';
     }
     function downloadBankJson() { const url = URL.createObjectURL(new Blob([JSON.stringify(bank, null, 2)], { type:'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'bank.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
@@ -1318,7 +1806,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
         dzTitle.style.color = 'var(--primary)';
         dzTitle.textContent = '📁 點此選擇空白考古題檔案（可一次多選）或直接拖曳到此處';
         impMode.style.display = 'inline-block';
-        if (!pendingExamQuestions.length) setExamStatus(hasAiKey() ? '📄 空白考古題模式就緒：可一次選擇多張考卷圖檔、PDF 或 Word，自動分科並同步 AI。' : '⚠️ 未設定 API Key：將以離線規則拆題（準確度較低）。', hasAiKey() ? '' : 'warn');
+        if (!pendingExamQuestions.length) setExamStatus(hasAiKey() ? '📄 空白考古題模式就緒：可一次選擇多張考卷圖檔、PDF 或 Word，自動分科並同步所有裝置。' : '⚠️ 未設定 API Key：將以離線規則拆題（準確度較低）。', hasAiKey() ? '' : 'warn');
       }
       renderExamPreview();
     }
@@ -1329,7 +1817,7 @@ ${existingTitles.length ? `- 已有題目摘要（請避免重複）：\n${exist
       setExamUploadMode(defaultMode || examUploadMode || 'graded');
       document.getElementById('examModal').style.display = 'block';
     }
-    function closeExamModal() { document.getElementById('examModal').style.display = 'none'; }
+    function closeExamModal() { document.getElementById('examModal').style.display = 'none'; if (pendingRemoteRender) { pendingRemoteRender = false; renderAll(); } }
     function setExamStatus(msg, tone) { const el = document.getElementById('examStatusBox'); if (!el) return; el.className = 'status-box' + (tone ? ' ' + tone : ''); el.textContent = msg; }
     function getDefaultCh() { return (document.getElementById('examDefaultCh').value || '').trim(); }
     function getSelectedSubjectMode() { return document.getElementById('examTargetSubj').value || 'auto'; }
@@ -1432,8 +1920,9 @@ ${isGraded ? '提醒：只輸出寫錯或空白的題目；若整張全對沒有
           if (name.endsWith('.json')) {
             const data = JSON.parse(await file.text());
             if (data && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).some(k => SUBJ_ORDER.includes(k))) {
-              Object.keys(data).forEach(k => { if (SUBJ_ORDER.includes(k)) localEdits[k] = data[k]; });
-              saveLocalEdits(); rebuildBank(); renderAll(); showToast(`✅ 已直接合併整包多科題庫：${file.name}`); continue;
+              const keys = Object.keys(data).filter(k => SUBJ_ORDER.includes(k));
+              keys.forEach(k => { localEdits[k] = data[k]; });
+              saveLocalEdits(keys); rebuildBank(); renderAll(); showToast(`✅ 已合併整包多科題庫並同步：${file.name}`); continue;
             }
             const list = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []), fb = modeSubj==='auto'?db.current:modeSubj;
             const qs = list.filter(q => q && q.q && Array.isArray(q.opts)).map((q, idx) => ({ selected:true, isGradedWrong:isGraded, targetSubj:SUBJ_ORDER.includes(q.subject)?q.subject:fb, studentChoice:'', errorTag:'觀念混淆', diagnosisNote:'', warning:'', ...normalizeQObj({ ...q, source:isGraded?'平時考錯題':'JSON匯入' }, `imp_${Date.now()}_${idx}`) }));
@@ -1583,7 +2072,7 @@ ${isGraded ? '提醒：只輸出寫錯或空白的題目；若整張全對沒有
       const box = document.getElementById('examPreview'), hdr = document.getElementById('examPreviewHeader'), sumEl = document.getElementById('examPreviewSummary'), bottomBtn = document.getElementById('applyExamBottomBtn'), genBtn = document.getElementById('applyAndGenBtn');
       if (!pendingExamQuestions.length) {
         hdr.style.display = 'none'; bottomBtn.disabled = true; genBtn.style.display = 'none';
-        bottomBtn.textContent = examUploadMode === 'graded' ? '收入第 4 關錯題本並同步 AI' : '確認套用勾選題目並同步 AI';
+        bottomBtn.textContent = examUploadMode === 'graded' ? '收入第 4 關錯題本並同步' : '確認套用勾選題目並同步';
         box.innerHTML = `<div class="muted">${examUploadMode==='graded'?'尚無待處理錯題（上傳已批改小考卷後，AI 抓出的錯題與診斷會顯示在這裡）。':'尚無待匯入題目（選擇多張考卷圖檔或 PDF 後會自動出現在這裡）。'}</div>`; return;
       }
       const counts = {}; let selectedCnt = 0, gradedCnt = 0;
@@ -1591,7 +2080,7 @@ ${isGraded ? '提醒：只輸出寫錯或空白的題目；若整張全對沒有
       const summaryStr = Object.entries(counts).map(([k,n]) => `${SUBJ_NAMES[k]||k} ${n} 題`).join('、');
       hdr.style.display = 'flex'; sumEl.textContent = `待寫入 ${selectedCnt}/${pendingExamQuestions.length} 題${summaryStr?`（${summaryStr}）`:''}`;
       bottomBtn.disabled = selectedCnt === 0;
-      bottomBtn.textContent = gradedCnt > 0 ? `✅ 收入第 4 關錯題本（${selectedCnt} 題）` : `✅ 寫入題庫並同步 AI（${selectedCnt} 題）`;
+      bottomBtn.textContent = gradedCnt > 0 ? `✅ 收入第 4 關錯題本（${selectedCnt} 題）` : `✅ 寫入題庫並同步（${selectedCnt} 題）`;
       genBtn.style.display = (gradedCnt > 0 && hasAiKey()) ? 'inline-flex' : 'none'; genBtn.disabled = selectedCnt === 0;
 
       box.innerHTML = pendingExamQuestions.map((q, i) => `<div class="preview-item"><div style="display:flex;gap:8px;align-items:flex-start;">
@@ -1620,25 +2109,30 @@ ${isGraded ? '提醒：只輸出寫錯或空白的題目；若整張全對沒有
       const grouped = {};
       chosen.forEach(item => { const sid = SUBJ_ORDER.includes(item.targetSubj) ? item.targetSubj : db.current; if (!grouped[sid]) grouped[sid] = []; grouped[sid].push(item); });
 
-      const updatedParts = [], touchedSubjs = Object.keys(grouped);
+      const updatedParts = [], touchedSubjs = Object.keys(grouped), gradedSubjs = [];
       touchedSubjs.forEach(sid => {
         const items = grouped[sid], base = mode === 'merge' ? ((bank[sid] && bank[sid].questions) || []) : [];
         const map = new Map(base.map(q => [q.id, q])), sDB = getSubjDB(sid);
+        let subjHasGraded = false;
         items.forEach(item => {
           const { selected, warning, targetSubj, isGradedWrong, studentChoice, errorTag, diagnosisNote, ...cleanQ } = item;
           map.set(cleanQ.id, cleanQ);
           if (isGradedWrong) {
+            subjHasGraded = true;
             logWrong(sDB, cleanQ, { tag:errorTag||'觀念混淆', note:diagnosisNote||'', fromQuiz:true, studentChoice:studentChoice||'' });
             sDB.filterStatus = 'UNFIXED';
           }
         });
+        if (subjHasGraded) gradedSubjs.push(sid);
         const autoChapters = [...new Set(items.map(q => q.ch).filter(Boolean))].map(ch => `${hasGraded?'【小考弱點章節】':'已上傳考古題範圍：'}${ch}`);
         const mergedCtx = [...new Set([...((bank[sid]&&bank[sid].aiExamContext)||[]), ...(pendingExamContextBySubj[sid]||[]), ...autoChapters])].slice(-12);
         localEdits[sid] = { ...(bank[sid] || {}), aiExamContext:mergedCtx, questions:Array.from(map.values()) };
         updatedParts.push(`${SUBJ_NAMES[sid]} +${items.length} 題`);
       });
 
-      saveLocalEdits(); rebuildBank();
+      saveLocalEdits(touchedSubjs); rebuildBank();
+      if (gradedSubjs.length) saveDB(gradedSubjs);
+
       const primarySubj = touchedSubjs[0] || db.current;
       pendingExamQuestions = []; pendingExamContextBySubj = {};
       document.getElementById('pickedFilesList').innerHTML = '';
@@ -1649,7 +2143,7 @@ ${isGraded ? '提醒：只輸出寫錯或空白的題目；若整張全對沒有
         setExamStatus(`✅ 已收入第 4 關錯題本（${updatedParts.join('、')}），正在為「${SUBJ_NAMES[primarySubj]}」生成 5 題同考點變體練習題...`, 'ok');
         try {
           const addedVar = await generateQuestionsCore(primarySubj, getAdaptiveRecommendation(primarySubj).level, 5, '', true);
-          closeExamModal(); renderAll(); showToast(`✅ 已收入錯題本並生成 ${addedVar} 題變體練習題（${SUBJ_NAMES[primarySubj]}）！`);
+          closeExamModal(); renderAll(); showToast(`✅ 已收入錯題本並生成 ${addedVar} 題變體題（已同步雲端）！`);
         } catch (err) {
           db.current = primarySubj; db.stage = 'wrong'; saveDB(); closeExamModal(); renderAll();
           alert(`錯題已成功收入第 4 關，但變體題生成失敗：${err.message}`);
@@ -1660,16 +2154,19 @@ ${isGraded ? '提醒：只輸出寫錯或空白的題目；若整張全對沒有
       wrongDrill = null; mockSession = null; checkFilter = 'ALL';
       db.current = primarySubj; db.stage = hasGraded ? 'wrong' : 'check';
       saveDB(); renderAll(); closeExamModal();
-      showToast(hasGraded ? `🎯 已將錯題收入「第 4 關錯題本」並同步 AI：${updatedParts.join('、')}` : `✅ 已分科寫入並同步 AI：${updatedParts.join('、')}`);
+      showToast(hasGraded ? `🎯 已將錯題收入第 4 關並同步所有裝置：${updatedParts.join('、')}` : `✅ 已分科寫入並同步所有裝置：${updatedParts.join('、')}`);
     }
 
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && hasCloudCfg()) pullFromCloud(false, true); });
     document.addEventListener('click', () => closeSettingsMenu());
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSettingsMenu(); closeAiModal(); closeAdaptiveModal(); closeExamModal(); closeManageModal(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSettingsMenu(); closeSyncModal(); closeAiModal(); closeAdaptiveModal(); closeExamModal(); closeManageModal(); } });
     document.querySelectorAll('.step-btn').forEach(b => b.onclick = () => switchStage(b.dataset.stage));
+
     function renderAll() { try { renderHeaderAndStepper(); renderMain(); } catch (err) { showFatal(err); } }
     initGuideBanner();
     renderAll();
     loadExternalBank();
+    if (hasCloudCfg()) pullFromCloud(true, false);
   </script>
 </body>
 </html>
